@@ -1,18 +1,21 @@
 //! Text SPIR-V emission for [`DensityProgram`].
 //!
 //! The point of this module is the *contract*, not convenience: every emitted
-//! floating-point add/sub/mul/div carries `OpDecorate ... NoContraction`, and
-//! every site where [`DensityProgram::evaluate_fma`] calls `mul_add` is an
-//! explicit `GLSL.std.450 Fma`. No fast-math mode is ever emitted. The module
-//! is assembled with `spirv-as --target-env vulkan1.3` and handed to a driver
-//! through wgpu's SPIR-V passthrough, so no translator can drop them.
+//! floating-point add/sub/mul/div carries `OpDecorate ... NoContraction`, so a
+//! driver cannot fuse `a*b+c` into an FMA. The arithmetic mirrors the
+//! production-exact, non-FMA [`DensityProgram::evaluate`] (Phase 50 audit:
+//! production worldgen is non-FMA, so an explicit-FMA shader is NOT
+//! bit-equivalent to it). No fast-math mode is ever emitted. The module is
+//! assembled with `spirv-as --target-env vulkan1.3` and handed to a driver
+//! through wgpu's SPIR-V passthrough, so no translator can drop the
+//! decorations.
 //!
 //! One invocation per sample: the input buffer carries the already-narrowed
 //! Perlin sample plus the block position (needed by `Gradient` and by scaled
-//! noise leaves), and the output is `amp * evaluate_fma(sample)`.
+//! noise leaves), and the output is `amp * evaluate(sample)`.
 //!
 //! `program.rs` remains the single source of truth for semantics: this emitter
-//! mirrors `evaluate_fma` case by case, and the probe compares the two on
+//! mirrors `evaluate` case by case, and the probe compares the two on
 //! 60,000 samples per rung.
 
 use super::program::{BinaryKind, DensityProgram, UnaryKind};
@@ -395,12 +398,6 @@ impl Emitter {
         self.op(format!("OpFNegate %{f} %{a}"))
     }
 
-    fn fma(&mut self, a: u32, b: u32, c: u32) -> u32 {
-        let f = self.ids.f32;
-        let g = self.ids.glsl;
-        self.op(format!("OpExtInst %{f} %{g} Fma %{a} %{b} %{c}"))
-    }
-
     fn ext(&mut self, name: &str, a: u32) -> u32 {
         let f = self.ids.f32;
         let g = self.ids.glsl;
@@ -513,28 +510,33 @@ impl Emitter {
         self.select_f(below, min_id, upper)
     }
 
-    /// `fade_fma`: `v*v*v * fma(v, fma(v, 6, -15), 10)`.
+    /// Production `smoothstep` (noise/mod.rs), non-FMA:
+    /// `v*v*v * (v*(v*6 - 15) + 10)`. NoContraction keeps it unfused.
     fn fade(&mut self, v: u32) -> u32 {
         let six = self.f32_const(6.0);
-        let neg15 = self.f32_const(-15.0);
+        let fifteen = self.f32_const(15.0);
         let ten = self.f32_const(10.0);
-        let inner = self.fma(v, six, neg15);
-        let outer = self.fma(v, inner, ten);
+        let v6 = self.fmul(v, six);
+        let inner = self.fsub(v6, fifteen);
+        let vi = self.fmul(v, inner);
+        let outer = self.fadd(vi, ten);
         let q1 = self.fmul(v, v);
         let q2 = self.fmul(q1, v);
         self.fmul(q2, outer)
     }
 
-    /// `lerp_fma(delta, start, end) = fma(delta, end - start, start)`.
+    /// Production `lerp` (noise/mod.rs), non-FMA: `start + delta*(end - start)`.
     fn lerp(&mut self, delta: u32, start: u32, end: u32) -> u32 {
         let diff = self.fsub(end, start);
-        self.fma(delta, diff, start)
+        let prod = self.fmul(delta, diff);
+        self.fadd(start, prod)
     }
 
-    /// `blend_fma` from `program.rs`, including its exact-endpoint branches.
+    /// Production `LerpSampler::interpolate`, non-FMA, with endpoint branches.
     fn blend(&mut self, alpha: u32, first: u32, second: u32) -> u32 {
         let diff = self.fsub(second, first);
-        let joined = self.fma(alpha, diff, first);
+        let prod = self.fmul(alpha, diff);
+        let joined = self.fadd(first, prod);
         let zero = self.f32_const(0.0);
         let one = self.f32_const(1.0);
         let at_zero = self.cmp_f("OpFOrdEqual", alpha, zero);
@@ -566,12 +568,17 @@ impl Emitter {
         let gx = self.indexf(g, 0);
         let gy = self.indexf(g, 1);
         let gz = self.indexf(g, 2);
-        let t = self.fmul(gz, pz);
-        let w = self.fma(gy, py, t);
-        self.fma(gx, px, w)
+        // Production `dot` (noise/mod.rs), non-FMA, left-associated:
+        // (gx*px + gy*py) + gz*pz.
+        let tx = self.fmul(gx, px);
+        let ty = self.fmul(gy, py);
+        let tz = self.fmul(gz, pz);
+        let s = self.fadd(tx, ty);
+        self.fadd(s, tz)
     }
 
-    /// One seeded Perlin leaf, inlined, matching `PerlinProgram::evaluate_fma`.
+    /// One seeded Perlin leaf, inlined, matching `PerlinProgram::evaluate`
+    /// (the production-exact, non-FMA mirror).
     fn perlin(&mut self, ctx: Context) -> u32 {
         let cx = self.index1(ctx.cell, 0);
         let cy = self.index1(ctx.cell, 1);
@@ -658,17 +665,22 @@ impl Emitter {
                 let num = self.fsub(x, x0c);
                 let alpha = self.fdiv(num, width);
                 let delta = self.fsub(y1c, y0c);
-                let neg_delta = self.fneg(delta);
-                let left = self.fma(d0c, width, neg_delta);
+                // Production `CubicSpline::sample` interior segment, non-FMA.
+                let d0w = self.fmul(d0c, width);
+                let left_correction = self.fsub(d0w, delta);
                 let neg_d1 = self.fneg(d1c);
-                let right = self.fma(neg_d1, width, delta);
-                let linear = self.fma(alpha, delta, y0c);
-                let rl = self.fsub(right, left);
-                let correction = self.fma(alpha, rl, left);
+                let neg_d1w = self.fmul(neg_d1, width);
+                let right_correction = self.fadd(neg_d1w, delta);
+                let ad = self.fmul(alpha, delta);
+                let linear = self.fadd(y0c, ad);
+                let rl = self.fsub(right_correction, left_correction);
+                let arl = self.fmul(alpha, rl);
+                let correction = self.fadd(left_correction, arl);
                 let one = self.f32_const(1.0);
                 let one_minus = self.fsub(one, alpha);
                 let t = self.fmul(alpha, one_minus);
-                self.fma(t, correction, linear)
+                let tc = self.fmul(t, correction);
+                self.fadd(linear, tc)
             }
             DensityProgram::Offset { input, delta } => {
                 // `offset_sample` from `program.rs`: narrow the shifted
@@ -899,7 +911,7 @@ impl DensityProgram {
         let mut out = String::new();
         out.push_str("; Emitted by DensityProgram::spirv\n");
         out.push_str(
-            "; Contract: every float add/sub/mul/div carries NoContraction; mul_add sites are Fma.\n",
+            "; Contract: production-exact non-FMA; every float add/sub/mul/div carries NoContraction.\n",
         );
         out.push_str("OpCapability Shader\n");
         out.push_str(&format!("%{} = OpExtInstImport \"GLSL.std.450\"\n", i.glsl));

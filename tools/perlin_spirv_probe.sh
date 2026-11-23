@@ -20,6 +20,14 @@ set -u
 
 cd "$(dirname "$0")/.." || exit 1
 
+echo "== commit =="
+# The certificate is only valid for the exact commit that produced it. Paste
+# this whole report (including the hash) back to mark the rung gate verified.
+git rev-parse HEAD 2>/dev/null || echo "unknown (not a git checkout)"
+git status --porcelain 2>/dev/null | grep -q . \
+    && echo "WARNING: working tree is dirty; the hash above may not match the built probe"
+
+echo
 echo "== host =="
 uname -srm
 
@@ -77,4 +85,8 @@ if [ $status -eq 0 ]; then
 else
     echo "RESULT: at least one variant diverged (see tables above)"
 fi
+echo
+echo "STATUS: PENDING-HW until this report (at the commit hash above) is pasted"
+echo "back for the record. A software-backend pass does not certify a hardware"
+echo "adapter; run on the target GPU and keep the per-rung counts."
 exit $status

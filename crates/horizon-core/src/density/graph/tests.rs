@@ -94,7 +94,6 @@ fn program_export_preserves_trivial_add_and_reports_context_nodes() {
             cell: [cell, cell * 3, -cell],
             offset: [0.25, 0.5, 0.75],
             fade_y: 0.5,
-            ..Default::default()
         };
         assert_eq!(
             cached_program.evaluate_fma(sample).to_bits(),
@@ -670,7 +669,7 @@ fn export_matches_compiled_constant_divisor_rewrite() {
     // This value is a sample where `x / 3.0` and `x * (1.0 / 3.0)` differ by
     // one ulp, so a raw divide in the exported program would fail the bit
     // comparison below.
-    let x = 69.486_747_741_699_22f32;
+    let x = f32::from_bits(0x428a_f937);
     assert_ne!((x / 3.0).to_bits(), (x * (1.0 / 3.0)).to_bits());
 
     let mut graph = DensityGraph::new();
@@ -701,4 +700,79 @@ fn export_matches_compiled_constant_divisor_rewrite() {
         .unwrap();
     let actual = program.evaluate(crate::density::program::PerlinSample::default());
     assert_eq!(expected[0].to_bits(), actual.to_bits());
+}
+
+/// Phase 53 flat-cache identity: the production `CachingDensitySampler` is pure
+/// memoization, so over a pointwise child it must return exactly the child's
+/// bits (scalar and volume). This is the justification for unwrapping `Cache`
+/// in the exporter; `Interpolated` is deliberately NOT unwrapped.
+#[test]
+fn flat_cache_is_identity_over_a_pointwise_child() {
+    use crate::density::{CachingDensitySampler, SamplerContext};
+
+    #[derive(Debug)]
+    struct Ramp;
+    impl DensitySampler for Ramp {
+        fn sample_value(
+            &self,
+            _context: &mut SamplerContext,
+            position: [i32; 3],
+        ) -> Result<f32, SampleError> {
+            Ok(position[0] as f32 * 0.125 + position[1] as f32 * 0.25 + position[2] as f32 * 0.5)
+        }
+        fn sample_volume(
+            &self,
+            context: &mut SamplerContext,
+            buffer: &mut [f32],
+            volume: DensityVolume,
+        ) -> Result<(), SampleError> {
+            let [sx, sy, _sz] = volume.sizes();
+            for (index, slot) in buffer.iter_mut().enumerate() {
+                // Flat layout is Z, X, Y (Y innermost).
+                let y = index % sy;
+                let x = (index / sy) % sx;
+                let z = index / (sy * sx);
+                let position = [
+                    volume.minimum()[0] + x as i32 * volume.steps()[0],
+                    volume.minimum()[1] + y as i32 * volume.steps()[1],
+                    volume.minimum()[2] + z as i32 * volume.steps()[2],
+                ];
+                *slot = self.sample_value(context, position)?;
+            }
+            Ok(())
+        }
+    }
+
+    let volume = DensityVolume::new([4, 3, 5], [0, 0, 0], [1, 1, 1]).unwrap();
+    let child = Arc::new(Ramp);
+    let cached = Arc::new(CachingDensitySampler::new(0, child.clone()).unwrap());
+
+    let mut plain = vec![0f32; volume.size()];
+    let mut memo = vec![0f32; volume.size()];
+    child
+        .sample_volume(&mut SamplerContext::default(), &mut plain, volume)
+        .unwrap();
+    cached
+        .sample_volume(&mut SamplerContext::cached(), &mut memo, volume)
+        .unwrap();
+    // Repeat the cached volume to exercise the cache-hit path.
+    cached
+        .sample_volume(&mut SamplerContext::cached(), &mut memo, volume)
+        .unwrap();
+    assert!(
+        plain
+            .iter()
+            .zip(&memo)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
+
+    // Scalar identity at a few positions, including a repeated query (hit).
+    let mut ctx = SamplerContext::cached();
+    for position in [[0, 0, 0], [3, 2, 4], [-1, 5, 2], [3, 2, 4]] {
+        let a = child
+            .sample_value(&mut SamplerContext::default(), position)
+            .unwrap();
+        let b = cached.sample_value(&mut ctx, position).unwrap();
+        assert_eq!(a.to_bits(), b.to_bits());
+    }
 }

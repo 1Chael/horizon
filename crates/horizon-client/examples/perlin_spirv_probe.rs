@@ -3,11 +3,12 @@
 //! the driver.
 //!
 //! The module is `examples/spv/perlin_ladder.spvasm`: every floating-point
-//! add/sub/mul/div carries `NoContraction`, every Rust `f32::mul_add` site is
-//! an explicit `GLSL.std.450 Fma`, and no fast-math flags are set. The CPU
-//! reference is the same `DensityProgram::evaluate_fma` the WGSL probe
-//! compares against, so the two probes' mismatch counts are directly
-//! comparable.
+//! add/sub/mul/div carries `NoContraction`, the arithmetic is NON-FMA and
+//! matches production worldgen bit-for-bit, and no fast-math flags are set.
+//! The CPU reference is the production-exact `DensityProgram::evaluate` the
+//! WGSL probe compares against, so the two probes' mismatch counts are
+//! directly comparable. (Phase 50 showed the old explicit-FMA contract was
+//! NOT production-equivalent; the ladder is now non-FMA.)
 //!
 //!   cargo run --profile fast -p horizon-client --example perlin_spirv_probe
 //!   cargo run --profile fast -p horizon-client --example perlin_spirv_probe -- --float-controls
@@ -323,7 +324,7 @@ fn main() {
     ];
     let expected: Vec<Vec<f32>> = cases
         .iter()
-        .map(|case| samples.iter().map(|s| case.evaluate_fma(*s)).collect())
+        .map(|case| samples.iter().map(|s| case.evaluate(*s)).collect())
         .collect();
 
     let label = if allow_contraction {

@@ -1,4 +1,8 @@
-//! Compare the explicit-FMA density-program evaluator with WGSL.
+//! Compare the production-exact (non-FMA) density-program evaluator with WGSL.
+//!
+//! Phase 50 established that production worldgen is non-FMA and that the
+//! non-FMA mirror `evaluate` equals the production samplers bit-for-bit. This
+//! probe therefore uses `evaluate` / `wgsl` (not the historical FMA diagnostic).
 
 use horizon_core::{
     density::program::{DensityProgram, PerlinProgram, PerlinSample},
@@ -261,17 +265,20 @@ fn main() {
     let mut failed = cpu_mismatches != 0;
     let mut r6_gpu = None;
     for (label, program) in cases {
+        // Production-exact contract (Phase 50): the non-FMA mirror `evaluate`
+        // equals the production samplers bit-for-bit, so the WGSL lowering is
+        // the non-FMA `wgsl`, not the historical FMA diagnostic.
         let expected: Vec<f32> = inputs
             .iter()
-            .map(|sample| program.evaluate_fma(*sample))
+            .map(|sample| program.evaluate(*sample))
             .collect();
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some(label),
             source: wgpu::ShaderSource::Wgsl(
                 if label == "R1 Perlin" || label == "R4 coordinate offset" {
-                    program.wgsl_fma()
+                    program.wgsl()
                 } else {
-                    program.wgsl_with_precomputed_leaf_fma()
+                    program.wgsl_with_precomputed_leaf()
                 }
                 .into(),
             ),

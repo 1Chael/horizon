@@ -182,7 +182,7 @@ impl DensityProgram {
                 y1,
                 d0,
                 d1,
-            } => spline(input.evaluate_fma(sample), *x0, *x1, *y0, *y1, *d0, *d1),
+            } => spline_fma(input.evaluate_fma(sample), *x0, *x1, *y0, *y1, *d0, *d1),
             Self::Offset { input, delta } => input.evaluate_fma(offset_sample(sample, *delta)),
             Self::Add(left, right) => left.evaluate_fma(sample) + right.evaluate_fma(sample),
             Self::Multiply(left, right) => left.evaluate_fma(sample) * right.evaluate_fma(sample),
@@ -267,7 +267,8 @@ impl DensityProgram {
                 d0,
                 d1,
             } => format!(
-                "spline({}, {}, {}, {}, {}, {}, {})",
+                "{}({}, {}, {}, {}, {}, {}, {})",
+                if use_fma { "spline_fma" } else { "spline" },
                 input.emit(sample, leaf, use_fma),
                 bits(*x0),
                 bits(*x1),
@@ -436,6 +437,21 @@ pub(crate) fn binary_value(kind: BinaryKind, left: f32, right: f32) -> f32 {
 }
 
 fn spline(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
+    // Production-exact: `CubicSpline::sample`'s interior segment, non-FMA, in
+    // vanilla's operation order (spline.rs). The Phase 50 audit shows the FMA
+    // form below differs from production bit-for-bit.
+    let width = x1 - x0;
+    let alpha = (x - x0) / width;
+    let delta = y1 - y0;
+    let left_correction = d0 * width - delta;
+    let right_correction = -d1 * width + delta;
+    let linear = y0 + alpha * delta;
+    let correction = left_correction + alpha * (right_correction - left_correction);
+    linear + (alpha * (1.0 - alpha)) * correction
+}
+
+/// Historical explicit-FMA diagnostic. NOT production-equivalent (Phase 50).
+fn spline_fma(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
     let width = x1 - x0;
     let alpha = (x - x0) / width;
     let delta = y1 - y0;
@@ -625,6 +641,16 @@ fn spline(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
     let width = x1 - x0;
     let alpha = (x - x0) / width;
     let delta = y1 - y0;
+    let left_correction = d0 * width - delta;
+    let right_correction = -d1 * width + delta;
+    let linear = y0 + alpha * delta;
+    let correction = left_correction + alpha * (right_correction - left_correction);
+    return linear + (alpha * (1.0 - alpha)) * correction;
+}
+fn spline_fma(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
+    let width = x1 - x0;
+    let alpha = (x - x0) / width;
+    let delta = y1 - y0;
     let left = fma(d0, width, -delta);
     let right = fma(-d1, width, delta);
     let linear = fma(alpha, delta, y0);
@@ -713,5 +739,168 @@ mod tests {
             program.evaluate(sample).to_bits(),
             noise.get3(point[0], point[1], point[2]).to_bits()
         );
+    }
+}
+
+/// Phase 51: every emitted WGSL shader is parsed and validated with the same
+/// Naga frontend wgpu uses, and the builtins it relies on are inventoried and
+/// checked against Naga 30.0.1. No lowering path is skipped silently.
+#[cfg(test)]
+mod wgsl_validation {
+    use super::*;
+    use naga::valid::{Capabilities, ValidationFlags, Validator};
+
+    fn leaf() -> DensityProgram {
+        DensityProgram::Perlin(PerlinProgram::from_permutation(&[0u8; 256]))
+    }
+    fn c(v: f32) -> DensityProgram {
+        DensityProgram::Constant(v)
+    }
+
+    fn all_programs() -> Vec<DensityProgram> {
+        let mut programs = vec![
+            leaf(),
+            c(0.125),
+            DensityProgram::Lerp {
+                alpha: Box::new(c(0.375)),
+                first: Box::new(leaf()),
+                second: Box::new(c(-0.25)),
+            },
+            DensityProgram::Blend {
+                alpha: Box::new(c(0.375)),
+                first: Box::new(leaf()),
+                second: Box::new(c(-0.25)),
+            },
+            DensityProgram::Spline {
+                input: Box::new(leaf()),
+                x0: -4.0,
+                x1: 4.0,
+                y0: -0.75,
+                y1: 0.875,
+                d0: 0.125,
+                d1: -0.25,
+            },
+            DensityProgram::Offset {
+                input: Box::new(leaf()),
+                delta: [0.375, -0.25, 0.75],
+            },
+            DensityProgram::Add(Box::new(leaf()), Box::new(c(0.125))),
+            DensityProgram::Multiply(Box::new(leaf()), Box::new(c(-0.5))),
+            DensityProgram::Clamp {
+                input: Box::new(leaf()),
+                min: -0.5,
+                max: 0.5,
+            },
+        ];
+        for kind in [
+            UnaryKind::Abs,
+            UnaryKind::Negate,
+            UnaryKind::Square,
+            UnaryKind::Cube,
+            UnaryKind::HalfNegative,
+            UnaryKind::QuarterNegative,
+            UnaryKind::Reciprocal,
+            UnaryKind::Sign,
+            UnaryKind::Squeeze,
+        ] {
+            programs.push(DensityProgram::Unary {
+                kind,
+                input: Box::new(leaf()),
+            });
+        }
+        for kind in [
+            BinaryKind::Add,
+            BinaryKind::Subtract,
+            BinaryKind::Multiply,
+            BinaryKind::Divide,
+            BinaryKind::Minimum,
+            BinaryKind::Maximum,
+        ] {
+            programs.push(DensityProgram::Binary {
+                kind,
+                left: Box::new(leaf()),
+                right: Box::new(c(0.1)),
+            });
+        }
+        programs
+    }
+
+    fn validate(source: &str) -> naga::Module {
+        let module = naga::front::wgsl::parse_str(source)
+            .unwrap_or_else(|error| panic!("WGSL parse failed: {error}\n{source}"));
+        let mut validator = Validator::new(ValidationFlags::all(), Capabilities::empty());
+        validator
+            .validate(&module)
+            .unwrap_or_else(|error| panic!("WGSL validation failed: {error:?}\n{source}"));
+        module
+    }
+
+    #[test]
+    fn every_emitted_wgsl_shader_parses_and_validates() {
+        for program in all_programs() {
+            for source in [
+                program.wgsl(),
+                program.wgsl_fma(),
+                program.wgsl_with_precomputed_leaf(),
+                program.wgsl_with_precomputed_leaf_fma(),
+            ] {
+                validate(&source);
+            }
+        }
+    }
+
+    fn collect_builtins(module: &naga::Module, used: &mut std::collections::BTreeSet<String>) {
+        let mut scan = |arena: &naga::Arena<naga::Expression>| {
+            for (_, expression) in arena.iter() {
+                match expression {
+                    naga::Expression::Math { fun, .. } => {
+                        used.insert(format!("{fun:?}").to_lowercase());
+                    }
+                    naga::Expression::Relational { fun, .. } => {
+                        used.insert(format!("{fun:?}").to_lowercase());
+                    }
+                    naga::Expression::As { .. } => {
+                        used.insert("bitcast".to_owned());
+                    }
+                    naga::Expression::Select { .. } => {
+                        used.insert("select".to_owned());
+                    }
+                    _ => {}
+                }
+            }
+        };
+        scan(&module.global_expressions);
+        for (_, function) in module.functions.iter() {
+            scan(&function.expressions);
+        }
+    }
+
+    #[test]
+    fn builtin_inventory_is_recognized_by_naga() {
+        let mut used = std::collections::BTreeSet::new();
+        for program in all_programs() {
+            for source in [program.wgsl(), program.wgsl_fma()] {
+                let module = validate(&source);
+                collect_builtins(&module, &mut used);
+            }
+        }
+        // These are the WGSL builtins the density shaders rely on. Each is a
+        // real Naga 30.0.1 builtin (the parse above would reject anything else).
+        let expected: std::collections::BTreeSet<String> = ["bitcast", "floor", "fma", "select"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert_eq!(
+            used, expected,
+            "density shaders' builtin inventory changed; review the new builtins"
+        );
+    }
+
+    #[test]
+    fn is_nan_is_not_a_naga_builtin_regression() {
+        // The original bug: `isNan` is not a WGSL builtin, so any module using
+        // it must fail to parse. This guards the bit-pattern replacement.
+        let source = "@compute @workgroup_size(1) fn m() { let x = isNan(1.0); }";
+        assert!(naga::front::wgsl::parse_str(source).is_err());
     }
 }

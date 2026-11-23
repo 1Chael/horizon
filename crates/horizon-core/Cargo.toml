@@ -37,5 +37,9 @@ path = "src/bin/density_parity.rs"
 name = "horizon-float-log-parity"
 path = "src/bin/float_log_parity.rs"
 
+[dev-dependencies]
+# Phase 51: validate every emitted WGSL shader with the same frontend wgpu uses.
+naga = { version = "=30.0.1", features = ["wgsl-in"] }
+
 [lints]
 workspace = true
