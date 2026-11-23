@@ -2131,3 +2131,101 @@ claimed as a passed gate unless it says VERIFIED.
 - Resume from `docs/session-handoff.md`; the next concrete step is to finish the
   rung-2 probe (assemble, dispatch, compare 60,000 samples against
   `evaluate_fma`) and then re-run `vanilla_router_export`.
+
+## Phase 50 — Oracle audit: mirror vs ACTUAL production — DONE (retarget to non-FMA)
+
+Commit `c33388f5d0`. Oracle = the production code itself, not a reimplementation:
+`PerlinNoise::add_to_volume` / `get3` for the leaf, and the compiled
+`LerpSampler` / `SplineSampler` / `UnarySampler` / `BinarySampler` volume paths
+for the arithmetic nodes. Driver: `density_oracle_audit`
+(`cargo run -p horizon-core --example density_oracle_audit`), a 40×30×50 =
+60,000-voxel grid, seed `0x5eed_1234`.
+
+**Headline finding: production worldgen is NON-FMA.** The non-FMA mirror
+`DensityProgram::evaluate` equals production bit-for-bit for every audited node
+(after the Spline fix below). The historical explicit-FMA mirror `evaluate_fma`
+differs from production on ~58k/60k inputs, so the FMA contract was **not**
+production-equivalent. The tier is retargeted to production-exact non-FMA with
+`NoContraction`; the FMA forms remain only as labelled diagnostics.
+
+| Node | Mirror arithmetic | Production arithmetic | evaluate == prod | evaluate_fma == prod |
+|---|---|---|---|---|
+| Perlin leaf | dot/lerp/smoothstep | `add_volume` (xz dots + y) / `get3` | **YES 0/60000** | NO 58329/60000 |
+| Lerp interior a=0.375 | `first + a*(second-first)` | `LerpSampler::interpolate` | **YES 0/60000** | NO 57635/60000 |
+| Lerp alpha=0 / alpha=1 | endpoint branch | endpoint branch | **YES 0/60000** | 0 / 58329 |
+| Spline segment | non-FMA interior (fixed) | `CubicSpline::sample` interior | **YES 0/60000** | NO 46476/60000 |
+| Add c=0.125 | `x + c` | folded `UnaryOp::Add` | **YES 0/60000** | NO 57587/60000 |
+| Multiply c=-0.5 | `x * c` | folded `UnaryOp::Multiply` | **YES 0/60000** | NO 58329/60000 |
+| Divide c=3 raw | `x / c` | folded `x * (1/c)` | NO 20110/60000 | NO 58704/60000 |
+| Divide c=3 folded | `x * (1/c)` | folded `x * (1/c)` | **YES 0/60000** | NO 58118/60000 |
+| Minimum / Maximum | `java_min`/`java_max` | bulk `if right<left` | **YES 0/60000** | NO 38102 / 39976 |
+| Unary (Abs…Squeeze) | per-kind | `UnaryOp::apply` | **YES 0/60000** | NO (~58k) |
+| Clamp [-0.5,0.5] | `clamp` | `UnaryOp::Clamp` | **YES 0/60000** | NO 58329/60000 |
+| Offset | narrowed-f32 shift | f64 coordinate shift | **OPEN** (representational) | OPEN |
+
+- **[VERIFIED]** (adapter llvmpipe `(LLVM 22.1.8, 256 bits) (Cpu, Gl)`, backend
+  GL, wgpu/naga 30.0.1, commit `c33388f5d0`, oracle=production) Production
+  `add_volume` vs `get3` = 0/60000 on this grid; non-FMA `evaluate` matches both.
+- **[VERIFIED]** Spline mirror fixed to production's non-FMA interior order;
+  raw Divide must use the constant fold (the exporter already folds it).
+- **[OPEN]** Offset is a coordinate-domain boundary: the IR narrows f32 on CPU,
+  production shifts f64 coordinates before narrowing. Not claimed production-
+  exact; audited separately.
+- **[OPEN]** Min/Max match production on the normal-input grid; the NaN /
+  signed-zero early-out edge (scalar `java_min` vs bulk `if right<left`) still
+  needs a dedicated NaN/±0 input set before the rung is called bit-exact there.
+
+## Phase 51 — Loud validation + adapter runs — DONE (llvmpipe; lavapipe unavailable)
+
+Commit `c33388f5d0`.
+
+- **[VERIFIED]** Every emitted WGSL variant (`wgsl`, `wgsl_fma`,
+  `wgsl_with_precomputed_leaf`, `wgsl_with_precomputed_leaf_fma`) for every node
+  kind is parsed **and validated** with Naga 30.0.1 in
+  `program::wgsl_validation` tests. No lowering path is skipped silently.
+- **[VERIFIED]** Builtin inventory used by the density shaders =
+  `{bitcast, floor, fma, select}`; each is a real Naga 30.0.1 builtin (asserted).
+  Regression test: `isNan` is rejected by the frontend (the original bug).
+- **[VERIFIED]** Emitted SPIR-V (`Constant`, `Perlin`, rung-2) and the
+  retargeted `perlin_ladder.spvasm` assemble with `spirv-as` and pass
+  `spirv-val --target-env vulkan1.3`.
+- **[VERIFIED]** (adapter llvmpipe `(LLVM 22.1.8, 256 bits) (Cpu, Gl)`, backend
+  GL, driver LLVM 22.1.8, wgpu/naga 30.0.1, `shader_f64=false`, commit
+  `c33388f5d0`, oracle=mirror `evaluate`, which Phase 50 proved == production)
+  `density_program_probe` non-FMA ladder R1–R6 = **0/60,000** each; Phase 17
+  fixed volume 0/4,096. GPU == mirror == production on llvmpipe.
+- **[OPEN]** lavapipe / Vulkan is **not reachable in this sandbox**: with
+  `WGPU_BACKEND=vulkan` and the lvp ICD set, wgpu still falls back to the GL
+  adapter, so no Vulkan software run was possible. Recorded, not skipped silently.
+- **[VERIFIED]** (adapter radeonsi `(Other, Gl)`, same commit, oracle=mirror)
+  Plain non-FMA **WGSL** on radeonsi diverges (R1 50,296/60,000, max_abs
+  2.43e-6): the GL driver contracts `a*b+c`. This confirms the production-exact
+  contract is only guaranteed through **SPIR-V passthrough + NoContraction**,
+  not plain WGSL. WGSL results remain per-adapter observations.
+
+## Phase 52 — Probe wrapper report — DONE (PENDING-HW)
+
+Commit `c33388f5d0`. `tools/perlin_spirv_probe.sh` now prints the **git commit
+hash** (and a dirty-tree warning), adapter, driver, float-controls properties,
+and per-rung counts for `base` / `--float-controls` / `--allow-contraction`, and
+ends with a **PENDING-HW** marker. The ladder is now production-exact non-FMA.
+- **[OPEN / PENDING-HW]** No hardware (RADV) run at this commit exists yet. The
+  gate stays PENDING-HW until the user pastes a run's output at commit
+  `c33388f5d0` (or later). A software-backend pass does not certify a hardware
+  adapter.
+
+## Phase 53 — Rung 1 (Cache) flat-cache verification — DONE (local, not pushed)
+
+Commit `c33388f5d0`, local branch `wip/gpu-density-exact-tier` (stacked on the
+#19144 branch). Condition met: Phase 50 shows mirror == production for the
+arithmetic rungs (Offset remains a documented coordinate-domain boundary).
+
+- **[VERIFIED]** Read `density/cache.rs`: the scalar cell memoizes one packed
+  `BlockPos` and returns it only for the same position; the volume path copies
+  an exact-volume buffer. `Cache` is pure memoization → identity for a pointwise
+  program. `Interpolated` is **never** unwrapped (it changes the sampled lattice).
+- **[VERIFIED]** New `flat_cache_is_identity_over_a_pointwise_child` test drives
+  the production `CachingDensitySampler` (scalar + volume, including cache-hit
+  repeats) and confirms bit-identity with the child. Exporter unwraps `Cache`
+  only; `export_node_failure` keeps `Interpolated` as `NeedsContext`.
+- Not pushed (per mission). No new rung beyond the existing Cache unwrap.
