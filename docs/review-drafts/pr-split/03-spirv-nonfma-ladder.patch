@@ -1,0 +1,392 @@
+diff --git a/crates/horizon-client/examples/perlin_spirv_probe.rs b/crates/horizon-client/examples/perlin_spirv_probe.rs
+index 0f8910effe..cd4b072a9a 100644
+--- a/crates/horizon-client/examples/perlin_spirv_probe.rs
++++ b/crates/horizon-client/examples/perlin_spirv_probe.rs
+@@ -3,11 +3,12 @@
+ //! the driver.
+ //!
+ //! The module is `examples/spv/perlin_ladder.spvasm`: every floating-point
+-//! add/sub/mul/div carries `NoContraction`, every Rust `f32::mul_add` site is
+-//! an explicit `GLSL.std.450 Fma`, and no fast-math flags are set. The CPU
+-//! reference is the same `DensityProgram::evaluate_fma` the WGSL probe
+-//! compares against, so the two probes' mismatch counts are directly
+-//! comparable.
++//! add/sub/mul/div carries `NoContraction`, the arithmetic is NON-FMA and
++//! matches production worldgen bit-for-bit, and no fast-math flags are set.
++//! The CPU reference is the production-exact `DensityProgram::evaluate` the
++//! WGSL probe compares against, so the two probes' mismatch counts are
++//! directly comparable. (Phase 50 showed the old explicit-FMA contract was
++//! NOT production-equivalent; the ladder is now non-FMA.)
+ //!
+ //!   cargo run --profile fast -p horizon-client --example perlin_spirv_probe
+ //!   cargo run --profile fast -p horizon-client --example perlin_spirv_probe -- --float-controls
+@@ -323,7 +324,7 @@ fn main() {
+     ];
+     let expected: Vec<Vec<f32>> = cases
+         .iter()
+-        .map(|case| samples.iter().map(|s| case.evaluate_fma(*s)).collect())
++        .map(|case| samples.iter().map(|s| case.evaluate(*s)).collect())
+         .collect();
+ 
+     let label = if allow_contraction {
+diff --git a/crates/horizon-client/examples/spv/perlin_ladder.spvasm b/crates/horizon-client/examples/spv/perlin_ladder.spvasm
+index e10fd8e3df..bdd0fa314f 100644
+--- a/crates/horizon-client/examples/spv/perlin_ladder.spvasm
++++ b/crates/horizon-client/examples/spv/perlin_ladder.spvasm
+@@ -4,11 +4,12 @@
+ ; Run through wgpu's SPIR-V passthrough (Vulkan backend), so no naga
+ ; translation sits between this text and the driver.
+ ;
+-; Contract this module exists to test:
++; Contract this module exists to test (production-exact, Phase 50):
+ ;   * every floating-point add/sub/mul/div carries NoContraction, so the
+ ;     driver must not contract or reassociate anything;
+-;   * every site where the Rust reference uses f32::mul_add is an explicit
+-;     GLSL.std.450 Fma, so it fuses exactly once, in the same place;
++;   * the arithmetic is NON-FMA, matching production worldgen bit-for-bit
++;     (PerlinProgram::evaluate). No Fma is emitted: production does not fuse,
++;     so an explicit-FMA module would NOT be production-equivalent;
+ ;   * no fast-math flags are set anywhere.
+ ;
+ ; The optional float-controls header (see perlin_spirv_probe.rs) adds
+@@ -31,12 +32,23 @@ OpCapability Shader
+ OpMemoryModel Logical GLSL450
+ OpEntryPoint GLCompute %main "main" %gid %points %output %perm %grads
+ OpExecutionMode %main LocalSize 64 1 1
+-; Every floating-point operation is non-contractible.
+-OpDecorate %gt NoContraction
++; Every floating-point add/sub/mul/div is non-contractible (production-exact,
++; non-FMA; Phase 50). No Fma is emitted.
++OpDecorate %gtx NoContraction
++OpDecorate %gty NoContraction
++OpDecorate %gtz NoContraction
++OpDecorate %gs NoContraction
++OpDecorate %gu NoContraction
++OpDecorate %f_v6 NoContraction
++OpDecorate %f_inner NoContraction
++OpDecorate %f_vi NoContraction
++OpDecorate %f_outer NoContraction
+ OpDecorate %fq1 NoContraction
+ OpDecorate %fq2 NoContraction
+ OpDecorate %fr NoContraction
+ OpDecorate %lsub NoContraction
++OpDecorate %lprod NoContraction
++OpDecorate %lr NoContraction
+ OpDecorate %dx1 NoContraction
+ OpDecorate %dy1 NoContraction
+ OpDecorate %dz1 NoContraction
+@@ -44,10 +56,22 @@ OpDecorate %swidth NoContraction
+ OpDecorate %snum NoContraction
+ OpDecorate %salpha NoContraction
+ OpDecorate %sdelta NoContraction
++OpDecorate %s_d0w NoContraction
++OpDecorate %sleft NoContraction
++OpDecorate %s_nd1w NoContraction
++OpDecorate %sright NoContraction
++OpDecorate %s_ad NoContraction
++OpDecorate %slinear NoContraction
+ OpDecorate %srl NoContraction
++OpDecorate %s_arl NoContraction
++OpDecorate %scorr NoContraction
+ OpDecorate %s1ma NoContraction
+ OpDecorate %st NoContraction
++OpDecorate %s_tc NoContraction
++OpDecorate %sres NoContraction
+ OpDecorate %r2diff NoContraction
++OpDecorate %r2prod NoContraction
++OpDecorate %r2mid NoContraction
+ OpDecorate %shx NoContraction
+ OpDecorate %shy NoContraction
+ OpDecorate %shz NoContraction
+@@ -57,6 +81,8 @@ OpDecorate %soz NoContraction
+ OpDecorate %r5a NoContraction
+ OpDecorate %r5b NoContraction
+ OpDecorate %r5diff NoContraction
++OpDecorate %r5prod NoContraction
++OpDecorate %r5 NoContraction
+ OpDecorate %r6 NoContraction
+ OpDecorate %m0 NoContraction
+ OpDecorate %m1 NoContraction
+@@ -182,8 +208,8 @@ OpDecorate %grads NonWritable
+ OpReturnValue %pval
+ OpFunctionEnd
+ 
+-; gdot(row, px, py, pz) = g.x*px + g.y*py + g.z*pz, fused phrase by phrase
+-; exactly like PerlinProgram::evaluate_with_fma's mul_add chain.
++; gdot(row, px, py, pz) = (g.x*px + g.y*py) + g.z*pz, non-FMA, left-associated
++; exactly like the production `dot` (noise/mod.rs) and PerlinProgram::evaluate.
+ %gdot = OpFunction %f32 None %fn_gdot
+ %grow = OpFunctionParameter %i32
+ %gpx = OpFunctionParameter %f32
+@@ -197,32 +223,37 @@ OpFunctionEnd
+ %gx = OpCompositeExtract %f32 %gv 0
+ %gy = OpCompositeExtract %f32 %gv 1
+ %gz = OpCompositeExtract %f32 %gv 2
+-%gt = OpFMul %f32 %gz %gpz
+-%gw = OpExtInst %f32 %g Fma %gy %gpy %gt
+-%gu = OpExtInst %f32 %g Fma %gx %gpx %gw
++%gtx = OpFMul %f32 %gx %gpx
++%gty = OpFMul %f32 %gy %gpy
++%gtz = OpFMul %f32 %gz %gpz
++%gs = OpFAdd %f32 %gtx %gty
++%gu = OpFAdd %f32 %gs %gtz
+ OpReturnValue %gu
+ OpFunctionEnd
+ 
+-; fade(v) = v*v*v * fma(v, fma(v, 6, -15), 10)
++; fade(v) = v*v*v * (v*(v*6 - 15) + 10), non-FMA production smoothstep.
+ %fade = OpFunction %f32 None %fn_f32_f32
+ %fv = OpFunctionParameter %f32
+ %flab = OpLabel
+-%f1 = OpExtInst %f32 %g Fma %fv %c6 %cm15
+-%f2 = OpExtInst %f32 %g Fma %fv %f1 %c10
++%f_v6 = OpFMul %f32 %fv %c6
++%f_inner = OpFAdd %f32 %f_v6 %cm15
++%f_vi = OpFMul %f32 %fv %f_inner
++%f_outer = OpFAdd %f32 %f_vi %c10
+ %fq1 = OpFMul %f32 %fv %fv
+ %fq2 = OpFMul %f32 %fq1 %fv
+-%fr = OpFMul %f32 %fq2 %f2
++%fr = OpFMul %f32 %fq2 %f_outer
+ OpReturnValue %fr
+ OpFunctionEnd
+ 
+-; lerp(delta, start, end) = fma(delta, end - start, start)
++; lerp(delta, start, end) = start + delta*(end - start), non-FMA production lerp.
+ %lerp = OpFunction %f32 None %fn_fff
+ %ld = OpFunctionParameter %f32
+ %ls = OpFunctionParameter %f32
+ %le = OpFunctionParameter %f32
+ %llab = OpLabel
+ %lsub = OpFSub %f32 %le %ls
+-%lr = OpExtInst %f32 %g Fma %ld %lsub %ls
++%lprod = OpFMul %f32 %ld %lsub
++%lr = OpFAdd %f32 %ls %lprod
+ OpReturnValue %lr
+ OpFunctionEnd
+ 
+@@ -290,16 +321,21 @@ OpFunctionEnd
+ %snum = OpFSub %f32 %sx %cm2
+ %salpha = OpFDiv %f32 %snum %swidth
+ %sdelta = OpFSub %f32 %c0875 %cm075
+-%snegdelta = OpFNegate %f32 %sdelta
+-%sleft = OpExtInst %f32 %g Fma %c0125 %swidth %snegdelta
++; Production CubicSpline::sample interior segment, non-FMA.
++%s_d0w = OpFMul %f32 %c0125 %swidth
++%sleft = OpFSub %f32 %s_d0w %sdelta
+ %snegd1 = OpFNegate %f32 %cm025
+-%sright = OpExtInst %f32 %g Fma %snegd1 %swidth %sdelta
+-%slinear = OpExtInst %f32 %g Fma %salpha %sdelta %cm075
++%s_nd1w = OpFMul %f32 %snegd1 %swidth
++%sright = OpFAdd %f32 %s_nd1w %sdelta
++%s_ad = OpFMul %f32 %salpha %sdelta
++%slinear = OpFAdd %f32 %cm075 %s_ad
+ %srl = OpFSub %f32 %sright %sleft
+-%scorr = OpExtInst %f32 %g Fma %salpha %srl %sleft
++%s_arl = OpFMul %f32 %salpha %srl
++%scorr = OpFAdd %f32 %sleft %s_arl
+ %s1ma = OpFSub %f32 %c1 %salpha
+ %st = OpFMul %f32 %salpha %s1ma
+-%sres = OpExtInst %f32 %g Fma %st %scorr %slinear
++%s_tc = OpFMul %f32 %st %scorr
++%sres = OpFAdd %f32 %slinear %s_tc
+ OpReturnValue %sres
+ OpFunctionEnd
+ 
+@@ -328,7 +364,8 @@ OpBranchConditional %inb %body %merge
+ %r2zero = OpCopyObject %f32 %r1
+ %r2one = OpCopyObject %f32 %cm025
+ %r2diff = OpFSub %f32 %cm025 %r1
+-%r2mid = OpExtInst %f32 %g Fma %c0375 %r2diff %r1
++%r2prod = OpFMul %f32 %c0375 %r2diff
++%r2mid = OpFAdd %f32 %r1 %r2prod
+ 
+ ; R3: one cubic spline segment over the leaf.
+ %r3 = OpFunctionCall %f32 %spline %r1
+@@ -370,7 +407,8 @@ OpBranchConditional %inb %body %merge
+ %r5a = OpFAdd %f32 %r1 %c0125
+ %r5b = OpFMul %f32 %r1 %cm05
+ %r5diff = OpFSub %f32 %r5b %r5a
+-%r5 = OpExtInst %f32 %g Fma %c0375 %r5diff %r5a
++%r5prod = OpFMul %f32 %c0375 %r5diff
++%r5 = OpFAdd %f32 %r5a %r5prod
+ 
+ ; R6: the trivial router's final_density, 0.125 + 0.125.
+ %r6 = OpFAdd %f32 %c0125 %c0125
+diff --git a/crates/horizon-core/src/density/spirv.rs b/crates/horizon-core/src/density/spirv.rs
+index ce83c8e577..5896d9c6b9 100644
+--- a/crates/horizon-core/src/density/spirv.rs
++++ b/crates/horizon-core/src/density/spirv.rs
+@@ -1,18 +1,21 @@
+ //! Text SPIR-V emission for [`DensityProgram`].
+ //!
+ //! The point of this module is the *contract*, not convenience: every emitted
+-//! floating-point add/sub/mul/div carries `OpDecorate ... NoContraction`, and
+-//! every site where [`DensityProgram::evaluate_fma`] calls `mul_add` is an
+-//! explicit `GLSL.std.450 Fma`. No fast-math mode is ever emitted. The module
+-//! is assembled with `spirv-as --target-env vulkan1.3` and handed to a driver
+-//! through wgpu's SPIR-V passthrough, so no translator can drop them.
++//! floating-point add/sub/mul/div carries `OpDecorate ... NoContraction`, so a
++//! driver cannot fuse `a*b+c` into an FMA. The arithmetic mirrors the
++//! production-exact, non-FMA [`DensityProgram::evaluate`] (Phase 50 audit:
++//! production worldgen is non-FMA, so an explicit-FMA shader is NOT
++//! bit-equivalent to it). No fast-math mode is ever emitted. The module is
++//! assembled with `spirv-as --target-env vulkan1.3` and handed to a driver
++//! through wgpu's SPIR-V passthrough, so no translator can drop the
++//! decorations.
+ //!
+ //! One invocation per sample: the input buffer carries the already-narrowed
+ //! Perlin sample plus the block position (needed by `Gradient` and by scaled
+-//! noise leaves), and the output is `amp * evaluate_fma(sample)`.
++//! noise leaves), and the output is `amp * evaluate(sample)`.
+ //!
+ //! `program.rs` remains the single source of truth for semantics: this emitter
+-//! mirrors `evaluate_fma` case by case, and the probe compares the two on
++//! mirrors `evaluate` case by case, and the probe compares the two on
+ //! 60,000 samples per rung.
+ 
+ use super::program::{BinaryKind, DensityProgram, UnaryKind};
+@@ -395,12 +398,6 @@ impl Emitter {
+         self.op(format!("OpFNegate %{f} %{a}"))
+     }
+ 
+-    fn fma(&mut self, a: u32, b: u32, c: u32) -> u32 {
+-        let f = self.ids.f32;
+-        let g = self.ids.glsl;
+-        self.op(format!("OpExtInst %{f} %{g} Fma %{a} %{b} %{c}"))
+-    }
+-
+     fn ext(&mut self, name: &str, a: u32) -> u32 {
+         let f = self.ids.f32;
+         let g = self.ids.glsl;
+@@ -513,28 +510,33 @@ impl Emitter {
+         self.select_f(below, min_id, upper)
+     }
+ 
+-    /// `fade_fma`: `v*v*v * fma(v, fma(v, 6, -15), 10)`.
++    /// Production `smoothstep` (noise/mod.rs), non-FMA:
++    /// `v*v*v * (v*(v*6 - 15) + 10)`. NoContraction keeps it unfused.
+     fn fade(&mut self, v: u32) -> u32 {
+         let six = self.f32_const(6.0);
+-        let neg15 = self.f32_const(-15.0);
++        let fifteen = self.f32_const(15.0);
+         let ten = self.f32_const(10.0);
+-        let inner = self.fma(v, six, neg15);
+-        let outer = self.fma(v, inner, ten);
++        let v6 = self.fmul(v, six);
++        let inner = self.fsub(v6, fifteen);
++        let vi = self.fmul(v, inner);
++        let outer = self.fadd(vi, ten);
+         let q1 = self.fmul(v, v);
+         let q2 = self.fmul(q1, v);
+         self.fmul(q2, outer)
+     }
+ 
+-    /// `lerp_fma(delta, start, end) = fma(delta, end - start, start)`.
++    /// Production `lerp` (noise/mod.rs), non-FMA: `start + delta*(end - start)`.
+     fn lerp(&mut self, delta: u32, start: u32, end: u32) -> u32 {
+         let diff = self.fsub(end, start);
+-        self.fma(delta, diff, start)
++        let prod = self.fmul(delta, diff);
++        self.fadd(start, prod)
+     }
+ 
+-    /// `blend_fma` from `program.rs`, including its exact-endpoint branches.
++    /// Production `LerpSampler::interpolate`, non-FMA, with endpoint branches.
+     fn blend(&mut self, alpha: u32, first: u32, second: u32) -> u32 {
+         let diff = self.fsub(second, first);
+-        let joined = self.fma(alpha, diff, first);
++        let prod = self.fmul(alpha, diff);
++        let joined = self.fadd(first, prod);
+         let zero = self.f32_const(0.0);
+         let one = self.f32_const(1.0);
+         let at_zero = self.cmp_f("OpFOrdEqual", alpha, zero);
+@@ -566,12 +568,17 @@ impl Emitter {
+         let gx = self.indexf(g, 0);
+         let gy = self.indexf(g, 1);
+         let gz = self.indexf(g, 2);
+-        let t = self.fmul(gz, pz);
+-        let w = self.fma(gy, py, t);
+-        self.fma(gx, px, w)
++        // Production `dot` (noise/mod.rs), non-FMA, left-associated:
++        // (gx*px + gy*py) + gz*pz.
++        let tx = self.fmul(gx, px);
++        let ty = self.fmul(gy, py);
++        let tz = self.fmul(gz, pz);
++        let s = self.fadd(tx, ty);
++        self.fadd(s, tz)
+     }
+ 
+-    /// One seeded Perlin leaf, inlined, matching `PerlinProgram::evaluate_fma`.
++    /// One seeded Perlin leaf, inlined, matching `PerlinProgram::evaluate`
++    /// (the production-exact, non-FMA mirror).
+     fn perlin(&mut self, ctx: Context) -> u32 {
+         let cx = self.index1(ctx.cell, 0);
+         let cy = self.index1(ctx.cell, 1);
+@@ -658,17 +665,22 @@ impl Emitter {
+                 let num = self.fsub(x, x0c);
+                 let alpha = self.fdiv(num, width);
+                 let delta = self.fsub(y1c, y0c);
+-                let neg_delta = self.fneg(delta);
+-                let left = self.fma(d0c, width, neg_delta);
++                // Production `CubicSpline::sample` interior segment, non-FMA.
++                let d0w = self.fmul(d0c, width);
++                let left_correction = self.fsub(d0w, delta);
+                 let neg_d1 = self.fneg(d1c);
+-                let right = self.fma(neg_d1, width, delta);
+-                let linear = self.fma(alpha, delta, y0c);
+-                let rl = self.fsub(right, left);
+-                let correction = self.fma(alpha, rl, left);
++                let neg_d1w = self.fmul(neg_d1, width);
++                let right_correction = self.fadd(neg_d1w, delta);
++                let ad = self.fmul(alpha, delta);
++                let linear = self.fadd(y0c, ad);
++                let rl = self.fsub(right_correction, left_correction);
++                let arl = self.fmul(alpha, rl);
++                let correction = self.fadd(left_correction, arl);
+                 let one = self.f32_const(1.0);
+                 let one_minus = self.fsub(one, alpha);
+                 let t = self.fmul(alpha, one_minus);
+-                self.fma(t, correction, linear)
++                let tc = self.fmul(t, correction);
++                self.fadd(linear, tc)
+             }
+             DensityProgram::Offset { input, delta } => {
+                 // `offset_sample` from `program.rs`: narrow the shifted
+@@ -899,7 +911,7 @@ impl DensityProgram {
+         let mut out = String::new();
+         out.push_str("; Emitted by DensityProgram::spirv\n");
+         out.push_str(
+-            "; Contract: every float add/sub/mul/div carries NoContraction; mul_add sites are Fma.\n",
++            "; Contract: production-exact non-FMA; every float add/sub/mul/div carries NoContraction.\n",
+         );
+         out.push_str("OpCapability Shader\n");
+         out.push_str(&format!("%{} = OpExtInstImport \"GLSL.std.450\"\n", i.glsl));
+diff --git a/tools/perlin_spirv_probe.sh b/tools/perlin_spirv_probe.sh
+index 6527a0b5a7..06162136dc 100755
+--- a/tools/perlin_spirv_probe.sh
++++ b/tools/perlin_spirv_probe.sh
+@@ -20,6 +20,14 @@ set -u
+ 
+ cd "$(dirname "$0")/.." || exit 1
+ 
++echo "== commit =="
++# The certificate is only valid for the exact commit that produced it. Paste
++# this whole report (including the hash) back to mark the rung gate verified.
++git rev-parse HEAD 2>/dev/null || echo "unknown (not a git checkout)"
++git status --porcelain 2>/dev/null | grep -q . \
++    && echo "WARNING: working tree is dirty; the hash above may not match the built probe"
++
++echo
+ echo "== host =="
+ uname -srm
+ 
+@@ -77,4 +85,8 @@ if [ $status -eq 0 ]; then
+ else
+     echo "RESULT: at least one variant diverged (see tables above)"
+ fi
++echo
++echo "STATUS: PENDING-HW until this report (at the commit hash above) is pasted"
++echo "back for the record. A software-backend pass does not certify a hardware"
++echo "adapter; run on the target GPU and keep the per-rung counts."
+ exit $status

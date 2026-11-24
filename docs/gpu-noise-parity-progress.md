@@ -2401,3 +2401,96 @@ Nothing here enables GPU worldgen. This phase only makes the `min`/`max` rung
 match Java `Math.min`/`Math.max` bit-for-bit in the mirror, both production
 paths, the WGSL emitter and the SPIR-V emitter, and records the one denormal
 boundary that remains.
+
+## Phase 57 — correct the explicit-FMA bit-exactness claims — DONE (docs only, not pushed)
+
+Parent commit `b8effbc2b1`. This phase changes no code; it retracts the
+contract under which earlier "bit-exact" and `<= 2.4e-7` statements were made
+and replaces them with oracle-named wording.
+
+**Why this is needed.** Phase 8 locked an *explicit-FMA* contract: a CPU
+reference calling `f32::mul_add` compared with WGSL `fma()`. Phase 50 measured
+the actual production samplers and found them **strict non-FMA**
+(`add_to_volume`/`sample_volume` emit separate multiply and add). The two are
+different oracles: the FMA ladder's 0/60,000 (llvmpipe, radeonsi GL) and
+`2.3841858e-7` (RADV) describe the FMA pairing, not production parity, and the
+old text implies otherwise.
+
+**The production oracle** is now `DensityProgram::evaluate` (non-FMA) compared
+with the production `DensitySampler`: it is 0/60,000 against production on the
+audited arithmetic nodes (Phase 50), while the explicit-FMA mirror is not.
+
+### Correction register
+
+| # | Old statement (quoted) | Location (as of `b8effbc2b1`) | Corrected wording |
+|---|---|---|---|
+| 1 | "For the manually built R1–R6 `DensityProgram` ladder, use explicit FMA … the ladder was bit-exact for 60,000 samples … maximum absolute error was `2.3841858e-7` … it was bit-exact for the same sample count." | `docs/gpu-noise-parity.md`, §"Locked density-program arithmetic contract", L31–43 | "These figures are relative to the explicit-FMA oracle (Rust `f32::mul_add` ↔ WGSL `fma()`), **not** to production. Production is strict non-FMA (Phase 50), so the FMA ladder is a diagnostic, not a parity certificate." |
+| 2 | "The contract is bit-exact f32 equality for the 60,000 deterministic samples … Explicit spline FMA uses Rust `f32::mul_add` paired with WGSL `fma()`." | same file, §"Density-program IR ladder", L129–136 | "The oracle is the explicit-FMA CPU reference; production parity uses the non-FMA `evaluate`/`wgsl` pair." |
+| 3 | Ladder table column "Mismatches", rows R1–R6 "VERIFIED: 0/60,000". | same file, L138–145 | Column renamed "Mismatches vs explicit-FMA CPU reference"; note added that these certify the FMA pairing on llvmpipe only. |
+| 4 | "R1–R6 explicit-FMA density-program ladder \| RADV REMBRANDT / Vulkan \| VERIFIED: max absolute error `2.3841858e-7`" and the radeonsi/llvmpipe `0/60,000` rows. | same file, coverage table L185–187 | Row label gains "(oracle: `f32::mul_add`)" and the result gains "not production parity". |
+| 5 | "In the explicit-FMA contract, RADV R1–R6 reached maximum absolute error `2.3841858e-7`; the full radeonsi GL and llvmpipe ladders were bit-exact …" | same file, L192–199 | "Against the explicit-FMA oracle … do not certify production parity and the `2.4e-7` bound must not be quoted for production." |
+| 6 | "Chosen contract (VERIFIED for llvmpipe): explicit `f32::mul_add` paired with WGSL `fma()`, following D2." | this file, Phase 8, L180 | Superseded by Phase 50: the production contract is strict non-FMA; the FMA pairing remains a diagnostic. |
+| 7 | "Maximum over the tested ladder is `2.3841858e-7`, within the locked `2.4e-7` bound." | this file, Phase 22.2, L579 | "`2.4e-7` is the bound against the explicit-FMA oracle; against production the strict RADV error is up to `2.4288893e-6`." |
+| 8 | "The locked rule is per adapter: bit-exact on the tested llvmpipe and radeonsi GL configurations, and absolute error ≤`2.4e-7` on the tested RADV Vulkan configuration." | this file, Phase 22.2, L584–588 | Same oracle caveat; "bit-exact" ⇒ "0/60,000 vs the `f32::mul_add` oracle". |
+
+Already caveated before this phase, so left as written: Phase 24's "bit-exact
+on llvmpipe and radeonsi GL, `<= 2.4e-7` on RADV is an explicit-`fma()`/`mul_add`
+pairing … No production claim of `2.4e-7` hardware parity is made" (L867–873),
+and Phase 20.4's "explicit FMA reduces this to 9,002 but does not eliminate
+them" (L496–500), which already reports the FMA result as a diagnostic.
+
+### Also relevant to min/max (Phase 56)
+
+The old note "needs a dedicated NaN/±0 input set before the rung is called
+bit-exact there" (this file, L2176) is now satisfied: Phase 56 added the Java 26
+oracle edge matrix for `min`/`max`. The other comparison-based nodes (`clamp`,
+spline early-outs, `Sign`) still inherit WGSL's permitted denormal flush, which
+is recorded as an OPEN subnormal boundary in Phase 56.
+
+### Scope
+
+Docs only. No code, no test, no probe changed. Nothing here enables GPU
+worldgen, and no claim in this register is posted anywhere: the outward text is
+drafted under `docs/review-drafts/`.
+
+## Phase 58 — size audit and PR split proposal — DONE (drafts only, not pushed)
+
+Parent commit `b8effbc2b1`. This phase changes no code and applies no patch.
+
+`c33388f5d0` is **852 changed lines** (781 insertions, 71 deletions) across 10
+files — over the ~500-line PR guidance. Per file:
+
+| File | Ins | Del |
+|---|---:|---:|
+| `crates/horizon-core/examples/density_oracle_audit.rs` | 372 | 0 |
+| `crates/horizon-core/src/density/program.rs` | 191 | 2 |
+| `crates/horizon-core/src/density/graph/tests.rs` | 76 | 2 |
+| `crates/horizon-client/examples/spv/perlin_ladder.spvasm` | 62 | 24 |
+| `crates/horizon-core/src/density/spirv.rs` | 45 | 33 |
+| `crates/horizon-client/examples/density_program_probe.rs` | 11 | 4 |
+| `crates/horizon-client/examples/perlin_spirv_probe.rs` | 7 | 6 |
+| `tools/perlin_spirv_probe.sh` | 12 | 0 |
+| `crates/horizon-core/Cargo.toml` | 4 | 0 |
+| `Cargo.lock` | 1 | 0 |
+
+Proposed split, as patch files under `docs/review-drafts/pr-split/` (not
+applied, not pushed):
+
+| Patch | Files | Changed |
+|---|---|---:|
+| `01-program-nonfma-and-wgsl-validation.patch` | `program.rs`, `density_program_probe.rs`, `graph/tests.rs`, `horizon-core/Cargo.toml`, `Cargo.lock` | **291** |
+| `02-oracle-audit.patch` | `density_oracle_audit.rs` | **372** |
+| `03-spirv-nonfma-ladder.patch` | `spirv.rs`, `perlin_ladder.spvasm`, `perlin_spirv_probe.rs`, `perlin_spirv_probe.sh` | **189** |
+
+- **[VERIFIED]** The partition has no file overlap and each patch applies
+  cleanly and independently to `c33388f5d0^`: extracted the parent tree with
+  `git archive` and ran `patch -p1 --dry-run` for all three; all reported only
+  "checking file" with no rejects.
+- Ordering: `01` first (foundation), then `02` and `03`, which cite its
+  `evaluate` semantics. `02` compiles against the parent but its result is only
+  meaningful after `01` fixes Spline; say so in the PR body.
+- Phase 55 (`35c692d0a3`) and Phase 56 (`b8effbc2b1`) are already separate
+  commits and are each under 500 changed lines.
+- The Phase 50–53 prose (`docs/gpu-noise-parity-progress.md` and
+  `docs/review-drafts/gpu-density-status.md`) landed in `cbbc19f59f`, so it is
+  not in these patches; each PR body should point at that commit.

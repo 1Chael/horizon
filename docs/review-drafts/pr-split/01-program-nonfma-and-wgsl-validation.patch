@@ -1,0 +1,393 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 5ad0d45ca1..0293f9f503 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1518,6 +1518,7 @@ name = "horizon-core"
+ version = "0.1.0"
+ dependencies = [
+  "libm",
++ "naga",
+ ]
+ 
+ [[package]]
+diff --git a/crates/horizon-client/examples/density_program_probe.rs b/crates/horizon-client/examples/density_program_probe.rs
+index 9da93322be..b0dd093ea8 100644
+--- a/crates/horizon-client/examples/density_program_probe.rs
++++ b/crates/horizon-client/examples/density_program_probe.rs
+@@ -1,4 +1,8 @@
+-//! Compare the explicit-FMA density-program evaluator with WGSL.
++//! Compare the production-exact (non-FMA) density-program evaluator with WGSL.
++//!
++//! Phase 50 established that production worldgen is non-FMA and that the
++//! non-FMA mirror `evaluate` equals the production samplers bit-for-bit. This
++//! probe therefore uses `evaluate` / `wgsl` (not the historical FMA diagnostic).
+ 
+ use horizon_core::{
+     density::program::{DensityProgram, PerlinProgram, PerlinSample},
+@@ -261,17 +265,20 @@ fn main() {
+     let mut failed = cpu_mismatches != 0;
+     let mut r6_gpu = None;
+     for (label, program) in cases {
++        // Production-exact contract (Phase 50): the non-FMA mirror `evaluate`
++        // equals the production samplers bit-for-bit, so the WGSL lowering is
++        // the non-FMA `wgsl`, not the historical FMA diagnostic.
+         let expected: Vec<f32> = inputs
+             .iter()
+-            .map(|sample| program.evaluate_fma(*sample))
++            .map(|sample| program.evaluate(*sample))
+             .collect();
+         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+             label: Some(label),
+             source: wgpu::ShaderSource::Wgsl(
+                 if label == "R1 Perlin" || label == "R4 coordinate offset" {
+-                    program.wgsl_fma()
++                    program.wgsl()
+                 } else {
+-                    program.wgsl_with_precomputed_leaf_fma()
++                    program.wgsl_with_precomputed_leaf()
+                 }
+                 .into(),
+             ),
+diff --git a/crates/horizon-core/Cargo.toml b/crates/horizon-core/Cargo.toml
+index 97c9356b87..cb8b831106 100644
+--- a/crates/horizon-core/Cargo.toml
++++ b/crates/horizon-core/Cargo.toml
+@@ -37,5 +37,9 @@ path = "src/bin/density_parity.rs"
+ name = "horizon-float-log-parity"
+ path = "src/bin/float_log_parity.rs"
+ 
++[dev-dependencies]
++# Phase 51: validate every emitted WGSL shader with the same frontend wgpu uses.
++naga = { version = "=30.0.1", features = ["wgsl-in"] }
++
+ [lints]
+ workspace = true
+diff --git a/crates/horizon-core/src/density/graph/tests.rs b/crates/horizon-core/src/density/graph/tests.rs
+index f9312fd79a..5482e8d46a 100644
+--- a/crates/horizon-core/src/density/graph/tests.rs
++++ b/crates/horizon-core/src/density/graph/tests.rs
+@@ -94,7 +94,6 @@ fn program_export_preserves_trivial_add_and_reports_context_nodes() {
+             cell: [cell, cell * 3, -cell],
+             offset: [0.25, 0.5, 0.75],
+             fade_y: 0.5,
+-            ..Default::default()
+         };
+         assert_eq!(
+             cached_program.evaluate_fma(sample).to_bits(),
+@@ -670,7 +669,7 @@ fn export_matches_compiled_constant_divisor_rewrite() {
+     // This value is a sample where `x / 3.0` and `x * (1.0 / 3.0)` differ by
+     // one ulp, so a raw divide in the exported program would fail the bit
+     // comparison below.
+-    let x = 69.486_747_741_699_22f32;
++    let x = f32::from_bits(0x428a_f937);
+     assert_ne!((x / 3.0).to_bits(), (x * (1.0 / 3.0)).to_bits());
+ 
+     let mut graph = DensityGraph::new();
+@@ -702,3 +701,78 @@ fn export_matches_compiled_constant_divisor_rewrite() {
+     let actual = program.evaluate(crate::density::program::PerlinSample::default());
+     assert_eq!(expected[0].to_bits(), actual.to_bits());
+ }
++
++/// Phase 53 flat-cache identity: the production `CachingDensitySampler` is pure
++/// memoization, so over a pointwise child it must return exactly the child's
++/// bits (scalar and volume). This is the justification for unwrapping `Cache`
++/// in the exporter; `Interpolated` is deliberately NOT unwrapped.
++#[test]
++fn flat_cache_is_identity_over_a_pointwise_child() {
++    use crate::density::{CachingDensitySampler, SamplerContext};
++
++    #[derive(Debug)]
++    struct Ramp;
++    impl DensitySampler for Ramp {
++        fn sample_value(
++            &self,
++            _context: &mut SamplerContext,
++            position: [i32; 3],
++        ) -> Result<f32, SampleError> {
++            Ok(position[0] as f32 * 0.125 + position[1] as f32 * 0.25 + position[2] as f32 * 0.5)
++        }
++        fn sample_volume(
++            &self,
++            context: &mut SamplerContext,
++            buffer: &mut [f32],
++            volume: DensityVolume,
++        ) -> Result<(), SampleError> {
++            let [sx, sy, _sz] = volume.sizes();
++            for (index, slot) in buffer.iter_mut().enumerate() {
++                // Flat layout is Z, X, Y (Y innermost).
++                let y = index % sy;
++                let x = (index / sy) % sx;
++                let z = index / (sy * sx);
++                let position = [
++                    volume.minimum()[0] + x as i32 * volume.steps()[0],
++                    volume.minimum()[1] + y as i32 * volume.steps()[1],
++                    volume.minimum()[2] + z as i32 * volume.steps()[2],
++                ];
++                *slot = self.sample_value(context, position)?;
++            }
++            Ok(())
++        }
++    }
++
++    let volume = DensityVolume::new([4, 3, 5], [0, 0, 0], [1, 1, 1]).unwrap();
++    let child = Arc::new(Ramp);
++    let cached = Arc::new(CachingDensitySampler::new(0, child.clone()).unwrap());
++
++    let mut plain = vec![0f32; volume.size()];
++    let mut memo = vec![0f32; volume.size()];
++    child
++        .sample_volume(&mut SamplerContext::default(), &mut plain, volume)
++        .unwrap();
++    cached
++        .sample_volume(&mut SamplerContext::cached(), &mut memo, volume)
++        .unwrap();
++    // Repeat the cached volume to exercise the cache-hit path.
++    cached
++        .sample_volume(&mut SamplerContext::cached(), &mut memo, volume)
++        .unwrap();
++    assert!(
++        plain
++            .iter()
++            .zip(&memo)
++            .all(|(a, b)| a.to_bits() == b.to_bits())
++    );
++
++    // Scalar identity at a few positions, including a repeated query (hit).
++    let mut ctx = SamplerContext::cached();
++    for position in [[0, 0, 0], [3, 2, 4], [-1, 5, 2], [3, 2, 4]] {
++        let a = child
++            .sample_value(&mut SamplerContext::default(), position)
++            .unwrap();
++        let b = cached.sample_value(&mut ctx, position).unwrap();
++        assert_eq!(a.to_bits(), b.to_bits());
++    }
++}
+diff --git a/crates/horizon-core/src/density/program.rs b/crates/horizon-core/src/density/program.rs
+index c840ed40aa..dd3a411c8d 100644
+--- a/crates/horizon-core/src/density/program.rs
++++ b/crates/horizon-core/src/density/program.rs
+@@ -182,7 +182,7 @@ impl DensityProgram {
+                 y1,
+                 d0,
+                 d1,
+-            } => spline(input.evaluate_fma(sample), *x0, *x1, *y0, *y1, *d0, *d1),
++            } => spline_fma(input.evaluate_fma(sample), *x0, *x1, *y0, *y1, *d0, *d1),
+             Self::Offset { input, delta } => input.evaluate_fma(offset_sample(sample, *delta)),
+             Self::Add(left, right) => left.evaluate_fma(sample) + right.evaluate_fma(sample),
+             Self::Multiply(left, right) => left.evaluate_fma(sample) * right.evaluate_fma(sample),
+@@ -267,7 +267,8 @@ impl DensityProgram {
+                 d0,
+                 d1,
+             } => format!(
+-                "spline({}, {}, {}, {}, {}, {}, {})",
++                "{}({}, {}, {}, {}, {}, {}, {})",
++                if use_fma { "spline_fma" } else { "spline" },
+                 input.emit(sample, leaf, use_fma),
+                 bits(*x0),
+                 bits(*x1),
+@@ -436,6 +437,21 @@ pub(crate) fn binary_value(kind: BinaryKind, left: f32, right: f32) -> f32 {
+ }
+ 
+ fn spline(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
++    // Production-exact: `CubicSpline::sample`'s interior segment, non-FMA, in
++    // vanilla's operation order (spline.rs). The Phase 50 audit shows the FMA
++    // form below differs from production bit-for-bit.
++    let width = x1 - x0;
++    let alpha = (x - x0) / width;
++    let delta = y1 - y0;
++    let left_correction = d0 * width - delta;
++    let right_correction = -d1 * width + delta;
++    let linear = y0 + alpha * delta;
++    let correction = left_correction + alpha * (right_correction - left_correction);
++    linear + (alpha * (1.0 - alpha)) * correction
++}
++
++/// Historical explicit-FMA diagnostic. NOT production-equivalent (Phase 50).
++fn spline_fma(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
+     let width = x1 - x0;
+     let alpha = (x - x0) / width;
+     let delta = y1 - y0;
+@@ -622,6 +638,16 @@ fn blend_fma(alpha: f32, first: f32, second: f32) -> f32 {
+     return fma(alpha, second - first, first);
+ }
+ fn spline(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
++    let width = x1 - x0;
++    let alpha = (x - x0) / width;
++    let delta = y1 - y0;
++    let left_correction = d0 * width - delta;
++    let right_correction = -d1 * width + delta;
++    let linear = y0 + alpha * delta;
++    let correction = left_correction + alpha * (right_correction - left_correction);
++    return linear + (alpha * (1.0 - alpha)) * correction;
++}
++fn spline_fma(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {
+     let width = x1 - x0;
+     let alpha = (x - x0) / width;
+     let delta = y1 - y0;
+@@ -715,3 +741,166 @@ mod tests {
+         );
+     }
+ }
++
++/// Phase 51: every emitted WGSL shader is parsed and validated with the same
++/// Naga frontend wgpu uses, and the builtins it relies on are inventoried and
++/// checked against Naga 30.0.1. No lowering path is skipped silently.
++#[cfg(test)]
++mod wgsl_validation {
++    use super::*;
++    use naga::valid::{Capabilities, ValidationFlags, Validator};
++
++    fn leaf() -> DensityProgram {
++        DensityProgram::Perlin(PerlinProgram::from_permutation(&[0u8; 256]))
++    }
++    fn c(v: f32) -> DensityProgram {
++        DensityProgram::Constant(v)
++    }
++
++    fn all_programs() -> Vec<DensityProgram> {
++        let mut programs = vec![
++            leaf(),
++            c(0.125),
++            DensityProgram::Lerp {
++                alpha: Box::new(c(0.375)),
++                first: Box::new(leaf()),
++                second: Box::new(c(-0.25)),
++            },
++            DensityProgram::Blend {
++                alpha: Box::new(c(0.375)),
++                first: Box::new(leaf()),
++                second: Box::new(c(-0.25)),
++            },
++            DensityProgram::Spline {
++                input: Box::new(leaf()),
++                x0: -4.0,
++                x1: 4.0,
++                y0: -0.75,
++                y1: 0.875,
++                d0: 0.125,
++                d1: -0.25,
++            },
++            DensityProgram::Offset {
++                input: Box::new(leaf()),
++                delta: [0.375, -0.25, 0.75],
++            },
++            DensityProgram::Add(Box::new(leaf()), Box::new(c(0.125))),
++            DensityProgram::Multiply(Box::new(leaf()), Box::new(c(-0.5))),
++            DensityProgram::Clamp {
++                input: Box::new(leaf()),
++                min: -0.5,
++                max: 0.5,
++            },
++        ];
++        for kind in [
++            UnaryKind::Abs,
++            UnaryKind::Negate,
++            UnaryKind::Square,
++            UnaryKind::Cube,
++            UnaryKind::HalfNegative,
++            UnaryKind::QuarterNegative,
++            UnaryKind::Reciprocal,
++            UnaryKind::Sign,
++            UnaryKind::Squeeze,
++        ] {
++            programs.push(DensityProgram::Unary {
++                kind,
++                input: Box::new(leaf()),
++            });
++        }
++        for kind in [
++            BinaryKind::Add,
++            BinaryKind::Subtract,
++            BinaryKind::Multiply,
++            BinaryKind::Divide,
++            BinaryKind::Minimum,
++            BinaryKind::Maximum,
++        ] {
++            programs.push(DensityProgram::Binary {
++                kind,
++                left: Box::new(leaf()),
++                right: Box::new(c(0.1)),
++            });
++        }
++        programs
++    }
++
++    fn validate(source: &str) -> naga::Module {
++        let module = naga::front::wgsl::parse_str(source)
++            .unwrap_or_else(|error| panic!("WGSL parse failed: {error}\n{source}"));
++        let mut validator = Validator::new(ValidationFlags::all(), Capabilities::empty());
++        validator
++            .validate(&module)
++            .unwrap_or_else(|error| panic!("WGSL validation failed: {error:?}\n{source}"));
++        module
++    }
++
++    #[test]
++    fn every_emitted_wgsl_shader_parses_and_validates() {
++        for program in all_programs() {
++            for source in [
++                program.wgsl(),
++                program.wgsl_fma(),
++                program.wgsl_with_precomputed_leaf(),
++                program.wgsl_with_precomputed_leaf_fma(),
++            ] {
++                validate(&source);
++            }
++        }
++    }
++
++    fn collect_builtins(module: &naga::Module, used: &mut std::collections::BTreeSet<String>) {
++        let mut scan = |arena: &naga::Arena<naga::Expression>| {
++            for (_, expression) in arena.iter() {
++                match expression {
++                    naga::Expression::Math { fun, .. } => {
++                        used.insert(format!("{fun:?}").to_lowercase());
++                    }
++                    naga::Expression::Relational { fun, .. } => {
++                        used.insert(format!("{fun:?}").to_lowercase());
++                    }
++                    naga::Expression::As { .. } => {
++                        used.insert("bitcast".to_owned());
++                    }
++                    naga::Expression::Select { .. } => {
++                        used.insert("select".to_owned());
++                    }
++                    _ => {}
++                }
++            }
++        };
++        scan(&module.global_expressions);
++        for (_, function) in module.functions.iter() {
++            scan(&function.expressions);
++        }
++    }
++
++    #[test]
++    fn builtin_inventory_is_recognized_by_naga() {
++        let mut used = std::collections::BTreeSet::new();
++        for program in all_programs() {
++            for source in [program.wgsl(), program.wgsl_fma()] {
++                let module = validate(&source);
++                collect_builtins(&module, &mut used);
++            }
++        }
++        // These are the WGSL builtins the density shaders rely on. Each is a
++        // real Naga 30.0.1 builtin (the parse above would reject anything else).
++        let expected: std::collections::BTreeSet<String> = ["bitcast", "floor", "fma", "select"]
++            .iter()
++            .map(|s| s.to_string())
++            .collect();
++        assert_eq!(
++            used, expected,
++            "density shaders' builtin inventory changed; review the new builtins"
++        );
++    }
++
++    #[test]
++    fn is_nan_is_not_a_naga_builtin_regression() {
++        // The original bug: `isNan` is not a WGSL builtin, so any module using
++        // it must fail to parse. This guards the bit-pattern replacement.
++        let source = "@compute @workgroup_size(1) fn m() { let x = isNan(1.0); }";
++        assert!(naga::front::wgsl::parse_str(source).is_err());
++    }
++}
