@@ -429,11 +429,6 @@ impl Emitter {
         self.op(format!("OpBitcast %{u} %{a}"))
     }
 
-    fn bitcast_f(&mut self, a: u32) -> u32 {
-        let f = self.ids.f32;
-        self.op(format!("OpBitcast %{f} %{a}"))
-    }
-
     fn iadd(&mut self, a: u32, b: u32) -> u32 {
         let i = self.ids.i32;
         self.op(format!("OpIAdd %{i} %{a} %{b}"))
@@ -454,51 +449,52 @@ impl Emitter {
         self.op(format!("OpCompositeExtract %{ty} %{vector} {index}"))
     }
 
-    /// `java_min` from `arithmetic.rs`: NaN propagates, and when both operands
-    /// are zero the result keeps either sign bit (`a | b`).
-    fn java_min(&mut self, a: u32, b: u32) -> u32 {
-        let nan = self.f32_const(f32::NAN);
-        let zero = self.f32_const(0.0);
-        let a_nan = self.is_nan(a);
-        let b_nan = self.is_nan(b);
-        let any_nan = self.logical("OpLogicalOr", a_nan, b_nan);
-        let a_zero = self.cmp_f("OpFOrdEqual", a, zero);
-        let b_zero = self.cmp_f("OpFOrdEqual", b, zero);
-        let both_zero = self.logical("OpLogicalAnd", a_zero, b_zero);
-        let bits = {
-            let u = self.ids.u32;
-            let ab = self.bitcast_u(a);
-            let bb = self.bitcast_u(b);
-            self.op(format!("OpBitwiseOr %{u} %{ab} %{bb}"))
-        };
-        let zeros = self.bitcast_f(bits);
-        let less_equal = self.cmp_f("OpFOrdLessThanEqual", a, b);
-        let ordered = self.select_f(less_equal, a, b);
-        let finite = self.select_f(both_zero, zeros, ordered);
-        self.select_f(any_nan, nan, finite)
+    fn select_u(&mut self, cond: u32, a: u32, b: u32) -> u32 {
+        let u = self.ids.u32;
+        self.op(format!("OpSelect %{u} %{cond} %{a} %{b}"))
     }
 
-    /// `java_max`: mirror of the above with `a & b` for the zero case.
-    fn java_max(&mut self, a: u32, b: u32) -> u32 {
-        let nan = self.f32_const(f32::NAN);
-        let zero = self.f32_const(0.0);
+    /// `float_key` from `program.rs`: monotone integer key over the IEEE total
+    /// order, so a `u32` compare reproduces `a <= b` exactly (including
+    /// -0 < +0) without a floating-point compare that may flush denormals.
+    fn float_key(&mut self, a: u32) -> u32 {
+        let (u, b) = (self.ids.u32, self.ids.bool_ty);
+        let sign = self.u32_const(0x8000_0000);
+        let zero = self.u32_const(0);
+        let bits = self.bitcast_u(a);
+        let sign_bit = self.op(format!("OpBitwiseAnd %{u} %{bits} %{sign}"));
+        let negative = self.op(format!("OpINotEqual %{b} %{sign_bit} %{zero}"));
+        let inverted = self.op(format!("OpNot %{u} %{bits}"));
+        let flipped = self.op(format!("OpBitwiseOr %{u} %{bits} %{sign}"));
+        self.select_u(negative, inverted, flipped)
+    }
+
+    /// Java `Math.min(float,float)`: a NaN left operand wins; otherwise an
+    /// ordered comparison that is false for a NaN right operand returns `b`
+    /// with its payload. The integer key keeps subnormal operands exact.
+    fn java_min(&mut self, a: u32, b: u32) -> u32 {
+        let bool_ty = self.ids.bool_ty;
         let a_nan = self.is_nan(a);
         let b_nan = self.is_nan(b);
-        let any_nan = self.logical("OpLogicalOr", a_nan, b_nan);
-        let a_zero = self.cmp_f("OpFOrdEqual", a, zero);
-        let b_zero = self.cmp_f("OpFOrdEqual", b, zero);
-        let both_zero = self.logical("OpLogicalAnd", a_zero, b_zero);
-        let bits = {
-            let u = self.ids.u32;
-            let ab = self.bitcast_u(a);
-            let bb = self.bitcast_u(b);
-            self.op(format!("OpBitwiseAnd %{u} %{ab} %{bb}"))
-        };
-        let zeros = self.bitcast_f(bits);
-        let greater_equal = self.cmp_f("OpFOrdGreaterThanEqual", a, b);
+        let ka = self.float_key(a);
+        let kb = self.float_key(b);
+        let less_equal = self.op(format!("OpULessThanEqual %{bool_ty} %{ka} %{kb}"));
+        let ordered = self.select_f(less_equal, a, b);
+        let with_b_nan = self.select_f(b_nan, b, ordered);
+        self.select_f(a_nan, a, with_b_nan)
+    }
+
+    /// Java `Math.max`: mirror of the above with `OpUGreaterThanEqual`.
+    fn java_max(&mut self, a: u32, b: u32) -> u32 {
+        let bool_ty = self.ids.bool_ty;
+        let a_nan = self.is_nan(a);
+        let b_nan = self.is_nan(b);
+        let ka = self.float_key(a);
+        let kb = self.float_key(b);
+        let greater_equal = self.op(format!("OpUGreaterThanEqual %{bool_ty} %{ka} %{kb}"));
         let ordered = self.select_f(greater_equal, a, b);
-        let finite = self.select_f(both_zero, zeros, ordered);
-        self.select_f(any_nan, nan, finite)
+        let with_b_nan = self.select_f(b_nan, b, ordered);
+        self.select_f(a_nan, a, with_b_nan)
     }
 
     /// `clamp(value, min, max)` from `arithmetic.rs`.

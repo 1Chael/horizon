@@ -606,24 +606,32 @@ fn is_nan_f(value: f32) -> bool {
     // non-zero mantissa.
     return (bitcast<u32>(value) & 0x7fffffffu) > 0x7f800000u;
 }
+/// Monotone integer key for a non-NaN `f32`: IEEE total order as an unsigned
+/// compare, so `key(a) <= key(b)` is exactly `a <= b` (including -0 < +0) with
+/// no floating-point compare — adapters that flush denormals cannot confuse it.
+fn float_key(value: f32) -> u32 {
+    let bits = bitcast<u32>(value);
+    if ((bits & 0x80000000u) != 0u) { return ~bits; }
+    return bits | 0x80000000u;
+}
 fn java_min_f(a: f32, b: f32) -> f32 {
-    if (is_nan_f(a) || is_nan_f(b)) { return bitcast<f32>(0x7fc00000u); }
-    if (a == 0.0 && b == 0.0) {
-        return bitcast<f32>(bitcast<u32>(a) | bitcast<u32>(b));
-    }
-    return select(b, a, a <= b);
+    // Java `Math.min(float,float)`: a NaN left operand wins; otherwise the
+    // ordered comparison is false for a NaN right operand, which is returned
+    // with its payload. The integer key keeps subnormal operands exact.
+    if (is_nan_f(a)) { return a; }
+    if (is_nan_f(b)) { return b; }
+    return select(b, a, float_key(a) <= float_key(b));
 }
 fn java_max_f(a: f32, b: f32) -> f32 {
-    if (is_nan_f(a) || is_nan_f(b)) { return bitcast<f32>(0x7fc00000u); }
-    if (a == 0.0 && b == 0.0) {
-        return bitcast<f32>(bitcast<u32>(a) & bitcast<u32>(b));
-    }
-    return select(b, a, a >= b);
+    if (is_nan_f(a)) { return a; }
+    if (is_nan_f(b)) { return b; }
+    return select(b, a, float_key(a) >= float_key(b));
 }
 fn clamp_value(value: f32, min: f32, max: f32) -> f32 {
     if (value < min) { return min; }
     return java_min_f(value, max);
-}fn squeeze(value: f32) -> f32 {
+}
+fn squeeze(value: f32) -> f32 {
     let v = clamp_value(value, -1.0, 1.0);
     return v / 2.0 - v * v * v / 24.0;
 }

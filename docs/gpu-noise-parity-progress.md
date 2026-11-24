@@ -2310,3 +2310,94 @@ nether and end reach only `old_blended_noise`.
 Nothing here enables GPU worldgen. The unshifted and offset-noise leaves can be
 pre-narrowed per axis; the overworld continentalness leaf cannot, so it stays
 CPU-only (or needs an f64-carrying leaf, which is out of scope).
+
+## Phase 56 — `min`/`max` NaN, ±0, infinity and subnormal edges — DONE (local, not pushed)
+
+Parent commit `35c692d0a3`; this phase's commit follows this entry. Branch
+`wip/gpu-density-exact-tier`.
+
+### Oracle
+
+- **[VERIFIED]** Real Java 26 (`openjdk 26.0.2`, `javac 26.0.2`) running
+  `Math.min(float,float)` / `Math.max(float,float)` over a 14×14 raw-bit edge
+  matrix, printed with `Float.floatToRawIntBits`. Values are in
+  `/tmp/opencode/minmax/java.csv` and are the reference for every number below.
+- **[VERIFIED]** The vanilla target uses `Math.min`/`Math.max`: `javap -p -c`
+  on `net/minecraft/world/level/levelgen/DensityFunctions$Ap2` from the local
+  1.21.10 jar shows `compute` dispatching on the type ordinal to
+  `invokestatic java/lang/Math.min:(DD)D` / `Math.max`, and `fillArray` doing
+  `dcmpl`/`dcmpg` bound tests before the same `Math.min`/`Math.max` calls. The
+  rule is therefore: a NaN left operand wins; otherwise a NaN right operand is
+  returned with its payload; `min` of two zeros is bitwise OR (negative zero
+  wins), `max` is bitwise AND (positive zero wins); otherwise the ordered
+  comparison decides.
+- Driver `density_minmax_audit`
+  (`cargo run -q -p horizon-core --example density_minmax_audit`), 2 × 14 × 14 =
+  392 pairs, printing `mirror_bits,scalar_bits,bulk_bits`. Adapter: none (CPU).
+- Driver `wgpu_minmax_probe` (`cargo run --profile fast -p horizon-client-lib
+  --example wgpu_minmax_probe`), 8,388 pairs: the 196-pair edge matrix plus
+  8,192 random pairs, half of them with a random subnormal operand. Adapter:
+  `AMD Radeon Graphics (RADV REMBRANDT)` (`IntegratedGpu`, `Vulkan`), RADV,
+  `Mesa 26.2.1-arch3.1`, `apiVersion 1.4.354`, wgpu/naga 30.0.1, **hardware**.
+
+### Before (the reviewer's finding, reproduced)
+
+| Path | vs Java 26 | Cause |
+|---|---|---|
+| IR mirror `binary_value` | **100/392** | canonicalized every NaN to `0x7fc00000` |
+| production scalar `sample_value` | **102/392** | canonical NaN; early-out used `<=`/`>=` where vanilla uses `<`/`>` |
+| production bulk `apply_bulk` | **68/392** | `if right < left` is not `Math.min`/`Math.max` for NaN or signed zero |
+| WGSL `java_min_f`/`java_max_f` (RADV) | **4/196** edge pairs | `OpFOrdEqual b, 0` flushes subnormal `b`, so the both-zero branch fired and returned `bitcast(a\|b)` |
+
+The WGSL 4 were exactly `(0, 0x00000001)`, `(0x80000000, 0x00000001)`,
+`(0x00000001, 0)` and `(0x00000001, 0x80000000)` per kind: RADV flushed the
+subnormal operand to zero inside the float compare, then the `±0` bitwise branch
+invented a result that is neither the flushed nor the exact value.
+
+### After
+
+- **[VERIFIED]** `arithmetic.rs`: `java_min`/`java_max` return a NaN left
+  operand directly and let the ordered comparison return a NaN right operand,
+  so payloads and signs survive. The scalar early-out is `left < right_min` /
+  `left > right_max` and the bulk path (`apply`, `apply_bulk`) is the same
+  bound test followed by `java_min`/`java_max` — i.e. vanilla `fillArray`
+  semantics. `density_minmax_audit`: **mirror 0/392, scalar 0/392, bulk 0/392**
+  against Java 26.
+- **[VERIFIED]** `program.rs` (WGSL): `java_min_f`/`java_max_f` compare a
+  monotone integer key (`float_key`, IEEE total order as a `u32` compare)
+  instead of `a <= b`. The ordered test is now integer-only, so adapters that
+  flush denormals cannot change it, and -0 < +0 falls out of the key with no
+  zero branch. `wgpu_minmax_probe` on RADV hardware: **0/8,388** for both
+  `java_min_f` and `java_max_f`, and **0/16,776** for the Rust scalar+bulk
+  paths on the same 8,388 pairs.
+- **[VERIFIED]** `spirv.rs`: `java_min`/`java_max` emit the same integer-key
+  compare (`OpULessThanEqual`/`OpUGreaterThanEqual` over the key) with
+  `OpIsNan` selects, replacing `OpFOrdLessThanEqual`/`OpFOrdEqual` on floats.
+  The existing `density::spirv::tests` assemble and validate every emitted
+  module with `spirv-as`/`spirv-val` (`--target-env vulkan1.3`); `spirv-as` and
+  `spirv-val` are present here (`/usr/bin`), so those tests ran, not skipped.
+- **[VERIFIED]** Regression tests: `min_max_match_java_math_on_nan_zero_infinity_edges`
+  pins 18 Java-oracle triples through the mirror, scalar and bulk paths and then
+  sweeps the full 14×14 matrix against an independent Java-spec reference.
+  `scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results` was updated: bulk
+  `min(+0, -0)` is now `-0` (it used to assert `+0`, which pinned the old
+  deviation from `Math.min`).
+
+### Remaining subnormal boundary
+
+- **[OPEN]** WGSL permits an implementation to flush denormal `f32` values to
+  zero. The min/max helper is immune because its comparison is integer-only and
+  it returns an operand unchanged. Other floating-point nodes are not:
+  `clamp_value`'s `value < min`, the spline interior's early-outs, and
+  `UnaryKind::Sign` compare floats. On this RADV adapter a subnormal
+  *operand* survives storage but is flushed inside an FP compare. Whether any
+  vanilla `final_density` path can actually produce a subnormal `f32` at those
+  nodes is unmeasured (densities are O(1); a subnormal is < 1.18e-38); treat it
+  as an OPEN boundary rather than a passed rung, the same way Offset is.
+
+### Scope
+
+Nothing here enables GPU worldgen. This phase only makes the `min`/`max` rung
+match Java `Math.min`/`Math.max` bit-for-bit in the mirror, both production
+paths, the WGSL emitter and the SPIR-V emitter, and records the one denormal
+boundary that remains.

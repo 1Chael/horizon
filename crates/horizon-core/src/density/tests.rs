@@ -91,6 +91,8 @@ fn scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results() {
             right_min: f32::NEG_INFINITY,
         },
     };
+    // Both paths now follow Java `Math.min`, so `min(+0, -0)` is `-0` whether
+    // the bound early-out fires or not (Phase 56: bulk used to return `+0`).
     assert_eq!(
         minimum
             .sample_value(&mut context, [0; 3])
@@ -101,7 +103,7 @@ fn scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results() {
     minimum
         .sample_volume(&mut context, &mut buffer, volume)
         .unwrap();
-    assert_eq!(buffer[0].to_bits(), 0);
+    assert_eq!(buffer[0].to_bits(), (-0.0_f32).to_bits());
 }
 
 #[test]
@@ -1168,4 +1170,177 @@ fn shifted_noise_narrowing_is_separable_but_offset_is_not_production_exact() {
         "the f32 Offset node is documented as NOT production-equivalent; if it \
          became exact, update the Phase 55 boundary record deliberately"
     );
+}
+
+/// Phase 56: `min`/`max` must match Java `Math.min`/`Math.max` bit-for-bit on
+/// NaN (payload and sign preserved), signed zero, infinity and subnormals.
+///
+/// The expected values below were produced by a real Java 26 oracle
+/// (`Math.min`/`Math.max` + `Float.floatToRawIntBits`), not by the code under
+/// test. The same rule then checks the full 14x14 edge matrix through the IR
+/// mirror, the production scalar path (bound early-out + `java_min`/`java_max`)
+/// and the production bulk path (`apply_bulk`).
+#[test]
+fn min_max_match_java_math_on_nan_zero_infinity_edges() {
+    use crate::density::program::{BinaryKind, DensityProgram, PerlinSample};
+
+    // (kind, left bits, right bits, Java bits)
+    const ORACLE: &[(u8, u32, u32, u32)] = &[
+        // NaN: a-NaN wins, else b-NaN, payload preserved.
+        (0, 0x7fc0_0000, 0x7fc0_0000, 0x7fc0_0000),
+        (0, 0x7fc0_0000, 0x7fa0_0001, 0x7fc0_0000),
+        (0, 0x7fa0_0001, 0x7fc0_0000, 0x7fa0_0001),
+        (0, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
+        (0, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
+        (0, 0xffc0_1234, 0x7fa0_0001, 0xffc0_1234),
+        (1, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
+        (1, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
+        // Signed zero: min keeps -0, max keeps +0.
+        (0, 0x0000_0000, 0x8000_0000, 0x8000_0000),
+        (0, 0x8000_0000, 0x0000_0000, 0x8000_0000),
+        (1, 0x0000_0000, 0x8000_0000, 0x0000_0000),
+        (1, 0x8000_0000, 0x0000_0000, 0x0000_0000),
+        // Infinity and finite.
+        (0, 0x7f80_0000, 0xff80_0000, 0xff80_0000),
+        (1, 0x7f80_0000, 0xff80_0000, 0x7f80_0000),
+        (0, 0x3f80_0000, 0xbf80_0000, 0xbf80_0000),
+        (1, 0x3f80_0000, 0xbf80_0000, 0x3f80_0000),
+        // Subnormals.
+        (0, 0x0000_0001, 0x0000_0002, 0x0000_0001),
+        (1, 0x0000_0001, 0x0000_0002, 0x0000_0002),
+    ];
+
+    let edges: [u32; 14] = [
+        0x0000_0000,
+        0x8000_0000,
+        0x3f80_0000,
+        0xbf80_0000,
+        0x0000_0001,
+        0x8000_0001,
+        0x7f7f_ffff,
+        0xff7f_ffff,
+        0x7f80_0000,
+        0xff80_0000,
+        0x7fc0_0000,
+        0x7fa0_0001,
+        0xffc0_1234,
+        0x3f00_0000,
+    ];
+
+    let volume = DensityVolume::new([1, 1, 1], [0, 0, 0], [1, 1, 1]).unwrap();
+    let kind = |k: u8| {
+        if k == 0 {
+            BinaryKind::Minimum
+        } else {
+            BinaryKind::Maximum
+        }
+    };
+    let op = |k: u8, right: f32| {
+        if k == 0 {
+            BinaryOp::Minimum { right_min: right }
+        } else {
+            BinaryOp::Maximum { right_max: right }
+        }
+    };
+
+    // (1) Hardcoded Java oracle values through all three paths.
+    for &(k, a_bits, b_bits, expected) in ORACLE {
+        let a = f32::from_bits(a_bits);
+        let b = f32::from_bits(b_bits);
+        let mirror = DensityProgram::Binary {
+            kind: kind(k),
+            left: Box::new(DensityProgram::Constant(a)),
+            right: Box::new(DensityProgram::Constant(b)),
+        }
+        .evaluate(PerlinSample::default());
+        assert_eq!(
+            mirror.to_bits(),
+            expected,
+            "mirror {k} {a_bits:08x} {b_bits:08x}"
+        );
+
+        let scalar = BinarySampler {
+            left: Arc::new(ConstantSampler(a)),
+            right: Arc::new(ConstantSampler(b)),
+            operation: op(k, b),
+        }
+        .sample_value(&mut SamplerContext::default(), [0, 0, 0])
+        .unwrap();
+        assert_eq!(
+            scalar.to_bits(),
+            expected,
+            "scalar {k} {a_bits:08x} {b_bits:08x}"
+        );
+
+        // The bulk path reads the bound baked into the op (vanilla's compiled
+        // `Ap2.fillArray`), so a constant right operand gives bound == b.
+        let mut buffer = [0f32; 1];
+        BinarySampler {
+            left: Arc::new(ConstantSampler(a)),
+            right: Arc::new(ConstantSampler(b)),
+            operation: op(k, b),
+        }
+        .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
+        .unwrap();
+        assert_eq!(
+            buffer[0].to_bits(),
+            expected,
+            "bulk {k} {a_bits:08x} {b_bits:08x}"
+        );
+    }
+
+    // (2) Full edge matrix against an independent Java-spec reference.
+    fn reference(k: u8, a: f32, b: f32) -> f32 {
+        if a.is_nan() {
+            return a;
+        }
+        if a == 0.0 && b == 0.0 {
+            return if k == 0 {
+                f32::from_bits(a.to_bits() | b.to_bits())
+            } else {
+                f32::from_bits(a.to_bits() & b.to_bits())
+            };
+        }
+        if k == 0 {
+            if a <= b { a } else { b }
+        } else if a >= b {
+            a
+        } else {
+            b
+        }
+    }
+    for &a_bits in &edges {
+        for &b_bits in &edges {
+            let a = f32::from_bits(a_bits);
+            let b = f32::from_bits(b_bits);
+            for k in 0..2u8 {
+                let expected = reference(k, a, b).to_bits();
+                let mirror = DensityProgram::Binary {
+                    kind: kind(k),
+                    left: Box::new(DensityProgram::Constant(a)),
+                    right: Box::new(DensityProgram::Constant(b)),
+                }
+                .evaluate(PerlinSample::default());
+                assert_eq!(
+                    mirror.to_bits(),
+                    expected,
+                    "matrix mirror {k} {a_bits:08x} {b_bits:08x}"
+                );
+
+                let mut buffer = [0f32; 1];
+                BinarySampler {
+                    left: Arc::new(ConstantSampler(a)),
+                    right: Arc::new(ConstantSampler(b)),
+                    operation: op(k, b),
+                }
+                .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
+                .unwrap();
+                assert_eq!(
+                    buffer[0].to_bits(),
+                    expected,
+                    "matrix bulk {k} {a_bits:08x} {b_bits:08x}"
+                );
+            }
+        }
+    }
 }

@@ -13,26 +13,29 @@ pub(super) fn java_power(base: f64, exponent: f64) -> f64 {
 }
 
 pub(super) fn java_min(a: f32, b: f32) -> f32 {
-    if a.is_nan() || b.is_nan() {
-        f32::NAN
-    } else if a == 0.0 && b == 0.0 {
-        f32::from_bits(a.to_bits() | b.to_bits())
-    } else if a <= b {
-        a
-    } else {
-        b
+    // Java `Math.min(float,float)` (JLS 15.20.1 / OpenJDK): a NaN left operand
+    // wins; otherwise the ordered comparison returns the right operand, which
+    // propagates a NaN right operand with its original payload. Only the
+    // both-zero case is special (negative zero wins). Do NOT canonicalize NaN:
+    // Java preserves the operand's bits, and the GPU tier claims bit-exactness.
+    if a.is_nan() {
+        return a;
     }
+    if a == 0.0 && b == 0.0 {
+        return f32::from_bits(a.to_bits() | b.to_bits());
+    }
+    if a <= b { a } else { b }
 }
 pub(super) fn java_max(a: f32, b: f32) -> f32 {
-    if a.is_nan() || b.is_nan() {
-        f32::NAN
-    } else if a == 0.0 && b == 0.0 {
-        f32::from_bits(a.to_bits() & b.to_bits())
-    } else if a >= b {
-        a
-    } else {
-        b
+    // Mirror of `java_min`: a NaN left operand wins, a NaN right operand is
+    // returned by the ordered comparison, and positive zero wins the zero case.
+    if a.is_nan() {
+        return a;
     }
+    if a == 0.0 && b == 0.0 {
+        return f32::from_bits(a.to_bits() & b.to_bits());
+    }
+    if a >= b { a } else { b }
 }
 pub(super) fn clamp(value: f32, min: f32, max: f32) -> f32 {
     if value < min {
@@ -267,16 +270,16 @@ impl BinaryOp {
             Self::Subtract => left - right,
             Self::Multiply => left * right,
             Self::Divide => left / right,
-            Self::Minimum { .. } => {
-                if bulk {
-                    if right < left { right } else { left }
+            Self::Minimum { right_min } => {
+                if bulk && left < right_min {
+                    left
                 } else {
                     java_min(left, right)
                 }
             }
-            Self::Maximum { .. } => {
-                if bulk {
-                    if right > left { right } else { left }
+            Self::Maximum { right_max } => {
+                if bulk && left > right_max {
+                    left
                 } else {
                     java_max(left, right)
                 }
@@ -296,8 +299,20 @@ impl BinaryOp {
             Self::Subtract => apply!(|left, right| left - right),
             Self::Multiply => apply!(|left, right| left * right),
             Self::Divide => apply!(|left, right| left / right),
-            Self::Minimum { .. } => apply!(|left, right| if right < left { right } else { left }),
-            Self::Maximum { .. } => apply!(|left, right| if right > left { right } else { left }),
+            Self::Minimum { right_min } => {
+                apply!(|left, right| if left < right_min {
+                    left
+                } else {
+                    java_min(left, right)
+                })
+            }
+            Self::Maximum { right_max } => {
+                apply!(|left, right| if left > right_max {
+                    left
+                } else {
+                    java_max(left, right)
+                })
+            }
         }
     }
 }
@@ -316,8 +331,8 @@ impl DensitySampler for BinarySampler {
         let left = self.left.sample_value(context, position)?;
         match self.operation {
             BinaryOp::Multiply | BinaryOp::Divide if left == 0.0 => return Ok(0.0),
-            BinaryOp::Minimum { right_min } if left <= right_min => return Ok(left),
-            BinaryOp::Maximum { right_max } if left >= right_max => return Ok(left),
+            BinaryOp::Minimum { right_min } if left < right_min => return Ok(left),
+            BinaryOp::Maximum { right_max } if left > right_max => return Ok(left),
             _ => {}
         }
         Ok(self
