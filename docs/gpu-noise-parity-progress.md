@@ -2229,3 +2229,84 @@ arithmetic rungs (Offset remains a documented coordinate-domain boundary).
   repeats) and confirms bit-identity with the child. Exporter unwraps `Cache`
   only; `export_node_failure` keeps `Interpolated` as `NeedsContext`.
 - Not pushed (per mission). No new rung beyond the existing Cache unwrap.
+
+## Phase 55 — Offset / shifted-noise f64 boundary — DONE (audited; Offset stays OPEN)
+
+Commit to follow this entry. Driver: `density_offset_audit`
+(`cargo run -p horizon-core --example density_offset_audit`), a 40×30×50 =
+60,000-voxel grid at `[-20,-10,-25]`, `xz_scale=0.25`, `y_scale=0`, seed
+`0x0ff5_e7a1`, with per-voxel f32 "shift node" outputs from a deterministic
+hash. Oracle = the production `ShiftedNoiseSampler::sample_volume` (the f64
+`pos*scale + shift` path), **not** the mirror.
+
+### Production f64 path
+
+`ShiftedNoiseSampler` computes `X = x as f64 * xz_scale + shift_x as f64`
+(and the same for Y/Z), calls `PerlinNoise::get3(X, Y, Z)`, and
+`PerlinNoise::coordinates` then does `wrap(X) + table_offset`, `floor`, and
+narrows the remainder to f32. The narrowing is per-axis; the coordinate is not.
+
+### Measured (adapter: none — CPU oracle; backend: n/a; driver: n/a; commit:
+this phase's commit; oracle=production)
+
+| Path | vs production |
+|---|---|
+| CPU f64 `add + wrap + narrow` per voxel (shift known) | **0/60,000** |
+| IR `DensityProgram::Offset` (f32 delta on pre-narrowed sample) | **46,805/60,000** |
+| per-axis table keyed on the block coordinate alone | **60,000/60,000** |
+| narrowed X changes when Y/Z change | 0/60,000 (separable) |
+| same block X, different shift → different narrowed offset | 58,000 cases |
+
+- **[VERIFIED]** The narrowing is per-axis separable: the narrowed X cell/offset
+  never changes when Y/Z change.
+- **[VERIFIED]** A CPU f64 `add+wrap+narrow` per voxel is production-exact
+  (0/60,000) **when the shift value is available at that voxel**.
+- **[OPEN]** The IR `Offset` node is **not** production-equivalent
+  (46,805/60,000). A per-axis table keyed on the block coordinate alone fails
+  completely (60,000/60,000) because the coordinate also depends on the shift
+  node's output. Making Offset exact needs a leaf that carries the f64
+  coordinate/shift into the narrowing at runtime (or a new IR shape); per the
+  mission, no new IR node is added until the maintainers answer. Offset remains
+  a documented boundary, **not** a passed rung.
+- **[VERIFIED]** New `shifted_noise_narrowing_is_separable_but_offset_is_not_production_exact`
+  test pins the exact path (0 mismatch), the separability (0 cross-axis), and
+  the Offset gap (>0 mismatch) so it cannot be silently claimed exact.
+
+### Nodes whose production arithmetic needs f64 mid-graph
+
+| Node | f64 arithmetic | CPU precomputed per-axis table over block coord | Why |
+|---|---|---|---|
+| `Noise` (unshifted) | `pos as f64 * scale` → `get3` wrap/offset/floor | **YES, exact** | coordinate is a function of the block position only; narrowing is per-axis |
+| `ShiftedNoise` (`shift_x/y/z`) | `pos*scale + shift as f64` → `get3` | **NO** | coordinate depends on the shift node's output |
+| `OffsetNoise` (`shift`/`shift_a`/`shift_b`) | `get3(z*0.25, x*0.25, 0)*4` | **YES, exact** | coordinate is a function of the block position only |
+| `old_blended_noise` (`BlendedNoise`) | f64 scales/smear inside `NoiseStack` | **YES, exact** (coordinate-only) | no shift; separable per axis |
+| `EndIslands` / `distance_to_point` | f64 `sqrt` of f32 squares | n/a (not a Perlin-narrowing leaf) | coordinate-only, but a different node shape |
+| `WorldField` / `BlendDensity` | context (blending) | n/a | needs sampler context, not exported |
+
+### Affected final-density leaves (vanilla 26.3 data, `.local`)
+
+Reachable from each dimension's `noise_router.final_density`, resolving
+`minecraft:` references:
+
+- **Overworld** (`overworld/final_density`):
+  - `overworld/final_density -> sloped_cheese -> depth -> offset -> continents`:
+    `minecraft:continentalness` shifted noise, with `shift_x -> shift_a` and
+    `shift_z -> shift_b` of `minecraft:offset` (**f64 shifted noise; not
+    table-separable**).
+  - `overworld/final_density -> sloped_cheese -> base_3d_noise`:
+    `old_blended_noise` (**f64, coordinate-only, separable**).
+- **Nether** (`nether/final_density`): only `nether/base_3d_noise`
+  (`old_blended_noise`, separable). No shifted noise.
+- **End** (`end/final_density`): `end/sloped_cheese -> end/base_3d_noise`
+  (`old_blended_noise`, separable). `end/islands` uses
+  `distance_to_point`/`end_outer_islands`, not shifted Perlin noise.
+
+So in 26.3 the **only** shifted-noise leaf in a `final_density` is the
+overworld `continentalness` chain (and its `shift_a`/`shift_b` inputs); the
+nether and end reach only `old_blended_noise`.
+
+### Scope
+
+Nothing here enables GPU worldgen. The unshifted and offset-noise leaves can be
+pre-narrowed per axis; the overworld continentalness leaf cannot, so it stays
+CPU-only (or needs an f64-carrying leaf, which is out of scope).

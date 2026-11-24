@@ -1010,3 +1010,162 @@ fn kept_planes_match_fresh_slices_across_vertical_lattices() {
     // Two fresh evaluations and one kept plane.
     assert_eq!(input.1.load(Ordering::Relaxed), 3);
 }
+
+/// Phase 55 Offset boundary: production shifted noise computes its Perlin
+/// coordinate in f64 (`pos * scale + shift`) and narrows only inside
+/// `PerlinNoise::coordinates`. The narrowing is per-axis separable, so a CPU
+/// f64 add+wrap+narrow per voxel reproduces production bit-for-bit *when the
+/// shift is known*. The IR `DensityProgram::Offset` node instead adds an f32
+/// delta to an already-narrowed sample, which is NOT production-equivalent.
+///
+/// This test pins both facts: the exact path must stay exact, and the Offset
+/// node must not silently be claimed equivalent while it differs. If Offset is
+/// ever made production-exact (a new leaf carrying f64), the second assertion
+/// should be flipped deliberately, not by accident.
+#[test]
+fn shifted_noise_narrowing_is_separable_but_offset_is_not_production_exact() {
+    use crate::density::program::{DensityProgram, PerlinProgram, PerlinSample};
+
+    const SIZES: [i32; 3] = [40, 30, 50];
+    const MINIMUM: [i32; 3] = [-20, -10, -25];
+    const XZ_SCALE: f64 = 0.25;
+
+    #[derive(Debug)]
+    struct GridInput {
+        values: Vec<f32>,
+        volume: DensityVolume,
+    }
+    impl DensitySampler for GridInput {
+        fn sample_value(
+            &self,
+            _context: &mut SamplerContext,
+            position: [i32; 3],
+        ) -> Result<f32, SampleError> {
+            let index = self
+                .volume
+                .index_of_block(position)
+                .ok_or(SampleError::ExactBufferSizeRequired)?;
+            Ok(self.values[index])
+        }
+        fn sample_volume(
+            &self,
+            _context: &mut SamplerContext,
+            buffer: &mut [f32],
+            volume: DensityVolume,
+        ) -> Result<(), SampleError> {
+            if volume.size() != self.values.len() || buffer.len() < self.values.len() {
+                return Err(SampleError::ExactBufferSizeRequired);
+            }
+            buffer[..self.values.len()].copy_from_slice(&self.values);
+            Ok(())
+        }
+    }
+
+    fn shift(seed: u64, index: usize) -> f32 {
+        let mut h = seed ^ (index as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        h ^= h >> 30;
+        h = h.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        h ^= h >> 27;
+        h = h.wrapping_mul(0x94d0_49bb_1331_11eb);
+        h ^= h >> 31;
+        (h as f64 / u64::MAX as f64 * 2.0 - 1.0) as f32 * 4.0
+    }
+
+    fn narrow(x: f64, y: f64, z: f64, offsets: [f64; 3]) -> PerlinSample {
+        let point = [x, y, z];
+        let shifted: [f64; 3] = std::array::from_fn(|i| crate::noise::wrap(point[i]) + offsets[i]);
+        let cell: [i32; 3] = shifted.map(|v| v.floor() as i32);
+        let offset: [f32; 3] = std::array::from_fn(|i| (shifted[i] - f64::from(cell[i])) as f32);
+        PerlinSample {
+            cell,
+            offset,
+            fade_y: offset[1],
+        }
+    }
+
+    fn offset_sample(mut sample: PerlinSample, delta: [f32; 3]) -> PerlinSample {
+        for (axis, add) in delta.into_iter().enumerate() {
+            let shifted = sample.offset[axis] + add;
+            let cells = shifted.floor() as i32;
+            sample.cell[axis] = sample.cell[axis].wrapping_add(cells);
+            sample.offset[axis] = shifted - cells as f32;
+        }
+        sample.fade_y = sample.offset[1];
+        sample
+    }
+
+    let volume = DensityVolume::new(SIZES, MINIMUM, [1, 1, 1]).unwrap();
+    let n = volume.size();
+    let mut random = LegacyRandom::new(0x0ff5_e7a1);
+    let noise = PerlinNoise::new(&mut random);
+    let program = PerlinProgram::from_permutation(noise.table().permutations());
+    let offsets = *noise.table().offsets();
+    let leaf = DensityProgram::Perlin(program);
+
+    let mut shift_x = Vec::with_capacity(n);
+    let mut shift_z = Vec::with_capacity(n);
+    let mut coords = Vec::with_capacity(n);
+    for z in 0..SIZES[2] {
+        for x in 0..SIZES[0] {
+            for y in 0..SIZES[1] {
+                let position = [MINIMUM[0] + x, MINIMUM[1] + y, MINIMUM[2] + z];
+                let index = volume.index_of_block(position).unwrap();
+                shift_x.push(shift(0xa5a5_1234, index));
+                shift_z.push(shift(0x5a5a_4321, index));
+                coords.push(position);
+            }
+        }
+    }
+
+    let production = ShiftedNoiseSampler {
+        source: NoiseSampler {
+            noise: Arc::new(noise),
+            xz_scale: XZ_SCALE,
+            y_scale: 0.0,
+        },
+        shift_x: Arc::new(GridInput {
+            values: shift_x.clone(),
+            volume,
+        }),
+        shift_y: None,
+        shift_z: Arc::new(GridInput {
+            values: shift_z.clone(),
+            volume,
+        }),
+    };
+    let mut prod = vec![0f32; n];
+    production
+        .sample_volume(&mut SamplerContext::default(), &mut prod, volume)
+        .unwrap();
+
+    let mut exact_mismatch = 0usize;
+    let mut offset_mismatch = 0usize;
+    let mut cross_axis = 0usize;
+    for i in 0..n {
+        let [x, _, z] = coords[i];
+        let cx = x as f64 * XZ_SCALE + f64::from(shift_x[i]);
+        let cz = z as f64 * XZ_SCALE + f64::from(shift_z[i]);
+        let exact = leaf.evaluate(narrow(cx, 0.0, cz, offsets));
+        if exact.to_bits() != prod[i].to_bits() {
+            exact_mismatch += 1;
+        }
+        let base = narrow(x as f64 * XZ_SCALE, 0.0, z as f64 * XZ_SCALE, offsets);
+        let ir = leaf.evaluate(offset_sample(base, [shift_x[i], 0.0, shift_z[i]]));
+        if ir.to_bits() != prod[i].to_bits() {
+            offset_mismatch += 1;
+        }
+        // Per-axis separability: narrowing X must not depend on Y or Z.
+        let a = narrow(cx, 0.0, 0.0, offsets);
+        let b = narrow(cx, 123.0, -456.0, offsets);
+        if a.cell[0] != b.cell[0] || a.offset[0].to_bits() != b.offset[0].to_bits() {
+            cross_axis += 1;
+        }
+    }
+    assert_eq!(exact_mismatch, 0, "f64 narrowing must equal production");
+    assert_eq!(cross_axis, 0, "narrowing must be per-axis separable");
+    assert!(
+        offset_mismatch > 0,
+        "the f32 Offset node is documented as NOT production-equivalent; if it \
+         became exact, update the Phase 55 boundary record deliberately"
+    );
+}
