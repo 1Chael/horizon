@@ -52,7 +52,7 @@ const EDGES: [u32; 24] = [
     0x484f_5249, // arbitrary finite value
 ];
 
-const LERP_PAIRS: [(u32, u32); 10] = [
+const LERP_PAIRS: [(u32, u32); 13] = [
     (0x3f80_0000, 0x4000_0000), // 1, 2
     (0xbf80_0000, 0x3f80_0000), // -1, 1
     (0x0000_0000, 0x8000_0000), // +0, -0
@@ -63,6 +63,9 @@ const LERP_PAIRS: [(u32, u32); 10] = [
     (0x3f80_0000, 0x0000_0001), // 1, smallest subnormal
     (0x7fc0_0000, 0x3f80_0000), // quiet NaN, 1
     (0x3f80_0000, 0x7fa0_0001), // 1, signaling NaN
+    (0x0000_0000, 0x4000_0000), // +0, 2: a subnormal alpha leaves a subnormal product
+    (0x0000_0001, 0x8000_0001), // min-subnormal, -min-subnormal
+    (0x007f_ffff, 0x807f_ffff), // max-subnormal, -max-subnormal
 ];
 
 fn main() {

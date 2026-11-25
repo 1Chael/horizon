@@ -2600,3 +2600,63 @@ Nothing here enables GPU worldgen. The `clamp`/`sign`/half/quarter-negative
 compare decisions are exact on the tested adapters; the arithmetic denormal
 flush and RADV contraction stay OPEN, and the SPIR-V emitter is validated but
 not executed. Offset remains OPEN as in Phase 55.
+
+## Phase 60 — subnormal cases in the R1–R6 ladder and the compare audit — DONE (local, not pushed)
+
+Parent commit `5434ec7cc6`. This phase adds subnormal inputs and subnormal
+intermediates to every ladder rung and to the compare audit, then measures
+which rungs change. No lowering code changed.
+
+### Cases added
+
+- **`crates/horizon-client/examples/density_program_probe.rs`** — a separate
+  informational section (it does not feed the normal-input exit status) with
+  eight intermediate cases on the normal 60,000 inputs:
+  R2 lerp at `min-subnormal`, `max-subnormal` and `min-normal` alpha;
+  R3 spline with a `min-subnormal` interior; R4 offset with a `min-subnormal`
+  delta; R5 blend at `min-subnormal` alpha; R6 add and multiply of subnormal
+  constants. The R2/R5 cases keep the leaf in the expression through a
+  zero multiplier so the final add cannot swallow the subnormal. A second
+  sweep runs R1 on 4,096 samples whose Perlin offset components are
+  `±min-subnormal`, `±max-subnormal`, `min-normal` and `±0`.
+- **`crates/horizon-core/examples/density_compare_audit.rs`** — three lerp
+  pairs with subnormal intermediates (`+0 → 2`, `min-subnormal ↔
+  −min-subnormal`, `max-subnormal ↔ −max-subnormal`), 384 → 456 rows.
+
+### Which rungs change (llvmpipe, LLVM 22.1.8, 256 bits, Cpu, GL 4.6, Mesa 26.2.1, wgpu/naga 30.0.1)
+
+- **[VERIFIED]** The normal 60,000-input ladder is unchanged: R1–R6 are
+  **0/60,000** each.
+- **[VERIFIED]** Subnormal *inputs*: R1 Perlin with subnormal offset
+  components is **3,177/4,096** (max_abs `2.3509884e-38`, max_ulp 16,777,215).
+- **[VERIFIED]** Subnormal *intermediates*, per rung:
+  | Case | Mismatches |
+  |---|---:|
+  | R2 lerp `min-subnormal` alpha | **60,000/60,000** |
+  | R2 lerp `max-subnormal` alpha | **0/60,000** (the product is normal) |
+  | R2 lerp `min-normal` alpha | **0/60,000** |
+  | R3 spline `min-subnormal` interior | **30,275/60,000** |
+  | R4 offset `min-subnormal` delta | **0/60,000** (absorbed by the normal offset) |
+  | R5 blend `min-subnormal` alpha | **60,000/60,000** |
+  | R6 add two subnormal constants | **60,000/60,000** |
+  | R6 multiply subnormal by 2 | **60,000/60,000** |
+- So the boundary is exactly the arithmetic flush: a subnormal that is the
+  result of a multiply/add is zeroed; a subnormal added to a normal operand is
+  rounded away on both sides (R4, and R2 at `max-subnormal` alpha, whose
+  product `2 × max-subnormal` is a normal number). The compare decisions are
+  not involved.
+- **[VERIFIED]** Audit: 456 rows, **mirror 0/456, scalar 0/456, bulk 0/456**
+  against the same Java 26 oracle, still with the six NaN-payload-only notes
+  from Phase 59.
+- **RADV** (`AMD Radeon Graphics (RADV REMBRANDT)`, Vulkan, Mesa
+  26.2.1-arch3.1): the *normal* rungs already diverge from the non-FMA IR
+  (R1 **50,626/60,000**, max_abs `2.4288893e-6` — the Phase 50 contraction
+  boundary), so RADV cannot separate the subnormal effect from that baseline;
+  the subnormal counts are the same or masked by it (e.g. R4
+  `50,626/60,000`, max_abs `2.4288893e-6`). llvmpipe is the clean measurement.
+
+### Scope
+
+Informational only: the normal ladder is unchanged and nothing here enables
+GPU worldgen. The arithmetic denormal flush stays **OPEN**; this phase gives it
+a per-rung boundary instead of a single blanket note.

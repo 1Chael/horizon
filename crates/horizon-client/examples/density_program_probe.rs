@@ -321,6 +321,223 @@ fn main() {
             r6_gpu = Some(actual);
         }
     }
+
+    // --- Phase 60: subnormal intermediates, every rung ---------------------
+    // These are informational: a mismatch here is the OPEN arithmetic
+    // denormal-flush boundary (Phase 56/59), not a failed normal-input rung.
+    let min_subnormal = f32::from_bits(0x0000_0001);
+    let max_subnormal = f32::from_bits(0x007f_ffff);
+    let min_normal = f32::from_bits(0x0080_0000);
+    let subnormal_cases = [
+        (
+            "R2 lerp min-subnormal alpha",
+            true,
+            DensityProgram::Lerp {
+                alpha: Box::new(DensityProgram::Constant(min_subnormal)),
+                first: Box::new(DensityProgram::Multiply(
+                    Box::new(leaf()),
+                    Box::new(DensityProgram::Constant(0.0)),
+                )),
+                second: Box::new(DensityProgram::Constant(2.0)),
+            },
+        ),
+        (
+            "R2 lerp max-subnormal alpha",
+            true,
+            DensityProgram::Lerp {
+                alpha: Box::new(DensityProgram::Constant(max_subnormal)),
+                first: Box::new(DensityProgram::Multiply(
+                    Box::new(leaf()),
+                    Box::new(DensityProgram::Constant(0.0)),
+                )),
+                second: Box::new(DensityProgram::Constant(2.0)),
+            },
+        ),
+        (
+            "R2 lerp min-normal alpha",
+            true,
+            DensityProgram::Lerp {
+                alpha: Box::new(DensityProgram::Constant(min_normal)),
+                first: Box::new(DensityProgram::Multiply(
+                    Box::new(leaf()),
+                    Box::new(DensityProgram::Constant(0.0)),
+                )),
+                second: Box::new(DensityProgram::Constant(2.0)),
+            },
+        ),
+        (
+            "R3 spline subnormal y",
+            true,
+            DensityProgram::Spline {
+                input: Box::new(leaf()),
+                x0: -2.0,
+                x1: 2.0,
+                y0: 0.0,
+                y1: min_subnormal,
+                d0: 0.0,
+                d1: 0.0,
+            },
+        ),
+        (
+            "R4 offset min-subnormal delta",
+            false,
+            DensityProgram::Offset {
+                input: Box::new(leaf()),
+                delta: [min_subnormal, 0.0, -min_subnormal],
+            },
+        ),
+        (
+            "R5 blend min-subnormal alpha",
+            true,
+            DensityProgram::Blend {
+                alpha: Box::new(DensityProgram::Constant(min_subnormal)),
+                first: Box::new(DensityProgram::Multiply(
+                    Box::new(leaf()),
+                    Box::new(DensityProgram::Constant(0.0)),
+                )),
+                second: Box::new(DensityProgram::Constant(2.0)),
+            },
+        ),
+        (
+            "R6 subnormal add",
+            true,
+            DensityProgram::Add(
+                Box::new(DensityProgram::Constant(min_subnormal)),
+                Box::new(DensityProgram::Constant(min_subnormal)),
+            ),
+        ),
+        (
+            "R6 subnormal multiply",
+            true,
+            DensityProgram::Multiply(
+                Box::new(DensityProgram::Constant(min_subnormal)),
+                Box::new(DensityProgram::Constant(2.0)),
+            ),
+        ),
+    ];
+    let mut subnormal_mismatches = 0usize;
+    for (label, precomputed_leaf, program) in subnormal_cases {
+        let expected: Vec<f32> = inputs
+            .iter()
+            .map(|sample| program.evaluate(*sample))
+            .collect();
+        let actual = run_gpu(
+            &device,
+            &queue,
+            &layout,
+            &bind,
+            &output,
+            &readback,
+            &program,
+            label,
+            N,
+            precomputed_leaf,
+        );
+        subnormal_mismatches += report(&format!("{label}: WGSL vs CPU IR"), &expected, &actual);
+    }
+
+    // R1 with subnormal *inputs*: the Perlin leaf is evaluated from a sample
+    // whose offset components are subnormals. This isolates an input flush from
+    // an intermediate flush.
+    const SUB_COUNT: usize = 4096;
+    let mut sub_inputs = Vec::with_capacity(SUB_COUNT);
+    let mut sub_points = Vec::with_capacity(SUB_COUNT);
+    let mut sub_state = 0x0ddc_0ffe_e123_4567u64;
+    let mut sub_next = || {
+        sub_state ^= sub_state << 13;
+        sub_state ^= sub_state >> 7;
+        sub_state ^= sub_state << 17;
+        sub_state
+    };
+    for _ in 0..SUB_COUNT {
+        let pick = |n: u64| {
+            f32::from_bits(match n % 6 {
+                0 => 0x0000_0001,
+                1 => 0x8000_0001,
+                2 => 0x007f_ffff,
+                3 => 0x807f_ffff,
+                4 => 0x0080_0000,
+                _ => 0x0000_0000,
+            })
+        };
+        let ox = pick(sub_next());
+        let oy = pick(sub_next());
+        let oz = pick(sub_next());
+        let cell = [
+            sub_next() as i32 % 7 - 3,
+            sub_next() as i32 % 7 - 3,
+            sub_next() as i32 % 7 - 3,
+        ];
+        sub_inputs.push(PerlinSample {
+            cell,
+            offset: [ox, oy, oz],
+            fade_y: oy,
+        });
+        sub_points.push(GpuSample {
+            cell: [cell[0], cell[1], cell[2], 0],
+            offset: [ox, oy, oz, 0.0],
+            fade_y: oy,
+            amp: 1.0,
+            pad: [0.0; 2],
+        });
+    }
+    let sub_points_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("subnormal density program inputs"),
+        contents: bytemuck::cast_slice(&sub_points),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let sub_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("subnormal density program bindings"),
+        layout: &layout,
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: sub_points_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: output.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: perm.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 3,
+                resource: grads.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 4,
+                resource: leaf_values.as_entire_binding(),
+            },
+        ],
+    });
+    let leaf_program = leaf();
+    let expected: Vec<f32> = sub_inputs
+        .iter()
+        .map(|sample| leaf_program.evaluate(*sample))
+        .collect();
+    let actual = run_gpu(
+        &device,
+        &queue,
+        &layout,
+        &sub_bind,
+        &output,
+        &readback,
+        &leaf_program,
+        "R1 Perlin subnormal offsets",
+        SUB_COUNT,
+        false,
+    );
+    let subnormal_input_mismatches = report(
+        "R1 Perlin subnormal offsets: WGSL vs CPU IR",
+        &expected,
+        &actual,
+    );
+    println!(
+        "subnormal summary: intermediates={subnormal_mismatches}; R1 input offsets={subnormal_input_mismatches} (OPEN arithmetic flush)"
+    );
+
     let r6_program = DensityProgram::Add(
         Box::new(DensityProgram::Constant(0.125)),
         Box::new(DensityProgram::Constant(0.125)),
@@ -366,6 +583,66 @@ fn points_entry(binding: u32, read_only: bool) -> wgpu::BindGroupLayoutEntry {
         },
         count: None,
     }
+}
+
+/// Dispatch one program and read back `count` outputs. Used by the Phase 60
+/// subnormal sections so they do not disturb the published normal-input loop.
+#[allow(clippy::too_many_arguments)]
+fn run_gpu(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    layout: &wgpu::BindGroupLayout,
+    bind: &wgpu::BindGroup,
+    output: &wgpu::Buffer,
+    readback: &wgpu::Buffer,
+    program: &DensityProgram,
+    label: &str,
+    count: usize,
+    precomputed_leaf: bool,
+) -> Vec<f32> {
+    let source = if precomputed_leaf {
+        program.wgsl_with_precomputed_leaf()
+    } else {
+        program.wgsl()
+    };
+    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some(label),
+        source: wgpu::ShaderSource::Wgsl(source.into()),
+    });
+    let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some(label),
+        bind_group_layouts: &[Some(layout)],
+        immediate_size: 0,
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some(label),
+        layout: Some(&pipeline_layout),
+        module: &shader,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let bytes = (count * 4) as u64;
+    let mut encoder = device.create_command_encoder(&Default::default());
+    {
+        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
+        pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, bind, &[]);
+        pass.dispatch_workgroups((count as u32).div_ceil(64), 1, 1);
+    }
+    encoder.copy_buffer_to_buffer(output, 0, readback, 0, bytes);
+    queue.submit([encoder.finish()]);
+    readback
+        .slice(..bytes)
+        .map_async(wgpu::MapMode::Read, |_| {});
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    let mapped = readback.slice(..bytes).get_mapped_range().expect("map");
+    let actual = bytemuck::cast_slice(&mapped).to_vec();
+    drop(mapped);
+    readback.unmap();
+    actual
 }
 
 fn report(label: &str, expected: &[f32], actual: &[f32]) -> usize {
