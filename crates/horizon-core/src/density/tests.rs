@@ -1344,3 +1344,126 @@ fn min_max_match_java_math_on_nan_zero_infinity_edges() {
         }
     }
 }
+
+/// Phase 59: the constant-folded unary `min`/`max` (`UnaryOp::Minimum`/
+/// `Maximum`) must equal `Math.min`/`Math.max(dynamic, constant)` on every
+/// path. The bulk path used a non-vanilla `right < value ? right : value`
+/// shortcut that lost the signed-zero and NaN payload rules; it now falls
+/// back to `java_min`/`java_max` like the scalar path.
+#[test]
+fn unary_min_max_match_java_math_on_nan_zero_infinity_edges() {
+    // (kind, dynamic bits, constant bits, Java Math.min/max bits)
+    const ORACLE: &[(u8, u32, u32, u32)] = &[
+        (0, 0x7fc0_0000, 0x7fc0_0000, 0x7fc0_0000),
+        (0, 0x7fc0_0000, 0x7fa0_0001, 0x7fc0_0000),
+        (0, 0x7fa0_0001, 0x7fc0_0000, 0x7fa0_0001),
+        (0, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
+        (0, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
+        (0, 0xffc0_1234, 0x7fa0_0001, 0xffc0_1234),
+        (1, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
+        (1, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
+        (0, 0x0000_0000, 0x8000_0000, 0x8000_0000),
+        (0, 0x8000_0000, 0x0000_0000, 0x8000_0000),
+        (1, 0x0000_0000, 0x8000_0000, 0x0000_0000),
+        (1, 0x8000_0000, 0x0000_0000, 0x0000_0000),
+        (0, 0x7f80_0000, 0xff80_0000, 0xff80_0000),
+        (1, 0x7f80_0000, 0xff80_0000, 0x7f80_0000),
+        (0, 0x3f80_0000, 0xbf80_0000, 0xbf80_0000),
+        (1, 0x3f80_0000, 0xbf80_0000, 0x3f80_0000),
+        (0, 0x0000_0001, 0x0000_0002, 0x0000_0001),
+        (1, 0x0000_0001, 0x0000_0002, 0x0000_0002),
+    ];
+    let edges: [u32; 14] = [
+        0x0000_0000,
+        0x8000_0000,
+        0x3f80_0000,
+        0xbf80_0000,
+        0x0000_0001,
+        0x8000_0001,
+        0x7f7f_ffff,
+        0xff7f_ffff,
+        0x7f80_0000,
+        0xff80_0000,
+        0x7fc0_0000,
+        0x7fa0_0001,
+        0xffc0_1234,
+        0x3f00_0000,
+    ];
+    let volume = DensityVolume::new([1, 1, 1], [0, 0, 0], [1, 1, 1]).unwrap();
+    let op = |k: u8, constant: f32| {
+        if k == 0 {
+            UnaryOp::Minimum(constant)
+        } else {
+            UnaryOp::Maximum(constant)
+        }
+    };
+    fn reference(k: u8, a: f32, b: f32) -> f32 {
+        if a.is_nan() {
+            return a;
+        }
+        if a == 0.0 && b == 0.0 {
+            return if k == 0 {
+                f32::from_bits(a.to_bits() | b.to_bits())
+            } else {
+                f32::from_bits(a.to_bits() & b.to_bits())
+            };
+        }
+        if k == 0 {
+            if a <= b { a } else { b }
+        } else if a >= b {
+            a
+        } else {
+            b
+        }
+    }
+
+    for &(k, a_bits, b_bits, expected) in ORACLE {
+        let a = f32::from_bits(a_bits);
+        let b = f32::from_bits(b_bits);
+        let mut buffer = [0f32; 1];
+        UnarySampler {
+            input: Arc::new(ConstantSampler(a)),
+            operation: op(k, b),
+        }
+        .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
+        .unwrap();
+        assert_eq!(
+            buffer[0].to_bits(),
+            expected,
+            "bulk {k} {a_bits:08x} {b_bits:08x}"
+        );
+        let scalar = UnarySampler {
+            input: Arc::new(ConstantSampler(a)),
+            operation: op(k, b),
+        }
+        .sample_value(&mut SamplerContext::default(), [0, 0, 0])
+        .unwrap();
+        assert_eq!(
+            scalar.to_bits(),
+            expected,
+            "scalar {k} {a_bits:08x} {b_bits:08x}"
+        );
+    }
+
+    for &a_bits in &edges {
+        for &b_bits in &edges {
+            let a = f32::from_bits(a_bits);
+            let b = f32::from_bits(b_bits);
+            for k in 0..2u8 {
+                let expected = reference(k, a, b).to_bits();
+                let mut buffer = [0f32; 1];
+                UnarySampler {
+                    input: Arc::new(ConstantSampler(a)),
+                    operation: op(k, b),
+                }
+                .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
+                .unwrap();
+                assert_eq!(
+                    buffer[0].to_bits(),
+                    expected,
+                    "matrix bulk {k} {a_bits:08x} {b_bits:08x}"
+                );
+            }
+        }
+    }
+}

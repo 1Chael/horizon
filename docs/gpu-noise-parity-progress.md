@@ -2494,3 +2494,109 @@ applied, not pushed):
 - The Phase 50–53 prose (`docs/gpu-noise-parity-progress.md` and
   `docs/review-drafts/gpu-density-status.md`) landed in `cbbc19f59f`, so it is
   not in these patches; each PR body should point at that commit.
+
+## Phase 59 — integer-key compares in `clamp`, `sign`, half/quarter-negative and blend — DONE (local, not pushed)
+
+Parent commit `39ef0adab3`. This phase replaces the remaining floating-point
+comparisons in the compare nodes of both emitters with the monotone integer
+key, fixes the constant-folded unary `min`/`max` bulk path, and measures the
+result on a subnormal-heavy edge matrix against a Java 26 oracle and two
+adapters. No new IR node, no rung, no GPU worldgen.
+
+### What changed
+
+- **`crates/horizon-core/src/density/arithmetic.rs`** — `UnaryOp::Minimum`/
+  `Maximum` (the constant-folded form of `GraphBinary::Minimum`/`Maximum`) still
+  used the non-vanilla bulk shortcut `if right < value { right } else { value }`.
+  It now keeps the fast path only when it is exactly `Math.min`/`Math.max`
+  (`right < value`) and otherwise falls back to `java_min`/`java_max`, matching
+  the scalar path and vanilla `Ap2.fillArray`. This is the last production
+  deviation found by the Phase 56 audit.
+- **`crates/horizon-core/src/density/program.rs` (WGSL)** — new helpers
+  `is_zero_f` (bits), `zero_key` (`float_key` with both zeros mapped to `+0`'s
+  key), `sign_positive`, `sign_value` and `negative_scale`. `clamp_value`,
+  `blend`/`blend_fma`, `Sign`, `HalfNegative` and `QuarterNegative` now use
+  them; no float `<`, `>`, `==` remains in those helpers.
+- **`crates/horizon-core/src/density/spirv.rs` (SPIR-V)** — the same helpers as
+  `is_zero`, `zero_key`, `sign_positive`, `logical_not`; `clamp_value`, `blend`,
+  `Sign` and `leaky_relu` converted. The now-unused `cmp_f` was removed.
+- **Spline** — no change: the IR `Spline` node is one interior segment and emits
+  no early-out (`program.rs::spline`); the production binary search and endpoint
+  branches live only in `CubicSpline::sample` (`spline.rs`) and never run on the
+  GPU tier. Recorded as VERIFIED by inspection, not as a passed GPU rung.
+- **Tests** — `unary_min_max_match_java_math_on_nan_zero_infinity_edges` pins 18
+  Java-oracle triples through the unary scalar and bulk paths and sweeps the
+  14×14 edge matrix against an independent Java-spec reference. Negative
+  control: restoring the old bulk shortcut fails it (0/1, expected).
+
+### CPU audit — mirror vs production vs Java 26
+
+`crates/horizon-core/examples/density_compare_audit.rs` emits 384 rows:
+6 unary kinds × 24 edge inputs (clamp −1..1, clamp 0..1, sign, half-negative,
+quarter-negative, squeeze) plus 10 lerp pairs × 24 alphas. The matrix is
+subnormal-heavy: ±0, the smallest/largest subnormal, the smallest normal,
+values straddling 1.0, ±MAX, ±inf, quiet and signaling NaNs.
+
+- **[VERIFIED]** Java 26 (`openjdk 26.0.2`, `javac 26.0.2`) oracle
+  (`CompareOracle.java`, kept outside the tree) against the same rows:
+  **mirror 0/384, scalar 0/384, bulk 0/384**. The oracle recomputes every case
+  from the raw bits with the Java expressions (`Math.min`, `Math.signum`,
+  `value > 0.0f ? value : value * factor`, the lerp endpoint branches).
+- Six rows (2 lerp cases × 3 paths) differ from Java only in the NaN *payload*
+  of a both-NaN arithmetic intermediate. The JLS does not specify which NaN a
+  multiply/add returns; x86 SSE returns one of the two operands depending on
+  register allocation. The comparison decisions in those rows agree (NaN in,
+  NaN out); `clamp` and `sign`, which return the operand unchanged, still
+  require exact bits and pass.
+
+### Hardware — compare decisions vs arithmetic flush
+
+`crates/horizon-client/examples/wgpu_compare_probe.rs` slices the helper block
+out of the real `DensityProgram::wgsl()` and dispatches the same 24-input
+matrix plus 240 lerp rows and a 24-row endpoint-decision matrix. Reference:
+the IR mirror, which the Java oracle above pins to production. wgpu/naga
+30.0.1.
+
+- **[VERIFIED] RADV** — `AMD Radeon Graphics (RADV REMBRANDT)`, Vulkan, Mesa
+  26.2.1-arch3.1, driver `radv`: `sign` **0/24**, `clamp(−1,1)` **0/24**,
+  `clamp(0,1)` **0/24**. The decisive rows are the subnormal ones:
+  `sign(+min-subnormal)` returns the input unchanged (`0x00000001`), and
+  `clamp_0(−min-subnormal)` returns `+0` because the `value < min` branch
+  fires — a flushed float compare would return `−0`.
+- **[VERIFIED] llvmpipe** — `llvmpipe (LLVM 22.1.8, 256 bits)`, `Cpu`, GL 4.6,
+  Mesa 26.2.1: the same three helpers **0/24**. (Selected with
+  `WGPU_ADAPTER_NAME=llvmpipe LIBGL_ALWAYS_SOFTWARE=1`; `WGPU_BACKEND=gl` alone
+  still picks RADV.)
+- **[OPEN] Arithmetic denormal flush remains** — `half_negative` 2/24,
+  `quarter_negative` 2/24, `squeeze` 5/24, `blend` 25/240 on both adapters.
+  Every mismatch is a subnormal *result* (or a subnormal operand multiplied)
+  flushed to zero; the branch decision was correct. The positive-subnormal
+  passthrough of `negative_scale` and the `−0`-returning branch rows show the
+  integer test is doing its job. This is the Phase 56 subnormal boundary, now
+  measured for these nodes; it is not closed here.
+- **[OPEN] RADV contracts `blend`'s interior to FMA** — 1 of the 24 endpoint
+  rows (`alpha = 1+eps`, `first = 1e30`, `second = 1`) matches a
+  `mul_add` mirror and not the non-FMA mirror; llvmpipe has 0. WGSL has no
+  `NoContraction`, so this is the known driver-contraction boundary, not a
+  comparison change. The other 8 branch rows on each adapter are the correct
+  arithmetic branch followed by a flushed subnormal product; the
+  `first = −0, second = 2^100` row returning `+0` proves the `alpha == 0`
+  branch was not taken.
+- **[INFERRED] SPIR-V semantics** — `density::spirv::tests` assembles and
+  validates a module containing Clamp/Sign/Squeeze/Maximum with
+  `spirv-as`/`spirv-val --target-env vulkan1.3` (tools present, so the tests
+  ran). No Vulkan compute harness executes the emitter's SPIR-V, so its compare
+  semantics are structurally verified only, not measured.
+
+### Files
+
+`arithmetic.rs` (8 changed lines), `program.rs` (47), `spirv.rs` (68),
+`tests.rs` (123), `density_compare_audit.rs` (new), `wgpu_compare_probe.rs`
+(new), `horizon-client-lib/Cargo.toml` (4, example registration).
+
+### Scope
+
+Nothing here enables GPU worldgen. The `clamp`/`sign`/half/quarter-negative
+compare decisions are exact on the tested adapters; the arithmetic denormal
+flush and RADV contraction stay OPEN, and the SPIR-V emitter is validated but
+not executed. Offset remains OPEN as in Phase 55.

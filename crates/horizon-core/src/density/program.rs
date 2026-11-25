@@ -319,16 +319,10 @@ impl DensityProgram {
                     }
                     UnaryKind::Square => format!("({value} * {value})"),
                     UnaryKind::Cube => format!("({value} * {value} * {value})"),
-                    UnaryKind::HalfNegative => {
-                        format!("select(({value} * 0.5), {value}, {value} > 0.0)")
-                    }
-                    UnaryKind::QuarterNegative => {
-                        format!("select(({value} * 0.25), {value}, {value} > 0.0)")
-                    }
+                    UnaryKind::HalfNegative => format!("negative_scale({value}, 0.5)"),
+                    UnaryKind::QuarterNegative => format!("negative_scale({value}, 0.25)"),
                     UnaryKind::Reciprocal => format!("(1.0 / {value})"),
-                    UnaryKind::Sign => format!(
-                        "select(select(-1.0, 1.0, {value} > 0.0), {value}, {value} == 0.0 || is_nan_f({value}))"
-                    ),
+                    UnaryKind::Sign => format!("sign_value({value})"),
                     UnaryKind::Squeeze => format!("squeeze({value})"),
                 }
             }
@@ -627,8 +621,33 @@ fn java_max_f(a: f32, b: f32) -> f32 {
     if (is_nan_f(b)) { return b; }
     return select(b, a, float_key(a) >= float_key(b));
 }
+/// True for `+0.0` and `-0.0` (a float `== 0.0` would also be true for a
+/// subnormal that the adapter flushed to zero).
+fn is_zero_f(value: f32) -> bool {
+    return (bitcast<u32>(value) & 0x7fffffffu) == 0u;
+}
+/// `float_key` with both signed zeros mapped to `+0`'s key, so a key `<`/`>` is
+/// exactly IEEE `<`/`>` (Java's `-0.0 < 0.0` is false). Callers exclude NaN.
+fn zero_key(value: f32) -> u32 {
+    if (is_zero_f(value)) { return 0x80000000u; }
+    return float_key(value);
+}
+/// `value > 0.0` for a non-NaN value, without a floating-point compare.
+fn sign_positive(value: f32) -> bool {
+    return zero_key(value) > 0x80000000u;
+}
+fn sign_value(value: f32) -> f32 {
+    if (is_nan_f(value) || is_zero_f(value)) { return value; }
+    return select(-1.0, 1.0, sign_positive(value));
+}
+/// Vanilla `half_negative`/`quarter_negative`: positive values pass through,
+/// everything else is scaled. NaN takes the scaling branch, as on the CPU.
+fn negative_scale(value: f32, factor: f32) -> f32 {
+    if (!is_nan_f(value) && sign_positive(value)) { return value; }
+    return value * factor;
+}
 fn clamp_value(value: f32, min: f32, max: f32) -> f32 {
-    if (value < min) { return min; }
+    if (!is_nan_f(value) && zero_key(value) < zero_key(min)) { return min; }
     return java_min_f(value, max);
 }
 fn squeeze(value: f32) -> f32 {
@@ -636,13 +655,13 @@ fn squeeze(value: f32) -> f32 {
     return v / 2.0 - v * v * v / 24.0;
 }
 fn blend(alpha: f32, first: f32, second: f32) -> f32 {
-    if (alpha == 0.0) { return first; }
-    if (alpha == 1.0) { return second; }
+    if (is_zero_f(alpha)) { return first; }
+    if (bitcast<u32>(alpha) == 0x3f800000u) { return second; }
     return first + alpha * (second - first);
 }
 fn blend_fma(alpha: f32, first: f32, second: f32) -> f32 {
-    if (alpha == 0.0) { return first; }
-    if (alpha == 1.0) { return second; }
+    if (is_zero_f(alpha)) { return first; }
+    if (bitcast<u32>(alpha) == 0x3f800000u) { return second; }
     return fma(alpha, second - first, first);
 }
 fn spline(x: f32, x0: f32, x1: f32, y0: f32, y1: f32, d0: f32, d1: f32) -> f32 {

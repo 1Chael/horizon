@@ -116,15 +116,15 @@ macro_rules! unary_apply {
             Self::Multiply(right) => value * right,
             Self::DivideInto(left) => left / value,
             Self::Minimum(right) => {
-                if bulk {
-                    if right < value { right } else { value }
+                if bulk && right < value {
+                    right
                 } else {
                     java_min(value, right)
                 }
             }
             Self::Maximum(right) => {
-                if bulk {
-                    if right > value { right } else { value }
+                if bulk && right > value {
+                    right
                 } else {
                     java_max(value, right)
                 }

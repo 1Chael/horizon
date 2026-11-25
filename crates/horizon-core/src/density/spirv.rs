@@ -404,14 +404,14 @@ impl Emitter {
         self.op(format!("OpExtInst %{f} %{g} {name} %{a}"))
     }
 
-    fn cmp_f(&mut self, opcode: &str, left: u32, right: u32) -> u32 {
+    fn logical(&mut self, opcode: &str, left: u32, right: u32) -> u32 {
         let bool_ty = self.ids.bool_ty;
         self.op(format!("{opcode} %{bool_ty} %{left} %{right}"))
     }
 
-    fn logical(&mut self, opcode: &str, left: u32, right: u32) -> u32 {
+    fn logical_not(&mut self, value: u32) -> u32 {
         let bool_ty = self.ids.bool_ty;
-        self.op(format!("{opcode} %{bool_ty} %{left} %{right}"))
+        self.op(format!("OpLogicalNot %{bool_ty} %{value}"))
     }
 
     fn select_f(&mut self, cond: u32, a: u32, b: u32) -> u32 {
@@ -469,6 +469,33 @@ impl Emitter {
         self.select_u(negative, inverted, flipped)
     }
 
+    /// True for `+0.0` and `-0.0`, by bits (a float compare would also match a
+    /// subnormal the driver flushed to zero).
+    fn is_zero(&mut self, value: u32) -> u32 {
+        let (u, b) = (self.ids.u32, self.ids.bool_ty);
+        let mask = self.u32_const(0x7fff_ffff);
+        let zero = self.u32_const(0);
+        let bits = self.bitcast_u(value);
+        let masked = self.op(format!("OpBitwiseAnd %{u} %{bits} %{mask}"));
+        self.op(format!("OpIEqual %{b} %{masked} %{zero}"))
+    }
+
+    /// `float_key` with both signed zeros mapped to `+0`'s key, so a `u32`
+    /// compare reproduces IEEE `<`/`>` exactly. Callers exclude NaN.
+    fn zero_key(&mut self, value: u32) -> u32 {
+        let plus_zero_key = self.u32_const(0x8000_0000);
+        let is_zero = self.is_zero(value);
+        let key = self.float_key(value);
+        self.select_u(is_zero, plus_zero_key, key)
+    }
+
+    fn sign_positive(&mut self, value: u32) -> u32 {
+        let b = self.ids.bool_ty;
+        let zero_key = self.zero_key(value);
+        let plus_zero_key = self.u32_const(0x8000_0000);
+        self.op(format!("OpUGreaterThan %{b} %{zero_key} %{plus_zero_key}"))
+    }
+
     /// Java `Math.min(float,float)`: a NaN left operand wins; otherwise an
     /// ordered comparison that is false for a NaN right operand returns `b`
     /// with its payload. The integer key keeps subnormal operands exact.
@@ -497,11 +524,18 @@ impl Emitter {
         self.select_f(a_nan, a, with_b_nan)
     }
 
-    /// `clamp(value, min, max)` from `arithmetic.rs`.
+    /// `clamp(value, min, max)` from `arithmetic.rs`: `value < min` uses the
+    /// integer key so a flushed subnormal cannot compare below zero.
     fn clamp_value(&mut self, value: u32, min: f32, max: f32) -> u32 {
         let min_id = self.f32_const(min);
         let max_id = self.f32_const(max);
-        let below = self.cmp_f("OpFOrdLessThan", value, min_id);
+        let value_nan = self.is_nan(value);
+        let value_key = self.zero_key(value);
+        let min_key = self.zero_key(min_id);
+        let b = self.ids.bool_ty;
+        let less = self.op(format!("OpULessThan %{b} %{value_key} %{min_key}"));
+        let not_nan = self.logical_not(value_nan);
+        let below = self.logical("OpLogicalAnd", not_nan, less);
         let upper = self.java_min(value, max_id);
         self.select_f(below, min_id, upper)
     }
@@ -529,14 +563,17 @@ impl Emitter {
     }
 
     /// Production `LerpSampler::interpolate`, non-FMA, with endpoint branches.
+    /// The endpoints are tested by bits so a flushed subnormal alpha cannot
+    /// take the `alpha == 0` branch.
     fn blend(&mut self, alpha: u32, first: u32, second: u32) -> u32 {
         let diff = self.fsub(second, first);
         let prod = self.fmul(alpha, diff);
         let joined = self.fadd(first, prod);
-        let zero = self.f32_const(0.0);
-        let one = self.f32_const(1.0);
-        let at_zero = self.cmp_f("OpFOrdEqual", alpha, zero);
-        let at_one = self.cmp_f("OpFOrdEqual", alpha, one);
+        let at_zero = self.is_zero(alpha);
+        let one_bits = self.u32_const(0x3f80_0000);
+        let b = self.ids.bool_ty;
+        let alpha_bits = self.bitcast_u(alpha);
+        let at_one = self.op(format!("OpIEqual %{b} %{alpha_bits} %{one_bits}"));
         let with_one = self.select_f(at_one, second, joined);
         self.select_f(at_zero, first, with_one)
     }
@@ -793,11 +830,10 @@ impl Emitter {
                 self.fdiv(one, value)
             }
             UnaryKind::Sign => {
-                let zero = self.f32_const(0.0);
-                let is_zero = self.cmp_f("OpFOrdEqual", value, zero);
+                let is_zero = self.is_zero(value);
                 let is_nan = self.is_nan(value);
                 let keep = self.logical("OpLogicalOr", is_zero, is_nan);
-                let positive = self.cmp_f("OpFOrdGreaterThan", value, zero);
+                let positive = self.sign_positive(value);
                 let one = self.f32_const(1.0);
                 let neg_one = self.f32_const(-1.0);
                 let signed = self.select_f(positive, one, neg_one);
@@ -817,11 +853,13 @@ impl Emitter {
     }
 
     fn leaky_relu(&mut self, value: u32, factor: f32) -> u32 {
-        let zero = self.f32_const(0.0);
         let factor = self.f32_const(factor);
-        let positive = self.cmp_f("OpFOrdGreaterThan", value, zero);
+        let value_nan = self.is_nan(value);
+        let positive = self.sign_positive(value);
+        let not_nan = self.logical_not(value_nan);
+        let pass = self.logical("OpLogicalAnd", not_nan, positive);
         let scaled = self.fmul(value, factor);
-        self.select_f(positive, value, scaled)
+        self.select_f(pass, value, scaled)
     }
 
     fn binary(&mut self, kind: BinaryKind, a: u32, b: u32) -> u32 {

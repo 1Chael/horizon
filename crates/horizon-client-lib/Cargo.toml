@@ -179,6 +179,10 @@ name = "wgpu_minmax_probe"
 path = "../horizon-client/examples/wgpu_minmax_probe.rs"
 
 [[example]]
+name = "wgpu_compare_probe"
+path = "../horizon-client/examples/wgpu_compare_probe.rs"
+
+[[example]]
 name = "density_program_probe"
 path = "../horizon-client/examples/density_program_probe.rs"
 
