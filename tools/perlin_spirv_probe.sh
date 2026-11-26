@@ -59,8 +59,19 @@ else
 fi
 
 echo
+echo "== subnormal policy =="
+echo "compare (min/max, clamp, sign, blend endpoints): integer-key compare;"
+echo "  immune to a driver's denormal flush by construction (float_key/zero_key)."
+echo "arithmetic (lerp, spline, add/mul): driver-dependent; WGSL permits flushing"
+echo "  denormal results. The base vs --float-controls tables and the WGSL"
+echo "  subnormal checks below are the measurement, not a promise."
+
+echo
 echo "== build =="
-cargo build -q --profile fast -p horizon-client-lib --example perlin_spirv_probe || exit 1
+cargo build -q --profile fast -p horizon-client-lib \
+    --example perlin_spirv_probe \
+    --example wgpu_compare_probe \
+    --example density_program_probe || exit 1
 probe=target/fast/examples/perlin_spirv_probe
 
 status=0
@@ -80,6 +91,34 @@ for mode in base --float-controls --allow-contraction; do
 done
 
 echo
+echo "== compare subnormal check (WGSL, informational) =="
+# The compare nodes are only in the WGSL emitter, not in the SPIR-V ladder.
+# This is where the report records the observed compare-node flush. It does not
+# feed the SPIR-V certificate's exit status.
+if [ -x target/fast/examples/wgpu_compare_probe ]; then
+    target/fast/examples/wgpu_compare_probe 2>&1 | grep -E \
+        '^(sign|clamp_m1|clamp_0|half|quarter|squeeze|blend|summary):|^blend endpoint decision:' \
+        || echo "probe produced no recognisable summary"
+else
+    echo "wgpu_compare_probe not built; run:"
+    echo "  cargo build --profile fast -p horizon-client-lib --example wgpu_compare_probe"
+fi
+
+echo
+echo "== arithmetic subnormal check (WGSL, informational) =="
+# The normal R1-R6 ladder and the subnormal section of density_program_probe.
+# On a driver that contracts by default (RADV) the normal rows diverge for the
+# Phase 50 reason; that is not the SPIR-V ladder and does not set the status.
+if [ -x target/fast/examples/density_program_probe ]; then
+    target/fast/examples/density_program_probe 2>&1 | grep -E \
+        'subnormal|^R[1-6] ' \
+        || echo "probe produced no recognisable summary"
+else
+    echo "density_program_probe not built; run:"
+    echo "  cargo build --profile fast -p horizon-client-lib --example density_program_probe"
+fi
+
+echo
 if [ $status -eq 0 ]; then
     echo "RESULT: all three variants bit-exact on every rung"
 else
@@ -88,5 +127,6 @@ fi
 echo
 echo "STATUS: PENDING-HW until this report (at the commit hash above) is pasted"
 echo "back for the record. A software-backend pass does not certify a hardware"
-echo "adapter; run on the target GPU and keep the per-rung counts."
+echo "adapter; run on the target GPU and keep the per-rung counts and the"
+echo "compare/arithmetic subnormal checks."
 exit $status

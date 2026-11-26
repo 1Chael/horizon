@@ -1,0 +1,601 @@
+diff --git a/crates/horizon-core/src/density/arithmetic.rs b/crates/horizon-core/src/density/arithmetic.rs
+index 5c9bad48ee..c66bb28e4b 100644
+--- a/crates/horizon-core/src/density/arithmetic.rs
++++ b/crates/horizon-core/src/density/arithmetic.rs
+@@ -13,26 +13,29 @@ pub(super) fn java_power(base: f64, exponent: f64) -> f64 {
+ }
+ 
+ pub(super) fn java_min(a: f32, b: f32) -> f32 {
+-    if a.is_nan() || b.is_nan() {
+-        f32::NAN
+-    } else if a == 0.0 && b == 0.0 {
+-        f32::from_bits(a.to_bits() | b.to_bits())
+-    } else if a <= b {
+-        a
+-    } else {
+-        b
++    // Java `Math.min(float,float)` (JLS 15.20.1 / OpenJDK): a NaN left operand
++    // wins; otherwise the ordered comparison returns the right operand, which
++    // propagates a NaN right operand with its original payload. Only the
++    // both-zero case is special (negative zero wins). Do NOT canonicalize NaN:
++    // Java preserves the operand's bits, and the GPU tier claims bit-exactness.
++    if a.is_nan() {
++        return a;
++    }
++    if a == 0.0 && b == 0.0 {
++        return f32::from_bits(a.to_bits() | b.to_bits());
+     }
++    if a <= b { a } else { b }
+ }
+ pub(super) fn java_max(a: f32, b: f32) -> f32 {
+-    if a.is_nan() || b.is_nan() {
+-        f32::NAN
+-    } else if a == 0.0 && b == 0.0 {
+-        f32::from_bits(a.to_bits() & b.to_bits())
+-    } else if a >= b {
+-        a
+-    } else {
+-        b
++    // Mirror of `java_min`: a NaN left operand wins, a NaN right operand is
++    // returned by the ordered comparison, and positive zero wins the zero case.
++    if a.is_nan() {
++        return a;
+     }
++    if a == 0.0 && b == 0.0 {
++        return f32::from_bits(a.to_bits() & b.to_bits());
++    }
++    if a >= b { a } else { b }
+ }
+ pub(super) fn clamp(value: f32, min: f32, max: f32) -> f32 {
+     if value < min {
+@@ -113,15 +116,15 @@ macro_rules! unary_apply {
+             Self::Multiply(right) => value * right,
+             Self::DivideInto(left) => left / value,
+             Self::Minimum(right) => {
+-                if bulk {
+-                    if right < value { right } else { value }
++                if bulk && right < value {
++                    right
+                 } else {
+                     java_min(value, right)
+                 }
+             }
+             Self::Maximum(right) => {
+-                if bulk {
+-                    if right > value { right } else { value }
++                if bulk && right > value {
++                    right
+                 } else {
+                     java_max(value, right)
+                 }
+@@ -267,16 +270,16 @@ impl BinaryOp {
+             Self::Subtract => left - right,
+             Self::Multiply => left * right,
+             Self::Divide => left / right,
+-            Self::Minimum { .. } => {
+-                if bulk {
+-                    if right < left { right } else { left }
++            Self::Minimum { right_min } => {
++                if bulk && left < right_min {
++                    left
+                 } else {
+                     java_min(left, right)
+                 }
+             }
+-            Self::Maximum { .. } => {
+-                if bulk {
+-                    if right > left { right } else { left }
++            Self::Maximum { right_max } => {
++                if bulk && left > right_max {
++                    left
+                 } else {
+                     java_max(left, right)
+                 }
+@@ -296,8 +299,20 @@ impl BinaryOp {
+             Self::Subtract => apply!(|left, right| left - right),
+             Self::Multiply => apply!(|left, right| left * right),
+             Self::Divide => apply!(|left, right| left / right),
+-            Self::Minimum { .. } => apply!(|left, right| if right < left { right } else { left }),
+-            Self::Maximum { .. } => apply!(|left, right| if right > left { right } else { left }),
++            Self::Minimum { right_min } => {
++                apply!(|left, right| if left < right_min {
++                    left
++                } else {
++                    java_min(left, right)
++                })
++            }
++            Self::Maximum { right_max } => {
++                apply!(|left, right| if left > right_max {
++                    left
++                } else {
++                    java_max(left, right)
++                })
++            }
+         }
+     }
+ }
+@@ -316,8 +331,8 @@ impl DensitySampler for BinarySampler {
+         let left = self.left.sample_value(context, position)?;
+         match self.operation {
+             BinaryOp::Multiply | BinaryOp::Divide if left == 0.0 => return Ok(0.0),
+-            BinaryOp::Minimum { right_min } if left <= right_min => return Ok(left),
+-            BinaryOp::Maximum { right_max } if left >= right_max => return Ok(left),
++            BinaryOp::Minimum { right_min } if left < right_min => return Ok(left),
++            BinaryOp::Maximum { right_max } if left > right_max => return Ok(left),
+             _ => {}
+         }
+         Ok(self
+diff --git a/crates/horizon-core/src/density/program.rs b/crates/horizon-core/src/density/program.rs
+index dd3a411c8d..4b9f843c48 100644
+--- a/crates/horizon-core/src/density/program.rs
++++ b/crates/horizon-core/src/density/program.rs
+@@ -606,24 +606,32 @@ fn is_nan_f(value: f32) -> bool {
+     // non-zero mantissa.
+     return (bitcast<u32>(value) & 0x7fffffffu) > 0x7f800000u;
+ }
++/// Monotone integer key for a non-NaN `f32`: IEEE total order as an unsigned
++/// compare, so `key(a) <= key(b)` is exactly `a <= b` (including -0 < +0) with
++/// no floating-point compare — adapters that flush denormals cannot confuse it.
++fn float_key(value: f32) -> u32 {
++    let bits = bitcast<u32>(value);
++    if ((bits & 0x80000000u) != 0u) { return ~bits; }
++    return bits | 0x80000000u;
++}
+ fn java_min_f(a: f32, b: f32) -> f32 {
+-    if (is_nan_f(a) || is_nan_f(b)) { return bitcast<f32>(0x7fc00000u); }
+-    if (a == 0.0 && b == 0.0) {
+-        return bitcast<f32>(bitcast<u32>(a) | bitcast<u32>(b));
+-    }
+-    return select(b, a, a <= b);
++    // Java `Math.min(float,float)`: a NaN left operand wins; otherwise the
++    // ordered comparison is false for a NaN right operand, which is returned
++    // with its payload. The integer key keeps subnormal operands exact.
++    if (is_nan_f(a)) { return a; }
++    if (is_nan_f(b)) { return b; }
++    return select(b, a, float_key(a) <= float_key(b));
+ }
+ fn java_max_f(a: f32, b: f32) -> f32 {
+-    if (is_nan_f(a) || is_nan_f(b)) { return bitcast<f32>(0x7fc00000u); }
+-    if (a == 0.0 && b == 0.0) {
+-        return bitcast<f32>(bitcast<u32>(a) & bitcast<u32>(b));
+-    }
+-    return select(b, a, a >= b);
++    if (is_nan_f(a)) { return a; }
++    if (is_nan_f(b)) { return b; }
++    return select(b, a, float_key(a) >= float_key(b));
+ }
+ fn clamp_value(value: f32, min: f32, max: f32) -> f32 {
+     if (value < min) { return min; }
+     return java_min_f(value, max);
+-}fn squeeze(value: f32) -> f32 {
++}
++fn squeeze(value: f32) -> f32 {
+     let v = clamp_value(value, -1.0, 1.0);
+     return v / 2.0 - v * v * v / 24.0;
+ }
+diff --git a/crates/horizon-core/src/density/spirv.rs b/crates/horizon-core/src/density/spirv.rs
+index 5896d9c6b9..4c8b926493 100644
+--- a/crates/horizon-core/src/density/spirv.rs
++++ b/crates/horizon-core/src/density/spirv.rs
+@@ -429,11 +429,6 @@ impl Emitter {
+         self.op(format!("OpBitcast %{u} %{a}"))
+     }
+ 
+-    fn bitcast_f(&mut self, a: u32) -> u32 {
+-        let f = self.ids.f32;
+-        self.op(format!("OpBitcast %{f} %{a}"))
+-    }
+-
+     fn iadd(&mut self, a: u32, b: u32) -> u32 {
+         let i = self.ids.i32;
+         self.op(format!("OpIAdd %{i} %{a} %{b}"))
+@@ -454,51 +449,52 @@ impl Emitter {
+         self.op(format!("OpCompositeExtract %{ty} %{vector} {index}"))
+     }
+ 
+-    /// `java_min` from `arithmetic.rs`: NaN propagates, and when both operands
+-    /// are zero the result keeps either sign bit (`a | b`).
++    fn select_u(&mut self, cond: u32, a: u32, b: u32) -> u32 {
++        let u = self.ids.u32;
++        self.op(format!("OpSelect %{u} %{cond} %{a} %{b}"))
++    }
++
++    /// `float_key` from `program.rs`: monotone integer key over the IEEE total
++    /// order, so a `u32` compare reproduces `a <= b` exactly (including
++    /// -0 < +0) without a floating-point compare that may flush denormals.
++    fn float_key(&mut self, a: u32) -> u32 {
++        let (u, b) = (self.ids.u32, self.ids.bool_ty);
++        let sign = self.u32_const(0x8000_0000);
++        let zero = self.u32_const(0);
++        let bits = self.bitcast_u(a);
++        let sign_bit = self.op(format!("OpBitwiseAnd %{u} %{bits} %{sign}"));
++        let negative = self.op(format!("OpINotEqual %{b} %{sign_bit} %{zero}"));
++        let inverted = self.op(format!("OpNot %{u} %{bits}"));
++        let flipped = self.op(format!("OpBitwiseOr %{u} %{bits} %{sign}"));
++        self.select_u(negative, inverted, flipped)
++    }
++
++    /// Java `Math.min(float,float)`: a NaN left operand wins; otherwise an
++    /// ordered comparison that is false for a NaN right operand returns `b`
++    /// with its payload. The integer key keeps subnormal operands exact.
+     fn java_min(&mut self, a: u32, b: u32) -> u32 {
+-        let nan = self.f32_const(f32::NAN);
+-        let zero = self.f32_const(0.0);
++        let bool_ty = self.ids.bool_ty;
+         let a_nan = self.is_nan(a);
+         let b_nan = self.is_nan(b);
+-        let any_nan = self.logical("OpLogicalOr", a_nan, b_nan);
+-        let a_zero = self.cmp_f("OpFOrdEqual", a, zero);
+-        let b_zero = self.cmp_f("OpFOrdEqual", b, zero);
+-        let both_zero = self.logical("OpLogicalAnd", a_zero, b_zero);
+-        let bits = {
+-            let u = self.ids.u32;
+-            let ab = self.bitcast_u(a);
+-            let bb = self.bitcast_u(b);
+-            self.op(format!("OpBitwiseOr %{u} %{ab} %{bb}"))
+-        };
+-        let zeros = self.bitcast_f(bits);
+-        let less_equal = self.cmp_f("OpFOrdLessThanEqual", a, b);
++        let ka = self.float_key(a);
++        let kb = self.float_key(b);
++        let less_equal = self.op(format!("OpULessThanEqual %{bool_ty} %{ka} %{kb}"));
+         let ordered = self.select_f(less_equal, a, b);
+-        let finite = self.select_f(both_zero, zeros, ordered);
+-        self.select_f(any_nan, nan, finite)
++        let with_b_nan = self.select_f(b_nan, b, ordered);
++        self.select_f(a_nan, a, with_b_nan)
+     }
+ 
+-    /// `java_max`: mirror of the above with `a & b` for the zero case.
++    /// Java `Math.max`: mirror of the above with `OpUGreaterThanEqual`.
+     fn java_max(&mut self, a: u32, b: u32) -> u32 {
+-        let nan = self.f32_const(f32::NAN);
+-        let zero = self.f32_const(0.0);
++        let bool_ty = self.ids.bool_ty;
+         let a_nan = self.is_nan(a);
+         let b_nan = self.is_nan(b);
+-        let any_nan = self.logical("OpLogicalOr", a_nan, b_nan);
+-        let a_zero = self.cmp_f("OpFOrdEqual", a, zero);
+-        let b_zero = self.cmp_f("OpFOrdEqual", b, zero);
+-        let both_zero = self.logical("OpLogicalAnd", a_zero, b_zero);
+-        let bits = {
+-            let u = self.ids.u32;
+-            let ab = self.bitcast_u(a);
+-            let bb = self.bitcast_u(b);
+-            self.op(format!("OpBitwiseAnd %{u} %{ab} %{bb}"))
+-        };
+-        let zeros = self.bitcast_f(bits);
+-        let greater_equal = self.cmp_f("OpFOrdGreaterThanEqual", a, b);
++        let ka = self.float_key(a);
++        let kb = self.float_key(b);
++        let greater_equal = self.op(format!("OpUGreaterThanEqual %{bool_ty} %{ka} %{kb}"));
+         let ordered = self.select_f(greater_equal, a, b);
+-        let finite = self.select_f(both_zero, zeros, ordered);
+-        self.select_f(any_nan, nan, finite)
++        let with_b_nan = self.select_f(b_nan, b, ordered);
++        self.select_f(a_nan, a, with_b_nan)
+     }
+ 
+     /// `clamp(value, min, max)` from `arithmetic.rs`.
+diff --git a/crates/horizon-core/src/density/tests.rs b/crates/horizon-core/src/density/tests.rs
+index d7695c2b55..f7f97307b1 100644
+--- a/crates/horizon-core/src/density/tests.rs
++++ b/crates/horizon-core/src/density/tests.rs
+@@ -91,6 +91,8 @@ fn scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results() {
+             right_min: f32::NEG_INFINITY,
+         },
+     };
++    // Both paths now follow Java `Math.min`, so `min(+0, -0)` is `-0` whether
++    // the bound early-out fires or not (Phase 56: bulk used to return `+0`).
+     assert_eq!(
+         minimum
+             .sample_value(&mut context, [0; 3])
+@@ -101,7 +103,7 @@ fn scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results() {
+     minimum
+         .sample_volume(&mut context, &mut buffer, volume)
+         .unwrap();
+-    assert_eq!(buffer[0].to_bits(), 0);
++    assert_eq!(buffer[0].to_bits(), (-0.0_f32).to_bits());
+ }
+ 
+ #[test]
+@@ -1169,3 +1171,299 @@ fn shifted_noise_narrowing_is_separable_but_offset_is_not_production_exact() {
+          became exact, update the Phase 55 boundary record deliberately"
+     );
+ }
++
++/// Phase 56: `min`/`max` must match Java `Math.min`/`Math.max` bit-for-bit on
++/// NaN (payload and sign preserved), signed zero, infinity and subnormals.
++///
++/// The expected values below were produced by a real Java 26 oracle
++/// (`Math.min`/`Math.max` + `Float.floatToRawIntBits`), not by the code under
++/// test. The same rule then checks the full 14x14 edge matrix through the IR
++/// mirror, the production scalar path (bound early-out + `java_min`/`java_max`)
++/// and the production bulk path (`apply_bulk`).
++#[test]
++fn min_max_match_java_math_on_nan_zero_infinity_edges() {
++    use crate::density::program::{BinaryKind, DensityProgram, PerlinSample};
++
++    // (kind, left bits, right bits, Java bits)
++    const ORACLE: &[(u8, u32, u32, u32)] = &[
++        // NaN: a-NaN wins, else b-NaN, payload preserved.
++        (0, 0x7fc0_0000, 0x7fc0_0000, 0x7fc0_0000),
++        (0, 0x7fc0_0000, 0x7fa0_0001, 0x7fc0_0000),
++        (0, 0x7fa0_0001, 0x7fc0_0000, 0x7fa0_0001),
++        (0, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
++        (0, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
++        (0, 0xffc0_1234, 0x7fa0_0001, 0xffc0_1234),
++        (1, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
++        (1, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
++        // Signed zero: min keeps -0, max keeps +0.
++        (0, 0x0000_0000, 0x8000_0000, 0x8000_0000),
++        (0, 0x8000_0000, 0x0000_0000, 0x8000_0000),
++        (1, 0x0000_0000, 0x8000_0000, 0x0000_0000),
++        (1, 0x8000_0000, 0x0000_0000, 0x0000_0000),
++        // Infinity and finite.
++        (0, 0x7f80_0000, 0xff80_0000, 0xff80_0000),
++        (1, 0x7f80_0000, 0xff80_0000, 0x7f80_0000),
++        (0, 0x3f80_0000, 0xbf80_0000, 0xbf80_0000),
++        (1, 0x3f80_0000, 0xbf80_0000, 0x3f80_0000),
++        // Subnormals.
++        (0, 0x0000_0001, 0x0000_0002, 0x0000_0001),
++        (1, 0x0000_0001, 0x0000_0002, 0x0000_0002),
++    ];
++
++    let edges: [u32; 14] = [
++        0x0000_0000,
++        0x8000_0000,
++        0x3f80_0000,
++        0xbf80_0000,
++        0x0000_0001,
++        0x8000_0001,
++        0x7f7f_ffff,
++        0xff7f_ffff,
++        0x7f80_0000,
++        0xff80_0000,
++        0x7fc0_0000,
++        0x7fa0_0001,
++        0xffc0_1234,
++        0x3f00_0000,
++    ];
++
++    let volume = DensityVolume::new([1, 1, 1], [0, 0, 0], [1, 1, 1]).unwrap();
++    let kind = |k: u8| {
++        if k == 0 {
++            BinaryKind::Minimum
++        } else {
++            BinaryKind::Maximum
++        }
++    };
++    let op = |k: u8, right: f32| {
++        if k == 0 {
++            BinaryOp::Minimum { right_min: right }
++        } else {
++            BinaryOp::Maximum { right_max: right }
++        }
++    };
++
++    // (1) Hardcoded Java oracle values through all three paths.
++    for &(k, a_bits, b_bits, expected) in ORACLE {
++        let a = f32::from_bits(a_bits);
++        let b = f32::from_bits(b_bits);
++        let mirror = DensityProgram::Binary {
++            kind: kind(k),
++            left: Box::new(DensityProgram::Constant(a)),
++            right: Box::new(DensityProgram::Constant(b)),
++        }
++        .evaluate(PerlinSample::default());
++        assert_eq!(
++            mirror.to_bits(),
++            expected,
++            "mirror {k} {a_bits:08x} {b_bits:08x}"
++        );
++
++        let scalar = BinarySampler {
++            left: Arc::new(ConstantSampler(a)),
++            right: Arc::new(ConstantSampler(b)),
++            operation: op(k, b),
++        }
++        .sample_value(&mut SamplerContext::default(), [0, 0, 0])
++        .unwrap();
++        assert_eq!(
++            scalar.to_bits(),
++            expected,
++            "scalar {k} {a_bits:08x} {b_bits:08x}"
++        );
++
++        // The bulk path reads the bound baked into the op (vanilla's compiled
++        // `Ap2.fillArray`), so a constant right operand gives bound == b.
++        let mut buffer = [0f32; 1];
++        BinarySampler {
++            left: Arc::new(ConstantSampler(a)),
++            right: Arc::new(ConstantSampler(b)),
++            operation: op(k, b),
++        }
++        .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
++        .unwrap();
++        assert_eq!(
++            buffer[0].to_bits(),
++            expected,
++            "bulk {k} {a_bits:08x} {b_bits:08x}"
++        );
++    }
++
++    // (2) Full edge matrix against an independent Java-spec reference.
++    fn reference(k: u8, a: f32, b: f32) -> f32 {
++        if a.is_nan() {
++            return a;
++        }
++        if a == 0.0 && b == 0.0 {
++            return if k == 0 {
++                f32::from_bits(a.to_bits() | b.to_bits())
++            } else {
++                f32::from_bits(a.to_bits() & b.to_bits())
++            };
++        }
++        if k == 0 {
++            if a <= b { a } else { b }
++        } else if a >= b {
++            a
++        } else {
++            b
++        }
++    }
++    for &a_bits in &edges {
++        for &b_bits in &edges {
++            let a = f32::from_bits(a_bits);
++            let b = f32::from_bits(b_bits);
++            for k in 0..2u8 {
++                let expected = reference(k, a, b).to_bits();
++                let mirror = DensityProgram::Binary {
++                    kind: kind(k),
++                    left: Box::new(DensityProgram::Constant(a)),
++                    right: Box::new(DensityProgram::Constant(b)),
++                }
++                .evaluate(PerlinSample::default());
++                assert_eq!(
++                    mirror.to_bits(),
++                    expected,
++                    "matrix mirror {k} {a_bits:08x} {b_bits:08x}"
++                );
++
++                let mut buffer = [0f32; 1];
++                BinarySampler {
++                    left: Arc::new(ConstantSampler(a)),
++                    right: Arc::new(ConstantSampler(b)),
++                    operation: op(k, b),
++                }
++                .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
++                .unwrap();
++                assert_eq!(
++                    buffer[0].to_bits(),
++                    expected,
++                    "matrix bulk {k} {a_bits:08x} {b_bits:08x}"
++                );
++            }
++        }
++    }
++}
++
++/// Phase 59: the constant-folded unary `min`/`max` (`UnaryOp::Minimum`/
++/// `Maximum`) must equal `Math.min`/`Math.max(dynamic, constant)` on every
++/// path. The bulk path used a non-vanilla `right < value ? right : value`
++/// shortcut that lost the signed-zero and NaN payload rules; it now falls
++/// back to `java_min`/`java_max` like the scalar path.
++#[test]
++fn unary_min_max_match_java_math_on_nan_zero_infinity_edges() {
++    // (kind, dynamic bits, constant bits, Java Math.min/max bits)
++    const ORACLE: &[(u8, u32, u32, u32)] = &[
++        (0, 0x7fc0_0000, 0x7fc0_0000, 0x7fc0_0000),
++        (0, 0x7fc0_0000, 0x7fa0_0001, 0x7fc0_0000),
++        (0, 0x7fa0_0001, 0x7fc0_0000, 0x7fa0_0001),
++        (0, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
++        (0, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
++        (0, 0xffc0_1234, 0x7fa0_0001, 0xffc0_1234),
++        (1, 0x0000_0000, 0x7fa0_0001, 0x7fa0_0001),
++        (1, 0x7fa0_0001, 0x0000_0000, 0x7fa0_0001),
++        (0, 0x0000_0000, 0x8000_0000, 0x8000_0000),
++        (0, 0x8000_0000, 0x0000_0000, 0x8000_0000),
++        (1, 0x0000_0000, 0x8000_0000, 0x0000_0000),
++        (1, 0x8000_0000, 0x0000_0000, 0x0000_0000),
++        (0, 0x7f80_0000, 0xff80_0000, 0xff80_0000),
++        (1, 0x7f80_0000, 0xff80_0000, 0x7f80_0000),
++        (0, 0x3f80_0000, 0xbf80_0000, 0xbf80_0000),
++        (1, 0x3f80_0000, 0xbf80_0000, 0x3f80_0000),
++        (0, 0x0000_0001, 0x0000_0002, 0x0000_0001),
++        (1, 0x0000_0001, 0x0000_0002, 0x0000_0002),
++    ];
++    let edges: [u32; 14] = [
++        0x0000_0000,
++        0x8000_0000,
++        0x3f80_0000,
++        0xbf80_0000,
++        0x0000_0001,
++        0x8000_0001,
++        0x7f7f_ffff,
++        0xff7f_ffff,
++        0x7f80_0000,
++        0xff80_0000,
++        0x7fc0_0000,
++        0x7fa0_0001,
++        0xffc0_1234,
++        0x3f00_0000,
++    ];
++    let volume = DensityVolume::new([1, 1, 1], [0, 0, 0], [1, 1, 1]).unwrap();
++    let op = |k: u8, constant: f32| {
++        if k == 0 {
++            UnaryOp::Minimum(constant)
++        } else {
++            UnaryOp::Maximum(constant)
++        }
++    };
++    fn reference(k: u8, a: f32, b: f32) -> f32 {
++        if a.is_nan() {
++            return a;
++        }
++        if a == 0.0 && b == 0.0 {
++            return if k == 0 {
++                f32::from_bits(a.to_bits() | b.to_bits())
++            } else {
++                f32::from_bits(a.to_bits() & b.to_bits())
++            };
++        }
++        if k == 0 {
++            if a <= b { a } else { b }
++        } else if a >= b {
++            a
++        } else {
++            b
++        }
++    }
++
++    for &(k, a_bits, b_bits, expected) in ORACLE {
++        let a = f32::from_bits(a_bits);
++        let b = f32::from_bits(b_bits);
++        let mut buffer = [0f32; 1];
++        UnarySampler {
++            input: Arc::new(ConstantSampler(a)),
++            operation: op(k, b),
++        }
++        .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
++        .unwrap();
++        assert_eq!(
++            buffer[0].to_bits(),
++            expected,
++            "bulk {k} {a_bits:08x} {b_bits:08x}"
++        );
++        let scalar = UnarySampler {
++            input: Arc::new(ConstantSampler(a)),
++            operation: op(k, b),
++        }
++        .sample_value(&mut SamplerContext::default(), [0, 0, 0])
++        .unwrap();
++        assert_eq!(
++            scalar.to_bits(),
++            expected,
++            "scalar {k} {a_bits:08x} {b_bits:08x}"
++        );
++    }
++
++    for &a_bits in &edges {
++        for &b_bits in &edges {
++            let a = f32::from_bits(a_bits);
++            let b = f32::from_bits(b_bits);
++            for k in 0..2u8 {
++                let expected = reference(k, a, b).to_bits();
++                let mut buffer = [0f32; 1];
++                UnarySampler {
++                    input: Arc::new(ConstantSampler(a)),
++                    operation: op(k, b),
++                }
++                .sample_volume(&mut SamplerContext::default(), &mut buffer, volume)
++                .unwrap();
++                assert_eq!(
++                    buffer[0].to_bits(),
++                    expected,
++                    "matrix bulk {k} {a_bits:08x} {b_bits:08x}"
++                );
++            }
++        }
++    }
++}

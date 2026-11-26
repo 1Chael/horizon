@@ -2660,3 +2660,106 @@ which rungs change. No lowering code changed.
 Informational only: the normal ladder is unchanged and nothing here enables
 GPU worldgen. The arithmetic denormal flush stays **OPEN**; this phase gives it
 a per-rung boundary instead of a single blanket note.
+
+## Phase 61 — standalone min/max PR draft — DONE (docs only, not pushed)
+
+Parent commit `ccefb40838`. This phase packages the Phase 56 `min`/`max`
+exactness fix plus the Phase 59 unary `min`/`max` correction as one reviewable
+slice, without posting or pushing anything.
+
+### Patch
+
+`docs/review-drafts/minmax-pr/minmax-java-exact.patch`, generated against
+`35c692d0a3` (the Phase 55 commit on `wip/gpu-density-exact-tier`). It is
+**481 changed lines** (399 insertions, 82 deletions) across four files:
+
+| File | Ins | Del | Changed |
+|---|---:|---:|---:|
+| `crates/horizon-core/src/density/arithmetic.rs` | 45 | 30 | 75 |
+| `crates/horizon-core/src/density/program.rs` | 19 | 11 | 30 |
+| `crates/horizon-core/src/density/spirv.rs` | 36 | 40 | 76 |
+| `crates/horizon-core/src/density/tests.rs` | 299 | 1 | 300 |
+
+It contains only the production fix and its regression tests. Excluded on
+purpose: `density_minmax_audit.rs`, `wgpu_minmax_probe.rs`, the
+`horizon-client-lib/Cargo.toml` registrations, the progress log, the Phase 57/58
+corrections, and the Phase 59 compare-node changes (`clamp`, `sign`,
+half/quarter-negative, `squeeze`, `blend`) except the unary `min`/`max` fix.
+
+- **[VERIFIED]** A fresh `git archive 35c692d0a3` accepts the patch with
+  `patch -p1` and **no fuzz**, and `cargo test -p horizon-core --lib min_max`
+  passes **2/2** in the patched copy.
+- **Base caveat, recorded in the draft:** the patch is *not* a main-only
+  change. `program.rs` and `spirv.rs` are introduced earlier in the stack, so
+  the slice is based on `35c692d0a3`, not `origin/main`. The draft says so and
+  points at #19144/#19148 (published stack) and #19146 (rung-2 task).
+
+### `pr_ready` on the slice
+
+Run in a clean worktree at `35c692d0a3` with only the patch applied
+(`--quick --base 35c692d0a3`):
+
+- **Scope** 4 files, +399 −82; Cargo.lock unchanged; public tree OK; Python
+  tests **634 passed**; rustfmt OK; **tests: horizon-core 146 passed**; doc
+  tests OK.
+- **Clippy fails on an untouched file**: local Rust 1.97.1 flags
+  `manual_range_contains` in
+  `crates/horizon-world/src/worldgen/aquifer/noise_based.rs:476`; the same
+  command fails on the unmodified tree, and CI uses Rust 1.100. The default
+  `cargo build -p horizon-core -p horizon-world` is **warning-free**.
+- **Parity** `--quick` lists the harnesses for CI. A separate
+  `tools/parity.py --changed-files <the four files> --list` selects **398 of
+  400** harnesses because `horizon-core` is the bottom crate; the direct ones
+  are `density`, `noise`, `structure_density`, `worldgen`, `worldgen_random`
+  and `datapack_worldgen`. They cannot run in this checkout: `.local/minecraft/
+  26.3` is absent, and the checkout is on NTFS3, which rejects the runner's
+  shim symlink (`.local/parity-runner/shim/java: Invalid argument`).
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` in the patched copy:
+horizon-core **138 passed, 3 ignored**, horizon-world **339 passed, 2
+ignored**, all integration/doc tests green.
+
+## Phase 62 — hardware report format and first RADV SPIR-V run — DONE (PENDING-HW for the user's clean paste)
+
+Parent commit `ccefb40838`. `tools/perlin_spirv_probe.sh` now prints one
+report with the fields the certificate needs, in order: **commit** (+ dirty-tree
+warning), **host**, **adapter**, **driver**, **float controls**, a **subnormal
+policy** line for the compare and arithmetic nodes, the **per-rung** tables for
+`base` / `--float-controls` / `--allow-contraction`, an informational **compare
+subnormal check** (`wgpu_compare_probe`), an informational **arithmetic
+subnormal check** (`density_program_probe`), the **RESULT**, and the
+**PENDING-HW** marker. The two WGSL checks do not feed the SPIR-V exit status.
+
+### First RADV hardware run at this commit (agent run, dirty tree)
+
+Adapter **`AMD Radeon Graphics (RADV REMBRANDT)`**, `IntegratedGpu`, Vulkan,
+driver `radv`, `Mesa 26.2.1-arch3.1`, `apiVersion 1.4.354`, wgpu/naga 30.0.1.
+The tree was dirty (the unrelated `generator_structures.rs` and shader docs,
+plus this script), so the report carries its dirty warning; the probe binary is
+built from `ccefb40838`.
+
+- **[VERIFIED] `base` (58 `NoContraction`, 2 explicit Fma): 0/60,000 on all
+  eight rungs.** This is the first hardware evidence that the SPIR-V
+  `NoContraction` contract is sufficient on RADV.
+- **[VERIFIED] `--float-controls` (58 `NoContraction`, 2 Fma,
+  `DenormPreserve`/`SignedZeroInfNanPreserve`): 0/60,000 on all eight rungs.**
+- **[VERIFIED] `--allow-contraction` (0 `NoContraction`):** R1 **50,656**,
+  R2 alpha 0 **50,656**, R2 alpha 0.375 **49,043**, R3 **51,321**, R4
+  **49,034**, R5 **47,657** of 60,000; the constant rungs R2 alpha 1 and R6 stay
+  **0/60,000**. The negative control diverging while `base` passes proves the
+  decorations are load-bearing on this adapter.
+- **[VERIFIED] The WGSL checks still diverge, as recorded in Phase 59/60:**
+  compare `sign` 0/24, `clamp_m1` 0/24, `clamp_0` 0/24, `half` 2/24,
+  `quarter` 2/24, `squeeze` 5/24, `blend` 25/240, endpoint decision 9/24
+  (1 contraction); arithmetic normal R1 **50,626/60,000** (max_abs
+  `2.4288893e-6`), and the subnormal cases from Phase 60. This is the
+  **naga/WGSL** path; the certificate is the SPIR-V table above, not these.
+- **[OPEN / PENDING-HW]** The gate stays PENDING-HW until the user pastes a
+  clean-tree run at a named commit. This agent run is evidence, not the
+  certificate: the dirty warning means the hash does not uniquely identify the
+  built tree, and a hardware certificate is the maintainer's to record.
+- **Scope caveat:** the SPIR-V R4 is the ladder's *coordinate offset*, not the
+  production shifted-noise f64 path. The production `Offset` boundary from
+  Phase 55 remains **OPEN**; this run does not change it.
