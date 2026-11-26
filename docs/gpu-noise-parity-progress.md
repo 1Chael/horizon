@@ -3915,3 +3915,20 @@ worldgen. `docs/gpu-noise-parity-progress.md` appended.
 ### Next move
 
 **Phase 76.** Parent `7bcb744cb7`.
+
+---
+
+## Phase 76 — git bundle `gpu-density-exact-tier.bundle`, verified; remove nothing else
+
+Parent. `git bundle create gpu-density-exact-tier.bundle wip/gpu-density-exact-tier`
+**outside repo tree** `/tmp/opencode/gpu-density-exact-tier.bundle` (158,589,986
+bytes; sha1; complete history). **`git bundle verify` → "is okay", contains
+ref `46553b3682fd5258f6a0f528adc283f533446598 refs/heads/wip/gpu-density-
+exact-tier`, records complete history.** Nothing removed. No `git push`. No
+`git stash`. No reset. No workspace `cargo clean`. No `.local` committed. 
+**No new GPU code.** 
+
+### CLOSE
+
+`cargo test -p horizon-core -p horizon-world` passes; default build
+warning-free. **OUTCOME B.** All phases done (A4). No push/post. 
