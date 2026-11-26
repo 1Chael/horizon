@@ -191,6 +191,10 @@ name = "perlin_spirv_probe"
 path = "../horizon-client/examples/perlin_spirv_probe.rs"
 
 [[example]]
+name = "density_spirv_emitter_probe"
+path = "../horizon-client/examples/density_spirv_emitter_probe.rs"
+
+[[example]]
 name = "radv_divergence_probe"
 path = "../horizon-client/examples/radv_divergence_probe.rs"
 

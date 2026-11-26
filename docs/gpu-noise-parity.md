@@ -251,3 +251,22 @@ generated density samples are mixed within one world, values near the block
 threshold can theoretically flip isolated cells and create single-voxel seams.
 No vanilla volume or voxel-flip rate has been measured, so this is not a
 verified terrain prediction.
+
+## Go/no-go (Phase 67)
+
+See [gpu-noise-parity-progress.md](gpu-noise-parity-progress.md) Phase 67 for
+the full `item | status (VERIFIED/INFERRED/OPEN) | blocking?` table. Summary:
+
+- **GO** only for exact-or-off, production-non-FMA, `NoContraction`, no-FMA,
+  `DenormPreserve` + `SignedZeroInfNanPreserve`, SPIR-V passthrough emitter
+  `DensityProgram::spirv` node kinds **VERIFIED** on a named adapter, and
+  CPU-precomputed f64 reduced `PerlinSample`.
+- **NO-GO / OPEN**: GPU worldgen enablement; WGSL; `DensityProgram::Offset`
+  production equivalence (CPU-precomputed reduced coordinate instead);
+  `Sqrt`/`Log`/`Power`; spline endpoint/search + `RangeChoice`/`IntervalSelect`
+  on GPU; `minecraft:noise` `NoiseKind` on emitter beyond `Perlin`;
+  `BlendedNoise`/`BlendDensity`/`beardifier`/`WorldField`/`Interpolated`;
+  NaN-payload; subnormals without `DenormPreserve`; other adapters; production
+  `Offset` (Phase 55/62 OPEN). **PENDING-HW** clean-tree hardware paste.
+- **Nothing enables GPU worldgen.** Honest scope; no claim beyond tested
+  rungs, driver, inputs, commit, tree state, oracle.

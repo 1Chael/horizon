@@ -1,0 +1,156 @@
+
+== minecraft:overworld seed 0 ==
+nodes 229 at 2 resolutions [[1, 1, 1], [4, 8, 4]]; chunks 256; y -64..319; lattice groups [1, 1, 1]: 19 nodes, [16, 384, 16] points; [4, 8, 4]: 211 nodes, [5, 49, 5] points
+kind                           result pts    subnorm      NaN     +inf     -inf       zero |   input vals    subnorm      NaN     +inf     -inf
+binary:add                       58485248          0        0        0        0      65536 |    116970496          0        0        0        0
+binary:maximum                   26106624          0        0        0        0      65536 |     52213248          0        0        0        0
+binary:minimum                   26420224          0        0        0        0          0 |     52840448          0        0        0        0
+binary:multiply                  35201024          0        0        0        0     379136 |     70402048          0        0        0        0
+blend_density                      313600          0        0        0        0          0 |       313600          0        0        0        0
+blended_noise                      313600          0        0        0        0          0 |            0          0        0        0        0
+cache                             5017600          0        0        0        0     627200 |      5017600          0        0        0        0
+choice                           27047424          0        0        0        0      19200 |     81142272          0        0        0        0
+clamp                             1254400          0        0        0        0      95835 |      1254400          0        0        0        0
+constant                         60680448          0        0        0        0     313600 |            0          0        0        0        0
+gradient                          1881600          0        0        0        0     320000 |            0          0        0        0        0
+interpolated                    125829120          0        0        0        0     196608 |      1568000          0        0        0        0
+interval_select                    940800          0        0        0        0          0 |      5017600          0        0        0        0
+lerp                              1568000          0        0        0        0     313600 |      4704000          0        0        0        0
+noise                            10662400          0        0        0        0          0 |     31987200          0        0        0        0
+offset_noise:shifta                313600          0        0        0        0          0 |            0          0        0        0        0
+offset_noise:shiftb                313600          0        0        0        0          0 |            0          0        0        0        0
+reference                        55976448          0        0        0        0     320000 |     55976448          0        0        0        0
+spline                             940800          0        0        0        0     313600 |     37004800          0        0        0        0
+unary:abs                        52526848          0        0        0        0     131072 |     52526848          0        0        0        0
+unary:cube                         627200          0        0        0        0          0 |       627200          0        0        0        0
+unary:halfnegative                 313600          0        0        0        0          0 |       313600          0        0        0        0
+unary:quarternegative              313600          0        0        0        0          0 |       313600          0        0        0        0
+unary:square                       313600          0        0        0        0          0 |       313600          0        0        0        0
+unary:squeeze                    25165824          0        0        0        0          0 |     25165824          0        0        0        0
+world_field:beardifier           25165824          0        0        0        0   25165824 |            0          0        0        0        0
+world_field:blendalpha             313600          0        0        0        0          0 |            0          0        0        0        0
+world_field:blendoffset            313600          0        0        0        0     313600 |            0          0        0        0        0
+TOTAL minecraft:overworld seed 0: result points 544320256, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 515679909, hash df23d39dca6546e8; input values 595672832, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 535966885, hash f7a48d676b21419f
+VERDICT minecraft:overworld seed 0: no subnormal result or input at these points; denormal flush is moot for this graph, seed and lattice sample.
+
+== minecraft:overworld seed 1234 ==
+nodes 229 at 2 resolutions [[1, 1, 1], [4, 8, 4]]; chunks 256; y -64..319; lattice groups [1, 1, 1]: 19 nodes, [16, 384, 16] points; [4, 8, 4]: 211 nodes, [5, 49, 5] points
+kind                           result pts    subnorm      NaN     +inf     -inf       zero |   input vals    subnorm      NaN     +inf     -inf
+binary:add                       58485248          0        0        0        0      65536 |    116970496          0        0        0        0
+binary:maximum                   26106624          0        0        0        0      65536 |     52213248          0        0        0        0
+binary:minimum                   26420224          0        0        0        0          0 |     52840448          0        0        0        0
+binary:multiply                  35201024          0        0        0        0     379136 |     70402048          0        0        0        0
+blend_density                      313600          0        0        0        0          0 |       313600          0        0        0        0
+blended_noise                      313600          0        0        0        0          0 |            0          0        0        0        0
+cache                             5017600          0        0        0        0     627200 |      5017600          0        0        0        0
+choice                           27047424          0        0        0        0      19200 |     81142272          0        0        0        0
+clamp                             1254400          0        0        0        0      68350 |      1254400          0        0        0        0
+constant                         60680448          0        0        0        0     313600 |            0          0        0        0        0
+gradient                          1881600          0        0        0        0     320000 |            0          0        0        0        0
+interpolated                    125829120          0        0        0        0     196608 |      1568000          0        0        0        0
+interval_select                    940800          0        0        0        0          0 |      5017600          0        0        0        0
+lerp                              1568000          0        0        0        0     313600 |      4704000          0        0        0        0
+noise                            10662400          0        0        0        0          0 |     31987200          0        0        0        0
+offset_noise:shifta                313600          0        0        0        0          0 |            0          0        0        0        0
+offset_noise:shiftb                313600          0        0        0        0          0 |            0          0        0        0        0
+reference                        55976448          0        0        0        0     320000 |     55976448          0        0        0        0
+spline                             940800          0        0        0        0     313600 |     37004800          0        0        0        0
+unary:abs                        52526848          0        0        0        0     131072 |     52526848          0        0        0        0
+unary:cube                         627200          0        0        0        0          0 |       627200          0        0        0        0
+unary:halfnegative                 313600          0        0        0        0          0 |       313600          0        0        0        0
+unary:quarternegative              313600          0        0        0        0          0 |       313600          0        0        0        0
+unary:square                       313600          0        0        0        0          0 |       313600          0        0        0        0
+unary:squeeze                    25165824          0        0        0        0          0 |     25165824          0        0        0        0
+world_field:beardifier           25165824          0        0        0        0   25165824 |            0          0        0        0        0
+world_field:blendalpha             313600          0        0        0        0          0 |            0          0        0        0        0
+world_field:blendoffset            313600          0        0        0        0     313600 |            0          0        0        0        0
+TOTAL minecraft:overworld seed 1234: result points 544320256, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 515707394, hash 1925e4fd6ed52536; input values 595672832, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 535994370, hash 80773b4d9361fd47
+VERDICT minecraft:overworld seed 1234: no subnormal result or input at these points; denormal flush is moot for this graph, seed and lattice sample.
+
+== minecraft:nether seed 0 ==
+nodes 15 at 2 resolutions [[1, 1, 1], [4, 8, 4]]; chunks 256; y 0..127; lattice groups [1, 1, 1]: 4 nodes, [16, 128, 16] points; [4, 8, 4]: 11 nodes, [5, 17, 5] points
+kind                           result pts    subnorm      NaN     +inf     -inf       zero |   input vals    subnorm      NaN     +inf     -inf
+binary:add                        8388608          0        0        0        0          0 |     16777216          0        0        0        0
+binary:multiply                    108800          0        0        0        0          0 |       217600          0        0        0        0
+blend_density                      108800          0        0        0        0          0 |       108800          0        0        0        0
+blended_noise                      108800          0        0        0        0          0 |            0          0        0        0        0
+constant                           326400          0        0        0        0          0 |            0          0        0        0        0
+gradient                           217600          0        0        0        0       6400 |            0          0        0        0        0
+interpolated                      8388608          0        0        0        0          0 |       108800          0        0        0        0
+lerp                               217600          0        0        0        0          0 |       652800          0        0        0        0
+reference                          108800          0        0        0        0          0 |       108800          0        0        0        0
+unary:squeeze                     8388608          0        0        0        0          0 |      8388608          0        0        0        0
+world_field:beardifier            8388608          0        0        0        0    8388608 |            0          0        0        0        0
+TOTAL minecraft:nether seed 0: result points 34751232, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 26356224, hash 9f0ed5f83c26e752; input values 26362624, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 17967616, hash 3897bad6b51f5758
+VERDICT minecraft:nether seed 0: no subnormal result or input at these points; denormal flush is moot for this graph, seed and lattice sample.
+
+== minecraft:nether seed 1234 ==
+nodes 15 at 2 resolutions [[1, 1, 1], [4, 8, 4]]; chunks 256; y 0..127; lattice groups [1, 1, 1]: 4 nodes, [16, 128, 16] points; [4, 8, 4]: 11 nodes, [5, 17, 5] points
+kind                           result pts    subnorm      NaN     +inf     -inf       zero |   input vals    subnorm      NaN     +inf     -inf
+binary:add                        8388608          0        0        0        0          0 |     16777216          0        0        0        0
+binary:multiply                    108800          0        0        0        0          0 |       217600          0        0        0        0
+blend_density                      108800          0        0        0        0          0 |       108800          0        0        0        0
+blended_noise                      108800          0        0        0        0          0 |            0          0        0        0        0
+constant                           326400          0        0        0        0          0 |            0          0        0        0        0
+gradient                           217600          0        0        0        0       6400 |            0          0        0        0        0
+interpolated                      8388608          0        0        0        0          0 |       108800          0        0        0        0
+lerp                               217600          0        0        0        0          0 |       652800          0        0        0        0
+reference                          108800          0        0        0        0          0 |       108800          0        0        0        0
+unary:squeeze                     8388608          0        0        0        0          0 |      8388608          0        0        0        0
+world_field:beardifier            8388608          0        0        0        0    8388608 |            0          0        0        0        0
+TOTAL minecraft:nether seed 1234: result points 34751232, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 26356224, hash 70a28a5c2d8b39ba; input values 26362624, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 17967616, hash 255d0f36af82d01c
+VERDICT minecraft:nether seed 1234: no subnormal result or input at these points; denormal flush is moot for this graph, seed and lattice sample.
+
+== minecraft:end seed 0 ==
+nodes 30 at 2 resolutions [[1, 1, 1], [8, 4, 8]]; chunks 256; y 0..127; lattice groups [1, 1, 1]: 4 nodes, [16, 128, 16] points; [8, 4, 8]: 26 nodes, [3, 33, 3] points
+kind                           result pts    subnorm      NaN     +inf     -inf       zero |   input vals    subnorm      NaN     +inf     -inf
+binary:add                        8464640          0        0        0        0          0 |     16929280          0        0        0        0
+binary:maximum                      76032          0        0        0        0          0 |       152064          0        0        0        0
+binary:multiply                    152064          0        0        0        0          7 |       304128          0        0        0        0
+binary:subtract                    152064          0        0        0        0         32 |       304128          0        0        0        0
+blend_density                       76032          0        0        0        0          0 |        76032          0        0        0        0
+blended_noise                       76032          0        0        0        0          0 |            0          0        0        0        0
+cache                               76032          0        0        0        0          0 |        76032          0        0        0        0
+clamp                               76032          0        0        0        0         25 |        76032          0        0        0        0
+constant                           456192          0        0        0        0          0 |            0          0        0        0        0
+distance_to_point                   76032          0        0        0        0          1 |            0          0        0        0        0
+end_islands                         76032          0        0        0        0          0 |            0          0        0        0        0
+gradient                           152064          0        0        0        0       4608 |            0          0        0        0        0
+interpolated                      8388608          0        0        0        0          0 |        76032          0        0        0        0
+lerp                               152064          0        0        0        0          0 |       456192          0        0        0        0
+reference                          228096          0        0        0        0          0 |       228096          0        0        0        0
+slice                               76032          0        0        0        0          0 |        76032          0        0        0        0
+unary:squeeze                     8388608          0        0        0        0          0 |      8388608          0        0        0        0
+world_field:beardifier            8388608          0        0        0        0    8388608 |            0          0        0        0        0
+TOTAL minecraft:end seed 0: result points 35531264, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 27137983, hash b6d08ef2aab41b7a; input values 27142656, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 18749375, hash 4cb3518cedf79813
+VERDICT minecraft:end seed 0: no subnormal result or input at these points; denormal flush is moot for this graph, seed and lattice sample.
+
+== minecraft:end seed 1234 ==
+nodes 30 at 2 resolutions [[1, 1, 1], [8, 4, 8]]; chunks 256; y 0..127; lattice groups [1, 1, 1]: 4 nodes, [16, 128, 16] points; [8, 4, 8]: 26 nodes, [3, 33, 3] points
+kind                           result pts    subnorm      NaN     +inf     -inf       zero |   input vals    subnorm      NaN     +inf     -inf
+binary:add                        8464640          0        0        0        0          0 |     16929280          0        0        0        0
+binary:maximum                      76032          0        0        0        0          0 |       152064          0        0        0        0
+binary:multiply                    152064          0        0        0        0          7 |       304128          0        0        0        0
+binary:subtract                    152064          0        0        0        0         32 |       304128          0        0        0        0
+blend_density                       76032          0        0        0        0          0 |        76032          0        0        0        0
+blended_noise                       76032          0        0        0        0          0 |            0          0        0        0        0
+cache                               76032          0        0        0        0          0 |        76032          0        0        0        0
+clamp                               76032          0        0        0        0         25 |        76032          0        0        0        0
+constant                           456192          0        0        0        0          0 |            0          0        0        0        0
+distance_to_point                   76032          0        0        0        0          1 |            0          0        0        0        0
+end_islands                         76032          0        0        0        0          0 |            0          0        0        0        0
+gradient                           152064          0        0        0        0       4608 |            0          0        0        0        0
+interpolated                      8388608          0        0        0        0          0 |        76032          0        0        0        0
+lerp                               152064          0        0        0        0          0 |       456192          0        0        0        0
+reference                          228096          0        0        0        0          0 |       228096          0        0        0        0
+slice                               76032          0        0        0        0          0 |        76032          0        0        0        0
+unary:squeeze                     8388608          0        0        0        0          0 |      8388608          0        0        0        0
+world_field:beardifier            8388608          0        0        0        0    8388608 |            0          0        0        0        0
+TOTAL minecraft:end seed 1234: result points 35531264, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 27137983, hash ccb956d9ec884004; input values 27142656, subnormal 0, NaN 0, +inf 0, -inf 0, nonzero 18749375, hash a5e75bc05cdd0a42
+VERDICT minecraft:end seed 1234: no subnormal result or input at these points; denormal flush is moot for this graph, seed and lattice sample.
+
+== grand total ==
+settings 3 x seeds 2, chunks 1536, node samplings 548; result points 1229205504
+subnormal results 0; subnormal inputs 0; NaN results 0; NaN inputs 0; +inf results 0; +inf inputs 0; -inf results 0; -inf inputs 0
+nonzero results 1138375717 (hash a00d6c527c58fabe); nonzero inputs 1145395237 (hash ea4a1b9d91a6002b)
+GRAND VERDICT: no subnormal result or input in any sampled vanilla graph. The denormal question is moot for vanilla density graphs at these settings, seeds and chunk samples.

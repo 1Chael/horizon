@@ -201,6 +201,55 @@ impl GraphNode {
             } => std::iter::once(input).chain(branches.iter_mut()).collect(),
         }
     }
+    /// Read-only child references, in the same order as [`Self::children_mut`].
+    /// Intended for read-only graph inspection (coverage and census tools).
+    pub fn children(&self) -> Vec<FunctionId> {
+        match self {
+            Self::Spline(spline) => spline.coordinates(),
+            Self::Constant(_)
+            | Self::Gradient { .. }
+            | Self::DistanceToPoint { .. }
+            | Self::OffsetNoise { .. }
+            | Self::BlendedNoise(_)
+            | Self::EndIslands
+            | Self::WorldField(_) => vec![],
+            Self::Noise {
+                shift_x,
+                shift_y,
+                shift_z,
+                ..
+            } => vec![*shift_x, *shift_y, *shift_z],
+            Self::Reference { input, .. }
+            | Self::Unary { input, .. }
+            | Self::Clamp { input, .. }
+            | Self::Slice { input, .. }
+            | Self::Cache(input)
+            | Self::BlendDensity(input)
+            | Self::Interpolated { input, .. } => vec![*input],
+            Self::Binary { left, right, .. } => vec![*left, *right],
+            Self::Round {
+                input, multiple, ..
+            } => vec![*input, *multiple],
+            Self::Power { base, exponent } => vec![*base, *exponent],
+            Self::Choice {
+                input,
+                inside,
+                outside,
+                ..
+            } => vec![*input, *inside, *outside],
+            Self::Lerp {
+                alpha,
+                first,
+                second,
+            } => vec![*alpha, *first, *second],
+            Self::Surface { density, upper, .. } => vec![*density, *upper],
+            Self::IntervalSelect {
+                input, branches, ..
+            } => std::iter::once(*input)
+                .chain(branches.iter().copied())
+                .collect(),
+        }
+    }
     fn key(&self) -> Vec<u64> {
         let f = |v: f32| u64::from(if v.is_nan() { 0x7fc0_0000 } else { v.to_bits() });
         let i = |v: i32| u64::from(v as u32);
@@ -602,6 +651,19 @@ impl DensityGraph {
     }
     pub fn function(&self, name: &str) -> Option<FunctionId> {
         self.function_names.get(name).copied()
+    }
+    /// Read-only access to a definition node. Bound inputs (precompiled
+    /// samplers) return `None`; their range and axes are available separately.
+    pub fn node(&self, id: FunctionId) -> Option<&GraphNode> {
+        match &self.entries.get(id.0)?.definition {
+            Definition::Node(node) => Some(node),
+            Definition::Bound { .. } => None,
+        }
+    }
+    /// Number of definition entries, including bound inputs. A read-only
+    /// inspection aid; node identity remains opaque.
+    pub fn node_count(&self) -> usize {
+        self.entries.len()
     }
     fn noise_entry(&self, id: NoiseId) -> Result<&seeded::NoiseEntry, CompileError> {
         self.noises.get(id.0).ok_or(CompileError::UnknownNoise)

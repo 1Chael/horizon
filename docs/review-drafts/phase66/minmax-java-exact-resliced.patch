@@ -1,0 +1,195 @@
+diff --git a/crates/horizon-core/src/density/arithmetic.rs b/crates/horizon-core/src/density/arithmetic.rs
+index 51892ffc78..8751acbea0 100644
+--- a/crates/horizon-core/src/density/arithmetic.rs
++++ b/crates/horizon-core/src/density/arithmetic.rs
+@@ -13,28 +13,31 @@ pub(super) fn java_power(base: f64, exponent: f64) -> f64 {
+ }
+ 
+ pub(super) fn java_min(a: f32, b: f32) -> f32 {
+-    if a.is_nan() || b.is_nan() {
+-        f32::NAN
+-    } else if a == 0.0 && b == 0.0 {
+-        f32::from_bits(a.to_bits() | b.to_bits())
+-    } else if a <= b {
+-        a
+-    } else {
+-        b
++    // Java `Math.min(float,float)` (JLS 15.20.1 / OpenJDK): a NaN left operand
++    // wins; otherwise the ordered comparison returns the right operand, which
++    // propagates a NaN right operand with its original payload. Only the
++    // both-zero case is special (negative zero wins). Do NOT canonicalize NaN:
++    // Java preserves the operand's bits, and the GPU tier claims bit-exactness.
++    if a.is_nan() {
++        return a;
++    }
++    if a == 0.0 && b == 0.0 {
++        return f32::from_bits(a.to_bits() | b.to_bits());
+     }
++    if a <= b { a } else { b }
+ }
+ pub(super) fn java_max(a: f32, b: f32) -> f32 {
+-    if a.is_nan() || b.is_nan() {
+-        f32::NAN
+-    } else if a == 0.0 && b == 0.0 {
+-        f32::from_bits(a.to_bits() & b.to_bits())
+-    } else if a >= b {
+-        a
+-    } else {
+-        b
++    // Mirror of `java_min`: a NaN left operand wins, a NaN right operand is
++    // returned by the ordered comparison, and positive zero wins the zero case.
++    if a.is_nan() {
++        return a;
+     }
++    if a == 0.0 && b == 0.0 {
++        return f32::from_bits(a.to_bits() & b.to_bits());
++    }
++    if a >= b { a } else { b }
+ }
+-fn clamp(value: f32, min: f32, max: f32) -> f32 {
++pub(super) fn clamp(value: f32, min: f32, max: f32) -> f32 {
+     if value < min {
+         min
+     } else {
+@@ -113,15 +116,15 @@ macro_rules! unary_apply {
+             Self::Multiply(right) => value * right,
+             Self::DivideInto(left) => left / value,
+             Self::Minimum(right) => {
+-                if bulk {
+-                    if right < value { right } else { value }
++                if bulk && right < value {
++                    right
+                 } else {
+                     java_min(value, right)
+                 }
+             }
+             Self::Maximum(right) => {
+-                if bulk {
+-                    if right > value { right } else { value }
++                if bulk && right > value {
++                    right
+                 } else {
+                     java_max(value, right)
+                 }
+@@ -267,16 +270,16 @@ impl BinaryOp {
+             Self::Subtract => left - right,
+             Self::Multiply => left * right,
+             Self::Divide => left / right,
+-            Self::Minimum { .. } => {
+-                if bulk {
+-                    if right < left { right } else { left }
++            Self::Minimum { right_min } => {
++                if bulk && left < right_min {
++                    left
+                 } else {
+                     java_min(left, right)
+                 }
+             }
+-            Self::Maximum { .. } => {
+-                if bulk {
+-                    if right > left { right } else { left }
++            Self::Maximum { right_max } => {
++                if bulk && left > right_max {
++                    left
+                 } else {
+                     java_max(left, right)
+                 }
+@@ -296,8 +299,20 @@ impl BinaryOp {
+             Self::Subtract => apply!(|left, right| left - right),
+             Self::Multiply => apply!(|left, right| left * right),
+             Self::Divide => apply!(|left, right| left / right),
+-            Self::Minimum { .. } => apply!(|left, right| if right < left { right } else { left }),
+-            Self::Maximum { .. } => apply!(|left, right| if right > left { right } else { left }),
++            Self::Minimum { right_min } => {
++                apply!(|left, right| if left < right_min {
++                    left
++                } else {
++                    java_min(left, right)
++                })
++            }
++            Self::Maximum { right_max } => {
++                apply!(|left, right| if left > right_max {
++                    left
++                } else {
++                    java_max(left, right)
++                })
++            }
+         }
+     }
+ }
+@@ -316,8 +331,8 @@ impl DensitySampler for BinarySampler {
+         let left = self.left.sample_value(context, position)?;
+         match self.operation {
+             BinaryOp::Multiply | BinaryOp::Divide if left == 0.0 => return Ok(0.0),
+-            BinaryOp::Minimum { right_min } if left <= right_min => return Ok(left),
+-            BinaryOp::Maximum { right_max } if left >= right_max => return Ok(left),
++            BinaryOp::Minimum { right_min } if left < right_min => return Ok(left),
++            BinaryOp::Maximum { right_max } if left > right_max => return Ok(left),
+             _ => {}
+         }
+         Ok(self
+@@ -346,6 +361,50 @@ impl DensitySampler for BinarySampler {
+ mod bulk_tests {
+     use super::*;
+ 
++    /// `(a_bits, b_bits, min_bits, max_bits)` expected triples captured from
++    /// **Java 26.0.2** `Math.min(float,float)` / `Math.max(float,float)`
++    /// (`Float.floatToRawIntBits`, `Float.intBitsToFloat`), hard-coded, not
++    /// derived from the code under test. Signed zeros, min/max subnormal,
++    /// `1-eps`/`1+eps`, ±inf, ordering. NaN-payload bits are NOT pinned
++    /// (JLS leaves NaN payload unspecified); NaN-input checked with `is_nan`.
++    const JAVA_26_TRIPLES: &[(u32, u32, u32, u32)] = &[
++        (0x0000_0000, 0x8000_0000, 0x8000_0000, 0x0000_0000),
++        (0x8000_0000, 0x0000_0000, 0x8000_0000, 0x0000_0000),
++        (0x0000_0001, 0x8000_0001, 0x8000_0001, 0x0000_0001),
++        (0x8000_0001, 0x0000_0001, 0x8000_0001, 0x0000_0001),
++        (0x3f80_0000, 0x4000_0000, 0x3f80_0000, 0x4000_0000),
++        (0x4000_0000, 0x3f80_0000, 0x3f80_0000, 0x4000_0000),
++        (0x7f80_0000, 0xff80_0000, 0xff80_0000, 0x7f80_0000),
++        (0xff80_0000, 0x7f80_0000, 0xff80_0000, 0x7f80_0000),
++        (0x0008_0000, 0x007f_ffff, 0x0008_0000, 0x007f_ffff),
++        (0x8080_0000, 0x807f_ffff, 0x8080_0000, 0x807f_ffff),
++        (0x3f80_0000, 0x3f7f_ffff, 0x3f7f_ffff, 0x3f80_0000),
++        (0x3f80_0000, 0x3f80_0001, 0x3f80_0000, 0x3f80_0001),
++        (0x3e80_0000, 0x3f80_0000, 0x3e80_0000, 0x3f80_0000),
++    ];
++
++    #[test]
++    fn java_min_max_match_java_26_triples() {
++        for &(a, b, min, max) in JAVA_26_TRIPLES {
++            let (x, y) = (f32::from_bits(a), f32::from_bits(b));
++            assert_eq!(java_min(x, y).to_bits(), min, "java_min({a:08x},{b:08x})");
++            assert_eq!(java_max(x, y).to_bits(), max, "java_max({a:08x},{b:08x})");
++        }
++        // NaN input => NaN (JLS; payload not pinned). a-NaN wins, else b-NaN.
++        for nan in [
++            f32::NAN,
++            f32::from_bits(0x7fa0_0001),
++            f32::from_bits(0xffc0_1234),
++        ] {
++            assert!(java_min(nan, 1.0).is_nan() && java_min(1.0, nan).is_nan());
++            assert!(java_max(nan, 1.0).is_nan() && java_max(1.0, nan).is_nan());
++            assert_eq!(java_min(nan, 1.0).to_bits(), nan.to_bits());
++            assert_eq!(java_max(nan, 1.0).to_bits(), nan.to_bits());
++            assert_eq!(java_min(1.0, nan).to_bits(), nan.to_bits());
++            assert_eq!(java_max(1.0, nan).to_bits(), nan.to_bits());
++        }
++    }
++
+     #[inline(never)]
+     fn dispatched_reference(operation: UnaryOp, value: f32) -> f32 {
+         operation.apply(value, true)
+diff --git a/crates/horizon-core/src/density/tests.rs b/crates/horizon-core/src/density/tests.rs
+--- a/crates/horizon-core/src/density/tests.rs
++++ b/crates/horizon-core/src/density/tests.rs
+@@ -98,7 +98,9 @@ fn scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results() {
+     minimum
+         .sample_volume(&mut context, &mut buffer, volume)
+         .unwrap();
+-    assert_eq!(buffer[0].to_bits(), 0);
++    // Both paths now follow Java `Math.min`: `min(+0, -0)` is `-0`. This test
++    // pinned the previously non-vanilla bulk `+0`; corrected openly.
++    assert_eq!(buffer[0].to_bits(), (-0.0_f32).to_bits());
+ }
+ 
+ #[test]

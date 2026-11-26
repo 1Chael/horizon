@@ -183,6 +183,20 @@ impl<C: Copy> CubicSpline<C> {
         }
         Interval::new(minimum, maximum).map_err(E::from)
     }
+    /// Read-only coordinate references, in the same order as
+    /// [`Self::coordinates_mut`]. Used by read-only graph inspections.
+    pub(super) fn coordinates(&self) -> Vec<C> {
+        match self {
+            Self::Constant(_) => Vec::new(),
+            Self::Multipoint(node) => {
+                let mut coordinates = vec![node.coordinate];
+                for point in &node.points {
+                    coordinates.extend(point.value.coordinates());
+                }
+                coordinates
+            }
+        }
+    }
     pub(super) fn coordinates_mut(&mut self) -> Vec<&mut C> {
         match self {
             Self::Constant(_) => Vec::new(),

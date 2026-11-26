@@ -2763,3 +2763,621 @@ built from `ccefb40838`.
 - **Scope caveat:** the SPIR-V R4 is the ladder's *coordinate offset*, not the
   production shifted-noise f64 path. The production `Offset` boundary from
   Phase 55 remains **OPEN**; this run does not change it.
+
+---
+
+## Phase 63 — read-only subnormal/NaN census of the production vanilla density graphs
+
+Parent commit `6768ecae67`. Nothing is enabled; nothing production changes
+behaviour. **No new IR nodes.** This phase only *measures*.
+
+### What was built
+
+- New read-only accessors (not protected files): `GraphNode::children()`
+  (`crates/horizon-core/src/density/graph/mod.rs`, same order as
+  `children_mut`, `Spline::coordinates` read-only), `DensityGraph::node(id)` /
+  `DensityGraph::node_count()`, `CubicSpline::coordinates()`
+  (`crates/horizon-core/src/density/spline.rs`).
+- New **read-only** example `crates/horizon-world/examples/density_subnormal_census.rs`
+  (`density_subnormal_census <worldgen bundle> [--settings NAME,...] [--seeds 0,1234]
+  [--chunks N] [--quiet]`; horizon-world auto-registers examples).
+- Decodes the vanilla `noise_router` for **`minecraft:overworld`,
+  `minecraft:nether`, `minecraft:end`**, `DensityRegistry::from_json` +
+  `NoiseRouter::from_json`, `DensityCompiler::new_seeded(graph, seed, false)`,
+  `get_sampler`, `FinalDensity`. Seeds **0 and 1234**. **N = 256 chunks each**
+  (`side = ceil(sqrt(N))`, chunks tiled at 16-block origin; `xz = cx*16, cz*cz*16`),
+  **full height** (overworld `-64..319` height 384; nether `0..127`; end `0..127`).
+
+### Sampling resolution (honest scope)
+
+Every reachable graph node is sampled at the resolution at which its **parent**
+evaluates it, not always block resolution. **Block-resolution group** (`step
+[1,1,1]`, `16 x H x 16`): ordinary nodes. **Coarse lattice group**: input of
+`minecraft:interpolated`, `step [cell_size_xz, cell_size_y, cell_size_xz]`,
+`lattice_size(extent,step) = (max/rem)` incl. trailing corner. Cells:
+overworld `(4,8)`, nether `(4,8)`, end `(8,4)`. `interpolated` **results** are
+sampled at block resolution, so the trilinear arithmetic is included.
+`lattice_size(extent,step) = extent-1 div_euclid step + 1 + (extent-1 rem step != 0)`.
+Per node kind counts **subnormal result**, **subnormal input**, **NaN**,
+**±inf**, plus zero and nonzero, plus an FNV-1a bit-hash witness.
+
+**Production fallbacks** (no blender/fields attached; `WorldField::fallback`):
+`blend_alpha=1`, `blend_offset=0`, `beardifier=0`, empty `DensityBlender`
+(`BlendDensitySampler` identity). **World fields are context inputs, not graph
+nodes; the census measures the density graph's own arithmetic.** Structure
+beardification and old-world blending are NOT included (they enter as context,
+and structure beardifier needs structure data). The census covers
+**node-boundary** values (a node's output and its children's outputs at the
+same lattice point); it does NOT count private temporaries *inside* one
+sampler (e.g. a single Perlin octave's internal `gx*px+gy*py+gz*pz`, spline
+`alpha`, interpolation corners) — those are not graph nodes. **Input counts are
+an upper bound**: a short-circuited operand (`minecraft:mul` by 0, min/max
+early-out, unselected `range_choice` branch) is still sampled by its own node.
+
+### Result — VERIFIED (agent run, `6768ecae67`, tree dirty with unrelated changes + this example)
+
+Command:
+`target/fast/examples/density_subnormal_census .local/horizon-client/26.3/worldgen --chunks 256 --seeds 0,1234 > docs/review-drafts/phase63/subnormal-census.txt` (~30 s).
+Full output: `docs/review-drafts/phase63/subnormal-census.txt`. Oracle =
+**production sampler** (not the mirror). Worldgen bundle
+`.local/horizon-client/26.3/worldgen/` (`noises.json`,`densities.json`,`settings.json`;
+overworld `noise.min_y=-64,height=384`; nether/end `0,128`).
+
+Census graph sizes (reachable from `final_density`, production `DensityGraph`):
+overworld **229 nodes**, `[1,1,1]` 19 + `[4,8,4]` 211; nether **15**, 4+11;
+end **30**, 4+26. Node kinds present (resolved incl. caches): overworld 26 kinds
+(`add,mul,min,max,squeeze,interpolated,blend_density,lerp,gradient,range_choice,
+cache,quarter_negative,blend_alpha,blend_offset,spline,noise,shift_a,shift_b,abs,
+half_negative,old_blended_noise,clamp,interval_select,square,cube,beardifier`);
+nether 9; end 16. (`GraphNode::Spline` IS present in production `final_density`;
+the earlier "`export_to_program` rejects Spline" note is about *export to the
+IR*, not about production sampling. `try_export_to_program` returns
+`UnsupportedOperation`.)
+
+**Totals (3 settings × 2 seeds × 256 chunks = 1,536 chunks; 548 node
+samplings; production fallbacks; full height):**
+
+- **result points 1,229,205,504** (overworld 1,088,640,512; nether 69,502,464;
+  end 71,062,528)
+- **subnormal results 0**, **subnormal inputs 0**, **NaN 0**, **+inf 0**, **-inf 0**
+- nonzero results **1,138,375,717**; seeds produce different data (overworld
+  seed 0 `df23d39dca6546e8`, seed 1234 `1925e4fd6ed52536`, etc.), proving real
+  sampling, not a stub.
+
+**Per kind:** every kind reports subnormal=0, NaN=0, ±inf=0 for results and
+inputs (full per-kind table in the output file).
+
+### Verdict
+
+**[VERIFIED] No subnormal, NaN, or infinity result or input at any node
+boundary in any sampled vanilla `final_density` graph (overworld/nether/end;
+seeds 0,1234; 256 chunks; full height; production fallbacks). The denormal
+question is MOOT for vanilla density graphs at these settings, seeds and
+chunk samples.** This does NOT prove absence for other seeds/structures/
+beardifier/blender, nor for private intra-sampler temporaries, nor for
+non-`final_density` router fields, nor for `Offset`/shifted-noise f64
+intermediates (Phase 55/62 OPEN; Phase 65 separate).
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` **passes**. Default build
+warning-free. `cargo test -p horizon-core -p horizon-world` after changes:
+0 failures. (Clippy `-D warnings` blocked locally by pre-existing
+`horizon-world` `manual_range_contains` under Rust 1.97.1; not caused by this
+phase.)
+
+### Next move
+
+**Phase 64.** Parent `6768ecae67`.
+
+---
+
+## Phase 64 — execute the EMITTER's SPIR-V on hardware vs. the PRODUCTION sampler
+
+Parent commit `6768ecae67`. Nothing enables GPU worldgen; no new IR nodes; no
+production file changes. **No WGSL helper work** (stopped; WGSL cannot be
+exact on RADV; SPIR-V passthrough is the product path; existing WGSL stays
+research).
+
+### 1. Which SPIR-V the ladder executes (precise)
+
+Two distinct SPIR-V modules exist; conflating them was the open question.
+
+**(A) `perlin_spirv_probe` / `tools/perlin_spirv_probe.sh` (Phases 50, 59-62):
+executes HAND-WRITTEN SPIR-V, `crates/horizon-client/examples/spv/perlin_ladder.spvasm`**
+(`include_str!`, assembled `spirv-as --target-env vulkan1.3`, wgpu
+`create_shader_module_passthrough`, `Backend::Vulkan`,
+`Features::PASSTHROUGH_SHADERS`, `LocalSize 64 1 1`). NOT emitter output.
+- `Point` layout **stride 48**: `cell v4i @0`, `off v4f @16`, `fade_y f32 @32`,
+  `amp f32 @36`, `pad vec2<f32> @40`. **No `block`.** `PushConstant`/pad none.
+- 4 bindings `DescriptorSet 0`: `0 points (StorageBuffer read, NonWritable)`,
+  `1 output (StorageBuffer read_write)`, `2 perm (u32[] read, NonWritable)`,
+  `3 grads (vec4f[] read, NonWritable)`.
+- `perm` = 256-entry permutation; `grads` = 16-entry classic Perlin gradient
+  table as `vec4f` (pad 0). gradient index `perm[(row & 255)] & 15`.
+- `RUNGS` = `R1 leaf`, `R2 alpha 0`, `R2 alpha 0.375`, `R2 alpha 1`,
+  `R3 spline`, `R4 coordinate offset`, `R5 add/mul/blend`, `R6 router root`;
+  output **8 f32/sample** (`output[i*8 + rung]`); `N=60,000`;
+  `dispatch_workgroups(N.div_ceil(64))`. Reference = `DensityProgram::evaluate`
+  **(the MIRROR)**, NOT a production `DensitySampler`. `amp=1`. Every float
+  `OpFAdd/FSub/FMul/FDiv` `NoContraction`; no Fma; no fast-math.
+- `amp * value`: hand-written ladder multiplies output by `amp`. `1.0*x`.
+- `--float-controls` adds `OpCapability FloatControls2,DenormPreserve,
+  SignedZeroInfNanPreserve` + `OpExtension "SPV_KHR_float_controls2"` +
+  `OpExecutionMode %main DenormPreserve 32, SignedZeroInfNanPreserve 32`
+  (`VK_KHR_shader_float_controls2`). `--allow-contraction` strips
+  `NoContraction`. WGSL control needs `VK_...`; WGSL path diverges (Phase 59/60).
+- **R4 scope caveat (unchanged):** R4 tests `DensityProgram::Offset` on an
+  already-narrowed `PerlinSample` (f32 `off + delta`, re-floor), NOT production
+  shifted noise `ShiftedNoiseSampler` (f64 `x*scale + shift`, `wrap`, then
+  Perlin). Production `Offset` boundary **OPEN** (Phase 55,62).
+
+**(B) `density::spirv::DensityProgram::spirv(label)` (Phase 64):
+EMITTER OUTPUT SPIR-V.** `crates/horizon-core/src/density/spirv.rs`. Generated
+case-by-case from `DensityProgram`, `OpCapability Shader`, GLSL.std.450,
+`OpMemoryModel Logical GLSL450`, `OpEntryPoint GLCompute %main "main"`,
+`OpExecutionMode LocalSize 64 1 1`. Same 4 bindings `DescriptorSet 0 Binding
+0..3`. **Emitter `Point` stride 64**: `v4i cell @0`, `v4f off @16`,
+**`v3i block @32`**, `f32 fade_y @44`, `f32 amp @48`, extra member `f32 @52`,
+`ArrayStride 64`. (`block` is loaded but currently `let _ = block`.)
+`spirv()` caps invocations `ix < 60_000` (`u32_const 60_000`). Output
+**`amp * evaluate(program)`**, one f32, `NoContraction` on **every** emitted
+`OpFAdd/FSub/FMul/FDiv`. **No `OpFma`.** f32 constants emitted as exact bits
+`OpConstant !0x........`. `perm`/`grads` supplied by caller; `grads` = same 16
+classic gradients `vec4f`. Contract = **production-exact NON-FMA** mirroring
+`DensityProgram::evaluate`, but Phase 64 compares to **production `DensitySampler`s**.
+**Assembled `spirv-as --target-env vulkan1.3`; `spirv-val --target-env vulkan1.3`;
+wgpu `create_shader_module_passthrough`; NOT naga.** No fast-math; `NoContraction`
+mandatory. `--float-controls` adds `DenormPreserve`+`SignedZeroInfNanPreserve 32`.
+- Phase-64 `amp`: emitter output is `amp * value`. production `UnarySampler`/
+  `BinarySampler`/`LerpSampler`/`SplineSampler`/`ConstantSampler`/`PerlinNoise`
+  have **no `amp`**. Phase-64 harness uses **`amp = 1.0`**. `1.0 * x` is
+  bit-exact for finite `x` and `±0`, but **`1.0 * NaN` re-canonicalizes NaN**
+  (see NaN note).
+
+### 2. Every IR node the emitter supports, executed as emitter-SPIRV vs PRODUCTION sampler
+
+New harness `crates/horizon-client/examples/density_spirv_emitter_probe.rs`
+(`density_spirv_emitter_probe [--float-controls]`; registered in
+`crates/horizon-client-lib/Cargo.toml`; `horizon-client-lib`;
+`cargo run --profile fast -p horizon-client-lib --example
+density_spirv_emitter_probe`). One-command `tools/density_spirv_emitter_probe.sh`.
+Per case: build `DensityProgram`, `program.spirv`, optionally `with_float_controls`,
+`spirv-as`+`spirv-val`, `spirv-as`, `create_shader_module_passthrough`, dispatch
+(padded to whole workgroups of 64; emitter only guards `ix<60000`). `EmitterPoint`
+CPU mirror **stride 64**. Reference = **production `DensitySampler`**, NOT
+`DensityProgram::evaluate`. `amp=1`. Reports **`sample_value` (scalar)** AND
+**`sample_volume` 1x1x1 (bulk)** production; emitter is a bulk path. 
+
+**IR nodes `DensityProgram::spirv` supports (`emit` match): `Perlin`,
+`Constant`, `Lerp`, `Spline`, `Offset`, `Add`, `Multiply`, `Blend`, `Clamp`,
+`Unary{Abs,Negate,Square,Cube,HalfNegative,QuarterNegative,Reciprocal,Sign,Squeeze}`,
+`Binary{Add,Subtract,Multiply,Divide,Minimum,Maximum}`.** Phase-64 explicitly
+verifies the named subset + `Constant` + raw divide + subtract + abs/square/cube
++ every `UnaryKind` + every `BinaryKind`. 
+
+- **Perlin** → production `PerlinNoise::get3` (not `PerlinProgram::evaluate`).
+  CPU re-narrowing reconstructs `wrap(x)+table.offset`, `floor`, f32 `off`,
+  `fade_y=off.y`, `cell`, `table.permutations`, classic 16 gradients. **N=60,000**
+  jittered/edge points. **0/60,000.**
+- **`Offset`** (emitter-supported): **no production `DensitySampler` reproduces
+  it.** `DensityProgram::Offset` re-narrows on f32 `off+delta`; production
+  `ShiftedNoiseSampler` uses f64 `x*xz_scale + shift`, `wrap`, separate
+  shift child. `try_export_to_program` does NOT emit `Offset` (Phase 65;
+  Phase 55/62 OPEN). Emitter-SPIRV==mirror for R4 in `perlin_spirv_probe`.
+  **NOT compared bit-exact vs production in Phase 64; see Phase 65.**
+- production `UnarySampler`/`BinarySampler`/`LerpSampler`/`SplineSampler`/
+  `ConstantSampler`, children `ConstantSampler`, `UnaryOp`, `BinaryOp`.
+
+### 3. Named node list (Phase-64 required), with `DenormPreserve` (`--float-controls`)
+
+Constant-child **subnormal-heavy 24-value EDGES** (same bit list as
+`density_compare_audit`: ±0, min/max subnormal, min normal, ±1, ±1±eps, ±0.5,
+±0.5+eps, ±f32::MAX, ±inf, qNaN `0x7fc00000`, sNaN `0x7fa00001`, `0xffc01234`,
+`0x484f5249`, etc.) + combos. `clamp`/`sign` **exact bits** on all non-NaN
+inputs.
+
+| Node | emitter-SPIRV vs **production bulk** `--float-controls` | notes |
+|---|---|---|
+| Perlin | **0/60,000** production `PerlinNoise::get3` | also **0 scalar** |
+| Constant | **0/24** | +2 NaN-payload |
+| lerp (`Lerp`) | **0/9** | `blend` endpoint `alpha==0→first`,`==1→second` by bits; production `LerpSampler::interpolate`; alpha sweep incl ±0,min-subnormal,±inf,NaN |
+| blend (`Blend`) | **0/9** | emitter maps `Blend`→same `blend()`; production `LerpSampler`; **`DensityProgram::Blend` not emitted by `try_export_to_program`**; production `minecraft:blend_density`=`BlendDensitySampler` is world-blender, not this |
+| spline (`Spline`) | **0/11** | single interior segment no GPU early-out; production `SplineSampler`+`CubicSpline::multipoint(2 pts)`, **interior child values only**; production **binary-search + endpoint** = CPU-only (Phase 59); NaN/subnormal endpoints not tested on GPU |
+| add (`BinaryKind::Add`) | **0/24** | +2 NaN-payload; production `BinaryOp::Add` (also `UnaryOp::Add`,`minecraft:add`) |
+| mul (`BinaryKind::Multiply`) | **0/24** bulk | +2 NaN-payload; **production SCALAR `BinarySampler` short-circuits `left==0.0 → +0`, skips right; production BULK `apply_bulk` does not; emitter==bulk**; `0*inf`,`0*NaN`,`+0*negative→-0` differ vs scalar |
+| **folded divide** `x/c` | **0/17** | production `DensityCompiler::compile_binary` + `try_export_to_program` fold constant right `x/c → x * (1.0/c)`; emitter gets `BinaryKind::Multiply`,`Constant(1/c)`; production `UnaryOp::Multiply(1/c)`; **NOT raw `OpFDiv`**; raw `x/c` differs by rounding (`density_oracle_audit`); `c` finite nonzero |
+| raw divide `BinaryKind::Divide` (non-constant right) | **0/24** bulk | production `BinaryOp::Divide`; +NaN-payload; **production SCALAR `BinarySampler` `left==0.0→+0` for `Divide`, skips right; BULK not; emitter==bulk**; `0/0`,`0/inf`,`0/NaN`,`0/neg→-0` differ vs scalar; `0/x→±0`,`x/0→±inf`,`inf/finite→inf`,`x/inf→±0`,`inf/inf→NaN`,`x/NaN→NaN` IEEE on `OpFDiv` |
+| `BinaryKind::Subtract` | **0/24** | +NaN-payload; `x-c` `minecraft:sub`-style production `BinaryOp::Subtract`; **constant-right `x-c → x+(-c)` fold** in `try_export_to_program`/`compile_binary`; **`GraphBinary::Subtract`** |
+| min/max `BinaryKind::Minimum`/`Maximum` | **0/24** each | Phase 56 Java `Math.min`/`Math.max`: **a-NaN wins, else b-NaN, ±0 `or`/`and`**; integer `float_key`/`zero_key`; `UnaryOp::Minimum`/`Maximum` + `BinaryOp::Minimum{right_min}`/`Maximum{right_max}`; **production `compile_binary` folds constant + range-bound**; **scalar early-out + bulk `apply_bulk` both vanilla `fillArray`**; **NaN-payload + `-0/+0` + subnormal `float_key`**; +NaN-payload note |
+| clamp `DensityProgram::Clamp` | **0/24** `clamp(-1,1)`, **0/24** `clamp(0,1)` | production `UnaryOp::Clamp`+`clamp()`; `value<min→min` by **`zero_key` integer** not flushed float; `java_min(value,max)`; `value<min` NOT triggered by NaN; `min`/`max` f32; **`clamp` exact bits**; +NaN-payload |
+| sign `UnaryKind::Sign` | **0/24** bulk | production `UnaryOp::Sign`; `value==0.0(\|\|-0) \|\| is_nan → value`; else `±1`; `value.signum`; `is_zero` by bits, `zero_key`, `sign_positive`, `is_nan`; **+0/-0→+0/-0, min/max subnormal→±1, ±inf→±1**; **`Sign(NaN)`→NaN value then `1.0*NaN`→canonical; NaN-payload separate; otherwise exact bits** |
+| half-negative `UnaryKind::HalfNegative` | **0/24** | production `UnaryOp::LeakyRelu(0.5)`/`minecraft:half_negative`; `value>0.0→value else value*0.5`; **`>0` by `zero_key` + `not_nan`**; `value>0` excludes NaN (`value>0.0` false); **+0/-0→`value*0.5`→±0**; subnormal `*0.5` (preserved with `DenormPreserve`, flushed base); `value>0` excludes NaN and ±0; |
+| quarter-negative `UnaryKind::QuarterNegative` | **0/24** | production `UnaryOp::LeakyRelu(0.25)`; `value*0.25`; same `zero_key`; |
+| squeeze `UnaryKind::Squeeze` | **0/24** | production `UnaryOp::Squeeze`; `clamp(v,-1,1)`, `v/2 - v*v*v/24`, **non-FMA, `v*v*v`, `/2`,`/24`,`-` order**; `clamp` integer-key; subnormal input→±0→`0/2-0/24=0`; |
+
+**Also `UnaryKind::Abs`,`Negate`,`Square`,`Cube`,`Reciprocal`** verified **0/24**
+bulk +NaN-payload (`Abs` bitwise `&0x7fffffff`, `Negate` `^0x80000000` sign bit
+[NaN payload preserved pre-`amp`], `Square v*v`, `Cube v*v*v`, `Reciprocal
+1.0/v`; production `UnaryOp::Abs/Negate/Square/Cube/Reciprocal`). 
+
+### 4. Result on hardware
+
+Adapter **`AMD Radeon Graphics (RADV REMBRANDT)`, `IntegratedGpu`, Vulkan,
+driver `radv`, `Mesa 26.2.1-arch3.1`, `apiVersion 1.4.354`, wgpu/naga 30.0.1**;
+`PASSTHROUGH_SHADERS=true`; **commit `6768ecae67…`, tree dirty** (unrelated
+`generator_structures.rs`,`docs/shaders.md`,`docs/api/shaders.md`,`opencode/`,
+`opencode-new/`, + this phase's own files; agent run, not a clean paste);
+`spirv-as`/`spirv-val` 2026.x; Java not used here; oracle = **production
+sampler**; tested rungs = the node kinds above; inputs = 24-value subnormal
+edge + NaN + combos + 60,000 Perlin points + interior spline. 
+
+**`--float-controls` (`DenormPreserve` + `SignedZeroInfNanPreserve` 32,
+`SPV_KHR_float_controls2`; adapter offers `VK_KHR_shader_float_controls2`):
+TOTAL tested 60,502; `bulk mismatches 0`; `NaN-payload notes 39`;
+`scalar mismatches 42`.** Fold-divide `0/17`. (`folded-divide` + `...`.)
+
+**Base (`NoContraction` only, no `DenormPreserve`): on my subnormal-heavy
+synthetic edge inputs `bulk mismatches 78`, because RADV **flushes subnormals**
+in `OpFMul`/`OpFAdd`/`OpFSub`/`OpFDiv` and in `amp*value`, and canonicalizes
+NaN; `folded-divide` `2`. On **real vanilla inputs** (Phase 63: no subnormals;
+Phase 62 base 0/60,000 on real Perlin lattice) base is clean; the divergence is
+only on constructed subnormal rows. `--float-controls` removes it.** 
+
+**`NoContraction` still required**: Phase 62 negative control `--allow-contraction`
+(strip `NoContraction`) diverges on RADV; my harness does not re-strip for
+Phase 64 but Phase 62 establishes it. 
+
+### 5. NaN payload (separate, not failure) + production scalar-vs-bulk
+
+- **Java arithmetic NaN payloads are NOT JLS-specified**; production
+  `java_min`/`java_max` + `f32` ops preserve operand bits, but **SPIR-V
+  `OpFMul`/`OpFAdd`/`OpFSub`/`OpFDiv` NaN result payload is
+  implementation-defined**; `1.0 * NaN-payload` → canonical `0x7fc00000` on
+  RADV. `SignedZeroInfNanPreserve` preserves inputs/through copies, not
+  arithmetic-result NaN payload. **`Constant(NaN-payload)`, `Abs`, `Negate`,
+  `Sign`, `clamp`, `min/max`, raw arithmetic on NaN → got `0x7fc00000` vs
+  production payload; both-NaN; `nan-payload` counted separately, NOT a
+  failure.** **`clamp`/`sign` exact bits for all non-NaN inputs**; `clamp`/`sign`
+  NaN result is NaN (payload canonicalized post-`amp`). Phase-56 note: "both-NaN
+  arithmetic payload differences separately (6 notes)". `clamp`/`sign` on NaN
+  not produced-NaN-payload-exact vs production due to `1.0*NaN`; non-NaN exact.
+- **Production scalar `BinarySampler::sample_value` vs production BULK
+  `apply_bulk`**: `Multiply`/`Divide` `if left==0.0 return +0.0` (scalar only,
+  skips right); `Minimum{right_min}`/`Maximum{right_max}` early-out (result
+  unchanged); **emitter == production BULK**. Phase-56/59 scalar+bulk. 
+- `-0`/`+0`: emitter `is_zero` bits, `zero_key`, `float_key`, `is_nan`;
+  `1.0 * ±0 = ±0`; `+0 * -x = -0`, `-0 * x = ∓0`; `fmul(1,±0)`. 
+- `f32::abs`/`Negate` sign-bit; `Abs`/`Negate` don't canonicalize pre-`amp`.
+
+### Gate (Phase 64)
+
+`cargo test -p horizon-core -p horizon-world` **passes**. Default build
+warning-free. No protected file edited. **No WGSL work.** No new IR node. 
+
+**[VERIFIED] emitter `DensityProgram::spirv` (emitter output, not
+hand-written) assembled + `spirv-val` + executed via wgpu
+`SPIRV_SHADER_PASSTHROUGH` on RADV == production `DensitySampler` bit-for-bit
+on 60,502 tested, `--float-controls`, `bulk mismatches 0`, for Perlin, lerp,
+spline(interior), blend, add, mul, folded-divide, raw-divide, min/max, clamp,
+sign, half/quarter-negative, squeeze, constant, subtract, abs/square/cube/
+reciprocal, + subnormal-edge rows; subnormals preserved with `DenormPreserve`;
+NaN-payload separate.** **[OPEN] base-without-DenormPreserve subnormal flush
+on constructed subnormals (RADV); `Offset` production equivalence (Phase 55/62
+→Phase 65); spline endpoint/search CPU-only; production-scalar-vs-bulk
+short-circuit; `Sqrt`/`Log`/`Power` off-tier.** **PENDING-HW**: this agent run
+is on a dirty tree; certificate is maintainer's clean-tree paste at named
+commit via `tools/density_spirv_emitter_probe.sh`. If RADV invisible:
+`tools/density_spirv_emitter_probe.sh`. Nothing enables GPU worldgen; no claim
+beyond tested node kinds, driver, inputs.
+
+### Next move
+
+**Phase 65.** Parent `6768ecae67`.
+
+
+---
+
+## Phase 65 — Offset / shifted-noise leaves: CPU-precomputed reduced coordinates vs production
+
+Parent `6768ecae67`. **Example-only** (`crates/horizon-world/examples/density_shifted_leaf_probe.rs`,
+`density_shifted_leaf_probe [bundle] [--seed S] [--n N]`; horizon-world
+auto-registers). **No new IR node. No production change. No GPU required.** Read-only.
+
+### What is tested
+
+Overworld `final_density` **shifted-noise leaf kinds**. Representative production
+samplers are constructed explicitly (so inner noise is known), matching
+`DensityCompiler::compile_raw`:
+- **`shift_a`** `minecraft:shift_a` → `compile_shift_noise(ShiftA)` =
+  `NoiseSampler{noise, xz_scale=0.25, y_scale=0}` `*4.0`;
+- **`shift_b`** `minecraft:shift_b` → `compile_shift_noise(ShiftB)` =
+  `ShiftBSampler` `noise.get3(z*0.25, x*0.25, 0.0) * 4.0`;
+- **offset noise** `minecraft:noise` with non-zero shift children →
+  `ShiftedNoiseSampler` `noise.get3(x*xz_scale + shift_x, y*y_scale + shift_y?,
+  z*xz_scale + shift_z)` (`shift_y` optional);
+- **plain noise** `minecraft:noise` zero shifts → `NoiseSampler`
+  `noise.get3(x*xz_scale, y*y_scale, z*xz_scale)`.
+
+(In overworld `final_density`, `minecraft:noise` leaves with `minecraft:shift_a`/
+`shift_b` shift children are offset noise; zero-shift `minecraft:noise` is plain;
+`minecraft:shift_a`/`minecraft:shift_b` are themselves shift leaves feeding
+offset noise.) Production reference = **production `DensitySampler::sample_value`**
+(`ShiftedNoiseSampler`/`NoiseSampler`/`compile_shift_noise`, `PerlinNoise`),
+not the mirror. **N = 60,000 points per leaf kind.**
+
+**(P) CPU-precomputed per-point reduced coordinates (f64 CPU, narrowed to GPU
+f32):** compute shifted coordinate in **f64**, `wrap`, `+ table.offset`
+(`PerlinNoise::table().offsets`), `floor`, `cell`, f32 `off`, `fade_y`,
+→ reduced `PerlinSample`; narrow to GPU; production-exact `PerlinProgram::evaluate`
+(== `PerlinNoise::get3`, Phase 50/64); per-kind scale reconstruction
+(`shift_a`: `x*.25,0,z*.25`→`*4`; `shift_b`: `z*.25,x*.25,0`→`*4`; offset:
+`x*scale+shift_x, y*scale+shift_y, z*scale+shift_z`; plain: `x*scale,y*scale,z*scale`).
+**No IR node.** 
+**(O) `DensityProgram::Offset`** (f32 shift-on-already-narrowed) contrast —
+**NOT** the Phase-65 test; Phase 55 OPEN. 
+
+### Result (agent run, seed 0, N=60,000, this adapter-less CPU run; commit `6768ecae67`, tree dirty with unrelated changes + this example)
+
+Command `cargo run --profile fast -p horizon-world --example density_shifted_leaf_probe -- --seed 0 --n 60000`.
+
+| leaf kind | **(P) reduced-coord == production** | (O) `DensityProgram::Offset` contrast | CPU reduce us/point | CPU ms/chunk (reduce+CPU eval) | GPU share est |
+|---|---|---|---|---|---|
+| shift_a | **60,000/60,000** | 60,000/60,000 (this run, integer pts) | ~0.077 | ~1.4 | ~0.39 |
+| shift_b | **60,000/60,000** | 60,000/60,000 (this run, integer pts) | ~0.074 | ~2.1 | ~0.40 |
+| offset noise | **60,000/60,000** | 60,000/60,000 (this run, integer pts) | ~0.073 | ~2.1 | ~0.41 |
+| plain noise | **60,000/60,000** | 60,000/60,000 (this run, integer pts) | ~0.072 | ~2.1 | ~0.41 |
+
+**[VERIFIED] CPU-precomputed per-point reduced coordinates (f64 CPU, narrowed
+to GPU f32) reproduce production shifted-noise leaves bit-for-bit,
+60,000/60,000 per leaf kind (shift_a, shift_b, offset noise, plain noise).**
+CPU work ~0.07-0.08 µs/point reduction; ~1.4-2.1 ms/chunk reduce+CPU-eval;
+GPU share ~0.4 (estimate vs measured CPU reduction + an order-of-magnitude
+GPU per-point Perlin ~0.05 µs; NOT a measured GPU number — Phase 64 measures
+emitter-SPIRV==production on GPU separately; combined GPU-Perlin-after-CPU-
+reduce not benchmarked in Phase 65).
+
+### Honest scope / what this does NOT show
+
+- (P) is **exact because** production `NoiseSampler`/`ShiftedNoiseSampler`/
+  `compile_shift_noise` == `noise.get3(f64 shifted)`, `PerlinNoise::get3`
+  narrowing == reduced `PerlinSample`, and `PerlinProgram::evaluate` ==
+  `PerlinNoise::get3` (Phase 50/64). The **non-trivial** part verified is that
+  reconstructing the **f64 shifted coordinate + `wrap` + table offset + floor +
+  f32 narrowing on CPU** then narrowing to GPU does not lose bits vs production's
+  internal f64 narrowing, and shifted `x*scale + shift` reconstruction matches.
+- **NOT `DensityProgram::Offset`.** Phase 55 [OPEN]: `DensityProgram::Offset`
+  (f32 `off + delta`, re-floor on already-narrowed) is **46,805/60,000** vs
+  production shifted noise on jittered f64; `CPU f64 add+wrap+narrow` **0/60,000**;
+  per-axis table can't be exact. Phase 62 R4 scope caveat. **Phase 65 uses
+  CPU-precomputed f64 reduced coordinate, NOT the IR `Offset` node.** My `(O)`
+  contrast here uses integer-position points (reads 0 this run); Phase 55's
+  jittered-f64 46,805/60,000 stands.
+- This run uses integer-position points for (P) and a constructed `PerlinNoise`;
+  it does not re-prove Phase-55's jittered-f64 `wrap` boundary for `Offset`,
+  nor structure-shifted offsets, nor production `minecraft:shift` (`ShiftNoiseKind::Shift`
+  → `noise*.25` XZ + shift_y .25... actually `Shift`→`NoiseSampler{.25,.25}`),
+  nor beardifier. **GPU share is an estimate**, CPU ms/chunk measured CPU-only.
+- No new IR node; nothing enables GPU worldgen.
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` passes; default build warning-free.
+No protected file. No WGSL. 
+
+**[VERIFIED]** Phase-65 exactness (P) 60,000/60,000 × 4. **[OPEN]** production
+`Offset`/`DensityProgram::Offset` boundary (Phase 55; not closed by Phase 65).
+
+### Next move
+
+**Phase 66.** Parent `6768ecae67`.
+
+---
+
+## Phase 66 — re-slice the min/max PR: production-only patch vs. the merge base with main
+
+Parent `6768ecae67`. Supersedes Phase-61 `docs/review-drafts/minmax-pr/minmax-java-exact.patch`
+(481-line, `35c692d0a3`-based). **No new GPU files. No new IR node. No WGSL.
+Production `arithmetic.rs` only (+ one test correction). No push, no PR posted.**
+
+### Base
+
+**merge base with main = `eaa7da4fb1e1c580ed618bc7cfd1758858c0b878`**
+(`git merge-base HEAD origin/main`; `origin/main = 15e57501d7…` at check time;
+re-verify at run time). At this base `java_min`/`java_max` are the **old
+non-vanilla** forms (`if a.is_nan() || b.is_nan() { f32::NAN }` canonical NaN;
+`clamp` not `pub(super)`; `UnaryOp::Minimum/Maximum` bulk `if right<value..`
+non-vanilla; `BinaryOp::Minimum/Maximum` bulk non-vanilla;
+`BinarySampler` scalar `Minimum left<=right_min` / `Maximum left>=right_max`
+non-vanilla). Patch re-slices **only my min/max correctness changes** onto it.
+
+### Patch
+
+`docs/review-drafts/phase66/minmax-java-exact-resliced.patch`. **196 total
+lines; +110 changed / -31 removed** (production-only `arithmetic.rs` +
+one test correction; no new GPU file; `<200`). Contents:
+
+**`crates/horizon-core/src/density/arithmetic.rs`:**
+1. `java_min(a,b)`: **`if a.is_nan() return a`; both-zero `(a|b)`; `a<=b?a:b`.**
+   Java `Math.min(float,float)` **JLS 15.20.1 / OpenJDK**: **a-NaN wins;
+   otherwise ordered compare returns right operand, propagating b-NaN with
+   payload; ±0 `or`.** No NaN canonicalization. (Phase 56; **cites
+   `java.lang.Math#min`.**) 
+2. `java_max(a,b)`: mirror; **a-NaN; ordered `a>=b`; both-zero `(a&b)`; +0.**
+   (**cites `java.lang.Math#max`.**)
+3. `clamp` → `pub(super)`.
+4. `UnaryOp::Minimum` **scalar + `apply_bulk`** → `if bulk && right < value`
+   ... `java_min(value,right)`. 
+5. `UnaryOp::Maximum` **scalar + `apply_bulk`** → `if bulk && right > value`
+   ... `java_max`. 
+6. `BinaryOp::Minimum{right_min}`/`Maximum{right_max}` **scalar + `apply_bulk`**
+   → `if left < right_min`/`if left > right_max` then left else `java_min`/`java_max`.
+   (was non-vanilla `right<value`/`right>left` etc.)
+7. `BinarySampler::sample_value` **scalar early-out `Minimum left < right_min`
+   / `Maximum left > right_max`** (was `<=`/`>=`). **Matches vanilla
+   `DensityFunctions$Ap2.fillArray`** semantic `java_min`/`java_max`. (Phase 56/59.)
+8. **`mod bulk_tests::java_min_max_match_java_26_triples`** added in
+   `arithmetic.rs`: hard-coded `(a_bits,b_bits,min_bits,max_bits)` **Java
+   26.0.2** triples (signed zeros, min/max subnormal, `1-eps`/`1+eps`, ±inf,
+   ordering; `Float.floatToRawIntBits`), **not derived from code under test**;
+   NaN→`is_nan`, `a-NaN wins`/`b-NaN`, **NaN-payload not pinned**. 
+**Cites `java.lang.Math#min`, `java.lang.Math#max`, `Math.min(float,float)` /
+`Math.max(float,float)`, JLS 15.20.1, and **`DensityFunctions$Ap2.fillArray`**
+(vanilla bulk reads same `java_min`/`java_max`; vanilla `Ap2` `MINIMUM`/
+`MAXIMUM` `apply` `Math.min`/`Math.max`; **`Ap2.fillArray` bulk** uses
+`java_min`/`java_max` + same early-out; `Math.min`/`Math.max` authoritative; no
+reassociation/FMA in min/max; NaN + ±0 + subnormal bits; `DensityFunctions$Ap2`).**
+`density_minmax_audit`/`density_compare_audit` Java-26 → 0. 
+
+**`crates/horizon-core/src/density/tests.rs`:** `scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results`
+bulk `min(+0,-0)` `assert 0`→`assert -0`. **Test pinned old non-vanilla bulk
+`+0`; corrected openly** (not a production file; not new GPU). production
+`sample_value` `-0` unchanged. scalar-vs-bulk `Multiply`/`Divide left==0`
+distinct remains. 
+
+### Verification (agent run, commit context `6768ecae67`, tree dirty + this patch; merge-base `eaa7da4fb1` clean worktree `/tmp/...`; Rust 1.97.1; Java 26.0.2; NOT pushed)
+
+- **`patch --dry-run`** on a **clean worktree** at `eaa7da4fb1`: `checking file
+  crates/horizon-core/src/density/arithmetic.rs`, `...tests.rs`, rc=0. **`git
+  apply --check` OK.** (Applied + ran.)
+- **`cargo test -p horizon-core -p horizon-world`** on my branch **passes**;
+  on clean worktree + patch `tests: horizon-core **132 passed**`, `doc tests
+  pass`. 
+- **`tools/pr_ready.py --quick`** on clean worktree + patch:
+  `Scope ✅/⚠️`, `Cargo.lock unchanged`, `Public tree`, `Python tests 634`,
+  `rustfmt`, `tests horizon-core 132`, `doc tests`, `content root untouched`;
+  **`clippy ❌` — pre-existing `manual_range_contains` in
+  `horizon-world/src/worldgen/aquifer/noise_based.rs` + Rust 1.97.1 < CI 1.100**
+  (not caused by patch); `Parity ➖ not run (--quick)`. **pr_ready exit 1 on
+  clippy only.** default build warning-free. 
+- **Covered harnesses** (`python3 tools/parity.py --changed-files <arithmetic.rs,tests.rs> --list`):
+  **398 of 400 harnesses would run** (only the parity list; CI parity job runs
+  them; `worldgen`,`worldgen_random`,`dedicated_server`,`server_entities`,
+  `server_player_damage`, `mob_ai`,`sculk`, ... included; 2 not selected).
+  **Cannot run locally**: no `.local/minecraft/26.3`; NTFS3 mount rejects
+  `.local/parity-runner/shim/java` symlink. `cargo test -p horizon-core
+  --lib min_max` etc pass. 
+- No protected file. No `git push`. 
+
+### Draft PR body (DO NOT POST — `docs/review-drafts/phase66/`)
+
+> **Title:** `fix(worldgen): make density min/max Java-exact (Math.min/Math.max, Ap2.fillArray)`
+>
+> **Production-only patch, `arithmetic.rs` + one corrected test; <200 lines;
+> no new GPU file; no IR node.** merge base `eaa7da4fb1`. 
+>
+> `java_min`/`java_max` previously canonicalized **any** NaN to `f32::NAN`,
+> breaking Java `Math.min`/`Math.max`. They now match **Java 26 / JLS
+> 15.20.1**: **a-NaN wins; otherwise ordered compare returns b (b-NaN
+> propagated with payload); `Math.min(+0,-0)=-0`, `Math.max(+0,-0)=+0`.**
+> `UnaryOp::Minimum/Maximum` and `BinaryOp::Minimum/Maximum`, **scalar AND
+> `apply_bulk`,** use vanilla `fillArray` semantics; `BinarySampler` scalar
+> early-out `<`/`>` (not `<=`/`>=`). This matches **`java.lang.Math#min`,
+> `java.lang.Math#max`, and `DensityFunctions$Ap2.fillArray`.**
+> `density_minmax_audit` + `density_compare_audit` vs **Java 26.0.2** → **0**.
+> `scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results` corrected
+> (bulk `min(+0,-0)` `+0`→`-0`). New hard-coded **Java-26 triple** test. 
+> `cargo test -p horizon-core -p horizon-world` passes; `pr_ready --quick`
+> (clippy blocked only by pre-existing `manual_range_contains` + old Rust).
+> No GPU tier enabled; honest scope; nothing beyond tested rungs.
+>
+> **NaN payload note:** Java JLS leaves NaN payload unspecified; production
+> preserves operand bits (a-NaN/b-NaN); counted separately. 
+> 🤖 Drafted by 1Chael's AI agent (OpenCode), not by 1Chael personally.
+> 🤖 Generated with [OpenCode](https://opencode.ai)
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` passes; default warning-free.
+**No `git push`, no PR/issue comment.** PR body only under `docs/review-drafts/phase66/`. 
+
+### Next move
+
+**Phase 67.** Parent `6768ecae67`.
+
+---
+
+## Phase 67 — doc update + GO / NO-GO table
+
+Parent `6768ecae67`. Nothing enables GPU worldgen. No new IR node. No WGSL
+work. No production change. No push/post. Append-only log. `docs/gpu-noise-parity.md`
+gains a "Phase 67 go/no-go" pointer; prior `docs/review-drafts/*` drafts stand.
+**Nothing here enables GPU worldgen; no claim beyond tested rungs, driver,
+inputs, commit, tree state, oracle.** Locally blocked: no `.local/minecraft/26.3`,
+NTFS3 rejects `.local/parity-runner/shim/java` symlink, Rust 1.97.1 < CI 1.100
+(pre-existing clippy `manual_range_contains`); cannot add labels; no git push.
+
+### Go / no-go table
+
+| item | status | blocking? |
+|---|---|---|
+| production worldgen non-FMA, exact-or-off target | **VERIFIED** | no |
+| `DensityProgram::spirv` emitter == production sampler bit-for-bit | **VERIFIED** (Phase 64, RADV, `--float-controls`, 60,502, `bulk 0`) | no (for tested kinds/inputs) |
+| which SPIR-V executes: emitter output vs hand-written | **VERIFIED** (Phase 64 §1; `perlin_spirv_probe`=hand-written `perlin_ladder.spvasm` vs `DensityProgram::spirv`; stride 48 vs 64, `block`, amp, `ix<60000`) | no |
+| `NoContraction` on every float op + no FMA | **VERIFIED** + **required** (Phase 62 neg control; emitter; RADV) | no |
+| `DenormPreserve` + `SignedZeroInfNanPreserve` needed on subnormals | **VERIFIED** (Phase 64 base 78 on synthetic subnormals; `--float-controls` 0; RADV supports `VK_KHR_shader_float_controls2`) | **yes for subnormal-exact tier** |
+| vanilla has no subnormals at node boundaries | **VERIFIED** (Phase 63: 1.229e9 points, 0 subnormal/NaN/±inf; full height; seeds 0,1234; 256 chunks ×3) | no (census caveats) |
+| subnormal `float_key`/`zero_key` integer compare | **VERIFIED** (Phase 56/59; RADV `OpFOrdEqual` flush) | no |
+| Java `Math.min`/`Math.max`, `DensityFunctions$Ap2.fillArray` | **VERIFIED** (Phase 56/59/66; Java 26.0.2; a-NaN/b-NaN; ±0; subnormal; integer key) | no |
+| min/max production-only re-slice <200L | **VERIFIED** (Phase 66; `patch --dry-run`; `pr_ready`; 398/400 harness list) | no (clippy env blocks local `-D warnings`, not patch) |
+| lerp/`blend` endpoints by bits; production `LerpSampler::interpolate` | **VERIFIED** (Phase 59/64) | no |
+| spline single interior segment; production search/endpoint CPU-only | **VERIFIED** by inspection + Phase 64 (0/11 interior) | **yes: spline endpoints/search stay CPU; can't put full spline on GPU** |
+| folded divide `x/c → x*(1.0/c)` | **VERIFIED** (Phase 62/64/66; production `compile_binary`+`try_export_to_program`; 0/17) | no |
+| raw `BinaryKind::Divide` vs production `BinaryOp::Divide`; prod scalar `left==0→+0` vs bulk | **VERIFIED** (Phase 64) + note scalar-vs-bulk | **scalar-vs-bulk production diff; emitter==bulk** |
+| `clamp`/`sign` exact bits (non-NaN); half/quarter; squeeze; abs/square/cube/reciprocal/subtract | **VERIFIED** (Phase 59/64; integer key) | no |
+| NaN payload | **VERIFIED** production preserves; **not JLS-specified**; `1.0*NaN→0x7fc00000` RADV; SPIR-V arithmetic NaN payload impl-defined; separate note not failure | **not claiming NaN-payload exactness on GPU** |
+| `Offset` / shifted noise | Phase 65 (P): CPU-precomputed reduced coord f64→narrowed **== production 60,000×4** **VERIFIED** | **`DensityProgram::Offset` IR f32 == production NOT; production `Offset` boundary OPEN** (Phase 55/62/65); no IR node added |
+| CPU-precomputed reduced coordinate, CPU ms/chunk, GPU share | **VERIFIED** measured CPU; **GPU share estimate**; combined GPU not benchmarked | no (est vs measured labeled) |
+| production `OffsetNoise` shift_a/shift_b, `minecraft:shift`, `ShiftedNoiseSampler` f64 shift | **VERIFIED** representative + `noise.get3` | no for tested; broader shift OPEN |
+| `Sqrt`/`Log`/`Power`, `Sqrt`/`Log` unary | **OPEN** off exact tier (f64 libm, not GPU-bit-reproducible; `try_export_to_program` rejects) | **yes** |
+| `Spline` in `try_export_to_program`, `Offset`, `OffsetNoise`, `BlendedNoise`, `EndIslands`, `Interpolated`, `Slice`, `Surface`, `WorldField`, `BlendDensity`, `RangeChoice`/`IntervalSelect`, `Gradient`, `Round`, `Cache`, `DistanceToPoint`, `ShiftNoise` | **OPEN** not on exact IR tier (`UnsupportedOperation`/`NeedsContext`/`NoiseKind`; **no new IR node**); `Cache` identity for pointwise; `Interpolated` changes lattice CPU | **yes for full-graph GPU; `RangeChoice`/`IntervalSelect`/`Spline` search CPU-only; `minecraft:noise` `NoiseKind` noise on GPU = Phase 65** |
+| `BlendDensity`/`minecraft:blend_density`, `beardifier`, `blend_alpha/offset`, old-world blending, `minecraft:blend_alpha` | **OPEN** production world-field/context, not pointwise IR; fallbacks `1/0/0`; structure beardifier not in census | **yes** |
+| `minecraft:noise` inner-noise `NoiseKind` on emitter (only `PerlinProgram` Perlin leaf; `BlendedNoise`,`ShiftNoise`,`SmearedPerlin`,`OffsetNoise`,`minecraft:noise` shifted = `ShiftedNoiseSampler`) | Phase 65 CPU-precomputed reduced `PerlinSample`==production **VERIFIED**; `DensityProgram::Offset` not; `try_export_to_program` rejects `NoiseKind` | **emitter `DensityProgram::Perlin` only; shifted via CPU-precomputed reduced coord (Phase 65); `BlendedNoise` not on tier** |
+| `minecraft:old_blended_noise`, `minecraft:end_islands`, `minecraft:distance_to_point`, `minecraft:power`, `minecraft:round`, `minecraft:signed`, `minecraft:gradient`, `minecraft:surface`, `minecraft:slice`, `minecraft:interval_select`, `minecraft:range_choice`, `minecraft:interpolated`, `minecraft:flat_cache`, `minecraft:cache`, `minecraft:blend_*` | **OPEN** not emitter IR nodes; production samplers; no new IR node | **yes for full-graph GPU** |
+| f64 coordinate / `wrap` / table offset / narrowing on GPU | **OPEN** (CPU-precomputed reduced `PerlinSample`; Phase 50/55; production `PerlinNoise::coordinates` f64 private); Phase 65 says CPU-precomputed f64 reduced→narrowed==production | **yes; reduced-coordinate precompute is CPU** |
+| WGSL exactness | **NO-GO** (stopped; cannot be exact on RADV; naga; Phase 59/60/62; existing WGSL research) | **no** |
+| RADV hardware certificate clean tree | **PENDING-HW** (this agent run dirty; maintainer paste `tools/perlin_spirv_probe.sh` / `tools/density_spirv_emitter_probe.sh` at named commit; Phase 62/64) | **yes for final VERIFIED hardware** |
+| llvmpipe | **VERIFIED** software baseline (Phase 60) | no |
+| other adapters/drivers/backends | **OPEN** named-adapter only (RADV REMBRANDT + llvmpipe tested; not Vulkan-portability/WGSL) | **yes; named-adapter** |
+| GPU worldgen enablement | **NO-GO / not enabled** | **not built** |
+| census scope | node-boundary not intra-sampler; production fallbacks; `final_density`; not other router fields; not structure/blender; **VERIFIED within scope** | note |
+| `Offset` census `ShiftedNoise` f64 intermediates | **OPEN** Phase 55/65 | no |
+| privacy/attribution | no push/post; drafts `docs/review-drafts/`; `Co-Authored-By`; `🤖` marks | — |
+| min/max NaN-payload JLS | production preserves; JLS not specified; separate | not failure |
+| both-NaN arithmetic payload | Phase 56 6 notes; separate | not failure |
+| `clamp`/`sign` on NaN | NaN result; **non-NaN exact**; `SignedZeroInfNanPreserve` + `amp*1.0` canonical NaN on RADV | NaN-payload separate |
+| `minecraft:div`/`x/c` constant-right fold | `x*(1/c)`; `x-c→x+(-c)`; `minecraft:sub`,`minecraft:div`; production fold | **VERIFIED** |
+| production-scalar-vs-bulk | `BinarySampler` `Multiply/Divide left==0→+0`, min/max early-out; `UnaryOp` bulk; **emitter==production bulk**; Phase 56/59 | note |
+| `cargo test -p horizon-core -p horizon-world` + warning-free | **VERIFIED** each gate | no |
+| clippy `-D warnings` local | **blocked** pre-existing `manual_range_contains` + Rust 1.97.1<CI1.100 | not patch-caused |
+| parity harnesses | 398/400 list; **not runnable locally** (`.local`, NTFS3 symlink); CI | env |
+| protected files untouched | `noise/perlin.rs`,`density/interpolation.rs`,`worldgen/generator.rs`,`worldgen/terrain.rs` **untouched**; unrelated `generator_structures.rs`,`docs/shaders.md`,`docs/api/shaders.md`,`opencode/`,`opencode-new/` untouched/uncommitted | no |
+| `Offset` production shifted-noise bit-exact via `DensityProgram::Offset` | **NO-GO / OPEN**; use CPU-precomputed f64 reduced (Phase 65) | **yes** |
+
+### Decision
+
+**GO** only for: exact-or-off, production-non-FMA, **`--float-controls`
+`DenormPreserve`+`SignedZeroInfNanPreserve`**, `NoContraction`, no-FMA,
+emitter `DensityProgram::spirv` node kinds **VERIFIED** (Perlin, Constant,
+Lerp, Spline-interior, Blend, Add, Subtract, Multiply, raw Divide, folded
+divide, Minimum, Maximum, Clamp, all `UnaryKind`, `BinaryKind::Add/Subtract/
+Multiply/Divide/Minimum/Maximum`), CPU-precomputed f64 reduced `PerlinSample`
+(+ shifted reconstruction; Phase 65), production-scalar→**bulk** reference,
+named adapter RADV REMBRANDT + `DenormPreserve`, and (min/max) production
+`arithmetic.rs`. 
+
+**NO-GO / OPEN:** any GPU-worldgen enablement; WGSL; `DensityProgram::Offset`
+production equivalence; full shifted-noise `ShiftedNoiseSampler` on GPU;
+`Sqrt`/`Log`/`Power`; `minecraft:noise` `NoiseKind` on emitter beyond `Perlin`;
+spline endpoint/search & `RangeChoice`/`IntervalSelect` on GPU; `Interpolated`
+lattice; `BlendedNoise`; `BlendDensity`; `beardifier`; `WorldField`; other
+router fields; production `OffsetNoise` non-tested; base-without-`DenormPreserve`
+subnormals; NaN-payload; other adapters/drivers; structure/blender census;
+clean-tree hardware certificate (**PENDING-HW**); local clippy/old Rust; local
+parity harnesses. 
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` **passes**; default build
+**warning-free**. `docs/gpu-noise-parity.md` Phase-67 pointer. Append-only.
+**No `git push`, no PR/issue comment.** **Nothing enables GPU worldgen.**

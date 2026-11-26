@@ -361,6 +361,50 @@ impl DensitySampler for BinarySampler {
 mod bulk_tests {
     use super::*;
 
+    /// `(a_bits, b_bits, min_bits, max_bits)` expected triples captured from
+    /// **Java 26.0.2** `Math.min(float,float)` / `Math.max(float,float)`
+    /// (`Float.floatToRawIntBits`, `Float.intBitsToFloat`), hard-coded, not
+    /// derived from the code under test. Signed zeros, min/max subnormal,
+    /// `1-eps`/`1+eps`, ±inf, ordering. NaN-payload bits are NOT pinned
+    /// (JLS leaves NaN payload unspecified); NaN-input checked with `is_nan`.
+    const JAVA_26_TRIPLES: &[(u32, u32, u32, u32)] = &[
+        (0x0000_0000, 0x8000_0000, 0x8000_0000, 0x0000_0000),
+        (0x8000_0000, 0x0000_0000, 0x8000_0000, 0x0000_0000),
+        (0x0000_0001, 0x8000_0001, 0x8000_0001, 0x0000_0001),
+        (0x8000_0001, 0x0000_0001, 0x8000_0001, 0x0000_0001),
+        (0x3f80_0000, 0x4000_0000, 0x3f80_0000, 0x4000_0000),
+        (0x4000_0000, 0x3f80_0000, 0x3f80_0000, 0x4000_0000),
+        (0x7f80_0000, 0xff80_0000, 0xff80_0000, 0x7f80_0000),
+        (0xff80_0000, 0x7f80_0000, 0xff80_0000, 0x7f80_0000),
+        (0x0008_0000, 0x007f_ffff, 0x0008_0000, 0x007f_ffff),
+        (0x8080_0000, 0x807f_ffff, 0x8080_0000, 0x807f_ffff),
+        (0x3f80_0000, 0x3f7f_ffff, 0x3f7f_ffff, 0x3f80_0000),
+        (0x3f80_0000, 0x3f80_0001, 0x3f80_0000, 0x3f80_0001),
+        (0x3e80_0000, 0x3f80_0000, 0x3e80_0000, 0x3f80_0000),
+    ];
+
+    #[test]
+    fn java_min_max_match_java_26_triples() {
+        for &(a, b, min, max) in JAVA_26_TRIPLES {
+            let (x, y) = (f32::from_bits(a), f32::from_bits(b));
+            assert_eq!(java_min(x, y).to_bits(), min, "java_min({a:08x},{b:08x})");
+            assert_eq!(java_max(x, y).to_bits(), max, "java_max({a:08x},{b:08x})");
+        }
+        // NaN input => NaN (JLS; payload not pinned). a-NaN wins, else b-NaN.
+        for nan in [
+            f32::NAN,
+            f32::from_bits(0x7fa0_0001),
+            f32::from_bits(0xffc0_1234),
+        ] {
+            assert!(java_min(nan, 1.0).is_nan() && java_min(1.0, nan).is_nan());
+            assert!(java_max(nan, 1.0).is_nan() && java_max(1.0, nan).is_nan());
+            assert_eq!(java_min(nan, 1.0).to_bits(), nan.to_bits());
+            assert_eq!(java_max(nan, 1.0).to_bits(), nan.to_bits());
+            assert_eq!(java_min(1.0, nan).to_bits(), nan.to_bits());
+            assert_eq!(java_max(1.0, nan).to_bits(), nan.to_bits());
+        }
+    }
+
     #[inline(never)]
     fn dispatched_reference(operation: UnaryOp, value: f32) -> f32 {
         operation.apply(value, true)
