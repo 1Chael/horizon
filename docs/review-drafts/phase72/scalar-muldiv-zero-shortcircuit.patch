@@ -1,0 +1,20 @@
+# Phase 72 DRAFT - NOT APPLIED. Separate production-only patch, <200 lines.
+# Removes `BinaryOp::Multiply | BinaryOp::Divide if left == 0.0 => return Ok(0.0)`
+# from `BinarySampler::sample_value` so scalar == bulk `apply_bulk` == Java 26
+# `0*x -> +-0`, `0*inf/NaN -> NaN`, `0/y -> +-0`, `0/0 -> NaN`, `0/inf -> +0`,
+# `0/NaN -> NaN`; also stops skipping `right`. NOTE existing
+# `tests.rs::scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results`
+# (Phase 56/66) PINS scalar `left==0 -> +0`, scalar-vs-bulk distinct, and
+# `left==0` scalar short-circuit; this draft would need that test reconsidered.
+# `BinaryOp::Minimum`/`Maximum` early-outs UNCHANGED (result-preserving).
+# `Math.min`/`Math.max` already exact both paths. NOT applied; maintainer decides.
+#
+--- a/crates/horizon-core/src/density/arithmetic.rs
++++ b/crates/horizon-core/src/density/arithmetic.rs
+@@
+         let left = self.left.sample_value(context, position)?;
+         match self.operation {
+-            BinaryOp::Multiply | BinaryOp::Divide if left == 0.0 => return Ok(0.0),
+             BinaryOp::Minimum { right_min } if left < right_min => return Ok(left),
+             BinaryOp::Maximum { right_max } if left > right_max => return Ok(left),
+             _ => {}
