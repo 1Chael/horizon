@@ -3765,3 +3765,153 @@ inputs, commit, tree, oracle, workers, profile.** Outcome **B**.
 
 **CLOSE. No `git push`. No PR/issue comment. No `.local`. No protected. No
 stash/reset. No workspace `cargo clean`. No new IR. No WGSL. Append-only.**
+
+---
+
+## Phase 74 — verify vs ACTUAL vanilla 26.3 `DensityFunctions` MUL (not plain Java): PHASE-72 PATCH WITHDRAWN
+
+Parent `7bcb744cb7`. **No new GPU code. No production change. Nothing applied.
+Read-only.** Vanilla 26.3 server jar `/mnt/p6/.../versions/26.3/server-26.3.jar`
+(`net.minecraft.world.level.levelgen.densityfunction`). `tools/rea_vanilla.py`
+pattern; **`javap -c -p`.** 
+
+### Which vanilla class (26.3 equivalent)
+
+**`DensityFunctions$Ap2` DOES NOT EXIST in vanilla 26.3.** `DensityFunctions`
+has `add/sub/mul/div/min/max/...`, no `Ap2`. (Phases 56/66 citing
+`DensityFunctions$Ap2.fillArray` reference an **older vanilla** name; on 26.3
+the binary ops are inner classes of `net.minecraft.world.level.levelgen.
+densityfunction.op.BinaryFunction`.) **26.3 equivalent = `BinaryFunction$
+MulSampler`, `BinaryFunction$DivSampler`, `BinaryFunction$ConstMulSampler`,
+`ConstDivSampler`, `MinSampler`, `MaxSampler`, `ConstMinSampler`,
+`ConstMaxSampler`, `AddSampler`, `SubSampler`, `ConstAdd/Sub`.** 
+
+**`minecraft:mul`** → `DensityFunctions.mul` → `BinaryFunction$MulSampler`
+(right non-constant) or `ConstMulSampler` (constant right; `DensityFunction
+Compiler`). **`minecraft:div`** → `DivSampler` / `ConstDivSampler`. **`minecraft:
+min/max`** → `MinSampler`+`ConstMinSampler`/`MaxSampler`+`ConstMaxSampler`. 
+
+### Bytecode — MUL case in `compute`(=`sampleValue`) and `fillArray`(=`sampleVolume`)
+
+No `compute`/`fillArray` names in 26.3; methods are `sampleValue(SamplerContext,
+int,int,int)F` + `sampleVolume(SamplerContext,DensityBuffer,DensityVolume)V`.
+
+**`BinaryFunction$MulSampler.sampleValue` (scalar `compute`):**
+```
+left.sampleValue(...); fstore 5
+fload 5; fconst_0; fcmpl; ifne 25; fconst_0; freturn      // if left==0.0f -> +0.0f, SKIP right
+fload 5; right.sampleValue(...); fmul; freturn
+```
+- **`fcmpl`: `left==0.0f` (not NaN); returns `fconst_0` (+0.0f); does NOT
+  evaluate `right`; does NOT preserve `-0`; `left==-0.0f`→+0.** 
+**`BinaryFunction$MulSampler.sampleVolume` (bulk `fillArray`):** sample left→
+buffer; sample right→temp; loop `buffer[i] = buffer[i]*temp[i]` `fmul`;
+**NO `left==0` short-circuit.** 
+
+**`BinaryFunction$ConstMulSampler.sampleValue`:** `left.sampleValue * right`
+`fmul`, **no short-circuit.** 
+
+**`BinaryFunction$DivSampler.sampleValue`:** `if left==0.0f (fcmpl) -> +0.0f
+skip right; else left/right fdiv`. `sampleVolume` `fdiv` no short-circuit. 
+**`ConstDivSampler`:** `left/right`, no. 
+
+### ACTUAL vanilla class called from a Java 26 oracle (not plain Java arithmetic)
+
+Java oracle constructs `BinaryFunction$MulSampler`/`DivSampler` with a custom
+`DensitySampler` `Const`, `SamplerContext.EMPTY_UNCACHED`, `DensityBuffer.
+createUnpooled`, `DensityVolume`, calls `sampleValue` + `sampleVolume`. On the
+0/inf/NaN/±0 edge matrix:
+
+| x | y | **Mul.scalar** | **Mul.bulk** | **Div.scalar** | **Div.bulk** |
+|---|---|---|---|---|---|
+| +0 | +1 | +0 | +0 | +0 | +0 |
+| +0 | -1 | +0 | **-0** | +0 | **-0** |
+| -0 | -1 | +0 | +0 | +0 | +0 |
+| -0 | +1 | +0 | **-0** | +0 | **-0** |
+| +0 | +inf | +0 | **NaN** | +0 | +0 |
+| +0 | -inf | +0 | **NaN** | +0 | **-0** |
+| +0 | NaN | +0 | NaN | +0 | NaN |
+| +0 | +0 | +0 | +0 | +0 | **NaN** |
+| -0 | +0 | +0 | -0 | +0 | **NaN** |
+| +1 | NaN | NaN | NaN | NaN | NaN |
+| NaN | +1 | NaN | NaN | NaN | NaN |
+
+### production scalar vs bulk vs vanilla — result
+
+**`minecraft:mul`/`minecraft:div` non-constant-right production `BinarySampler`:**
+- **scalar `sample_value` `BinaryOp::Multiply | BinaryOp::Divide if left ==
+  0.0 → +0`, skip right == vanilla `MulSampler.sampleValue`/`DivSampler.
+  sampleValue`.** (`-0.0==0.0`; +0; `fconst_0`.) **MATCHES vanilla scalar.**
+- **bulk `apply_bulk` `a*b`/`a/b` == vanilla `sampleVolume` `fmul`/`fdiv`.**
+- **production scalar != production bulk AND vanilla scalar != vanilla bulk**
+  (`left==0` scalar `+0` vs IEEE `±0`/`NaN` bulk). **My Phase-72 finding
+  "scalar deviates from Java `0*x`" was based on PLAIN JAVA ARITHMETIC, NOT
+  the actual vanilla class.** Comparing production to **actual vanilla 26.3
+  `BinaryFunction$MulSampler`/`DivSampler`**, production scalar **matches**. 
+**constant-right** production `UnaryOp::Multiply(right)` + **`minecraft:div
+x,c` folded `x*(1/c)`** (Phase 62/66) vs vanilla `ConstMulSampler` (no
+short-circuit, `x*right`) + `ConstDivSampler`. `ConstMulSampler` no
+short-circuit matches `UnaryOp::Multiply`. 
+
+Hmm, precise: production `minecraft:div` constant-right `x*(1/c)`. vanilla
+26.3 `DensityFunctions.div` constant-right `ConstDivSampler x/c`. **Bit-level
+`x*(1/c)` vs `x/c` can differ!** But Phase 66/62 production choice; `minecraft:
+div`... production `compile_binary` `GraphBinary::Divide constant→UnaryOp::
+Multiply(1.0/value)`. 
+
+But Phase 74 specifically: **production scalar `BinaryOp::Multiply`/`Divide`
+short-circuit.** `minecraft:div` nonconst→`BinarySampler::Divide`. 
+
+### `Math.min`/`Math.max`
+
+`MinSampler` `fcmpg ifgt` + `java.lang.Math.min`, `ConstMinSampler` `Math.min`;
+production `java_min`. both. (Phase 56/66/72.) 
+
+### CORRECTION to Phase 72 + WITHDRAW phase-72 patch
+
+**Phase-72 finding "production scalar `Multiply`/`Divide left==0.0→+0` DEVIATES
+from Java `0*x`; bulk matches Java; scalar NOT bulk" — the `scalar-not-Java`
+part is corrected.** `scalar==vanilla scalar`, `bulk==vanilla bulk`, `scalar!=
+bulk`, but **production scalar matches vanilla `MulSampler`/`DivSampler`, NOT
+plain Java arithmetic.** (Phase 72's scalar-vs-bulk note stands; the "deviates
+from Java" framing does not.) 
+
+**WITHDRAW `docs/review-drafts/phase72/scalar-muldiv-zero-shortcircuit.patch`.**
+It proposed removing `left==0→+0`. That would **break vanilla
+`MulSampler.sampleValue`/`DivSampler.sampleValue`.** production scalar
+`BinaryOp::Multiply|Divide if left==0.0→+0` is **correct and matches vanilla
+26.3.** Nothing applied. `docs/review-drafts/phase72/` artifact marked
+**WITHDRAWN.** 
+
+**Correction to Phase-73 go/no-go + closeout:** Phase 72 item "production
+SCALAR `Multiply`/`Divide left==0→+0` vs bulk==Java | OPEN/noted | not applied"
+→ **scalar==vanilla scalar; bulk==vanilla bulk; scalar!=bulk; NOT a
+deviation; patch WITHDRAWN.** And `DensityFunctions$Ap2` → 26.3
+`BinaryFunction$*`. `Math.min`/`max` exact both. **`minecraft:div` constant-
+right `x*(1/c)` fold vs vanilla `ConstDivSampler x/c` = separate known
+(folded-divide) note, NOT this phase-72 patch.** 
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` passes; warning-free. no change. 
+
+### Next move
+
+**Phase 75.** Parent `7bcb744cb7`.
+
+---
+
+## Phase 75 — `docs/gpu-density-closeout.md`: OUTCOME B + method + economics + reopen + artifact index
+
+Parent `7bcb744cb7`. Written. **OUTCOME B.** working method (**SPIR-V
+passthrough, `NoContraction`, `DenormPreserve`+`SignedZeroInfNanPreserve`,
+production oracle** [+Java-26+vanilla-26.3]); economics (**`1.03x` measured
+[G32; INFERRED historical], `<=1.12x` modelled [Phase69; G69 not met];
+`0.014ms`/`34300B`; table build; unmeasured upload/dispatch/readback/sync**);
+reopen conditions; artifact index (probes/scripts/patches/corrections/docs/
+saved hybrid). Every number `VERIFIED`/`INFERRED`/`OPEN`. Nothing enables GPU
+worldgen. `docs/gpu-noise-parity-progress.md` appended. 
+
+### Next move
+
+**Phase 76.** Parent `7bcb744cb7`.
