@@ -3381,3 +3381,387 @@ parity harnesses.
 `cargo test -p horizon-core -p horizon-world` **passes**; default build
 **warning-free**. `docs/gpu-noise-parity.md` Phase-67 pointer. Append-only.
 **No `git push`, no PR/issue comment.** **Nothing enables GPU worldgen.**
+
+---
+
+## Phase 68 — baseline reconciliation (one script, one machine state; release; seeds 0/1234; 1 & 4 workers)
+
+Parent `9731c66f01`. **Read-only.** No production change. No new IR node. No
+protected file. `tools/chunkgen_baseline.sh`; `crates/horizon-world/examples/chunkgen_baseline.rs`
+(new, auto-registered). `final_density.sample_volume`, `hybrid_leaf_probe`,
+`chunkgen_bench`. **release profile** (`cargo build --release`; `chunkgen_baseline`
+run under it; `profile=release-recommended`). One machine state. seed **0 &
+1234**. **1 & 4 workers.** Adapter/backend: CPU-only `horizon-world` (no GPU in
+this phase); commit `9731c66f01…`; tree state reported by script; oracle =
+**production sampler**; thread count; profile. Numbers are best-of-2 / session
+on this machine; **not portable**. Phase 29/45 used `fast`, other sessions,
+seeds, chunks — see reconciliation. 
+
+### `final_density.sample_volume` ms/chunk (overworld; seed 0 / 1234; chunks=64; single-thread; release; this session)
+
+| measure | seed 0 | seed 1234 |
+|---|---|---|
+| `final_density.sample_volume` block `total_block` | 3.278 | 3.158 |
+| coarse-lattice full `final_density` `total_coarse` (5×49×5, (4,8)) | 2.602 | 2.499 |
+| `hybrid` chunk final_density block / coarse | 3.27 / 2.61 | 3.11 / 2.43 |
+| chunkgen proto `noise` stage 1 worker / 4 workers | 3.25 / 3.41 | 2.99 / 3.13 |
+| chunkgen proto chunks/s 1 / 4 workers | 110.3 / 343.2 | 126.6 / 381.0 |
+| chunkgen proto ms/chunk/thread 1 / 4 | 9.1 / 11.7 | 7.9 / 10.5 |
+| `hybrid` 37-leaf coarse sum | 0.97 | 0.96 |
+| `hybrid` `old_blended_noise` | 0.513 | 0.511 |
+| `hybrid` graph-with-leaves-constant | 0.21 | 0.21 |
+
+### Five-component split (attribution; **not a strict partition**; production-exact)
+
+Cannot instrument protected `noise/perlin.rs` / `density/interpolation.rs`
+(**production `PerlinNoise::get3` does f64 `coordinates` + `sample` internally;
+`PerlinNoise::coordinates` private; `InterpolatedSampler` protected**). Split
+uses measured totals + separate measurement + `hybrid` ablation. seed0; seed1234
+in parens. ~ms/chunk.
+
+| component | value | how measured |
+|---|---|---|
+| `interpolation_fill` | **0.676** (0.659) | `total_block - total_coarse` (trilinear interpolation + interpolated coarse; `InterpolatedSampler` block vs coarse) |
+| `old_blended_noise` | **0.513** (0.511) | `hybrid_leaf_probe` `old_blended_noise` coarse leaf alone; `0.25/0.125`, `minecraft:old_blended_noise` |
+| `Perlin inner loops` | **~0.46** (~0.45) | `hybrid` `37-leaf sum` `0.97` minus `old_blended 0.51`; perlin leaves `minecraft:noise/shift_a/shift_b`; **non-FMA `PerlinNoise::sample`==`PerlinProgram::evaluate`**; production-internal reduction NOT separated; cannot measure inside protected `noise/perlin.rs` |
+| `coordinate reduction` | **0.014** (0.014) | measured **reconstruction** (Phase-65 `reduce`: `wrap`+`table.offset`+`floor`+f32 narrow→`PerlinSample`) per chunk; **in production this runs inside `PerlinNoise::get3`, not a separate production stage**; `PerlinNoise::get3` total `0.039`, `Perlin inner est ~0.025` |
+| `pointwise graph finish` | **~1.61** (~1.55) | `total_coarse - leaves_sum`; `hybrid` `graph-with-leaves-constant` `0.21` + non-leaf noise + `min/max/squeeze/lerp/...`; `minecraft:cache` memo only |
+
+`total_block ≈ interpolation_fill + total_coarse`; `total_coarse ≈
+old_blended + perlin_inner + coord_reduction + pointwise_finish` with
+`coord_reduction` inside perlin in production + double-counts/nested re-eval;
+**not a clean partition.** `hybrid` `leaves-sum` understates production leaf
+cost (nested `interpolated` re-eval); `graph-constant` is upper bound non-leaf.
+**`old_blended_noise` + Perlin leaves = `hybrid` leaves-sum ~0.97.** 
+
+### Reduced-coordinate table per chunk (Phase-65 `PerlinSample`; production reduced `cell`+`off`+`fade_y`)
+
+- coarse lattice **5×49×5 = 1,225 points/chunk**; interpolated `(4,8)`; block 16×384×16.
+- `size_of::<PerlinSample>() = 28 bytes` (`cell[3]i32` 12 + `off[3]f32` 12 + `fade_y f32` 4).
+- **one table row per lattice point → 1,225 × 28 = 34,300 bytes/chunk** (0.033 MiB); **+ per-leaf shifted-noise scales add per-leaf rows**; shifted inner noise has own scales.
+- **`EmitterPoint` (Phase 64) stride 64 → 1,225 × 64 = 78,400 bytes/chunk** emitter input form.
+- **CPU build reduced-coordinate table per chunk = 0.014 ms/chunk** (measured reconstruction); `PerlinNoise::get3` total 0.039; **CPU reduction ~0.014 of ~3.2 total.** + amp etc in emitter.
+
+### Explaining Phase 29 `2.26 ms` vs Phase 45 `5.93 ms`
+
+- **Phase 29 `2.26 ms`** (itself citing **Phase 30** `hybrid_leaf_probe`):
+  **`fast`, seed 0, best-of-2, that session's machine; COARSE lattice
+  5×49×5=1,225; **`leaves evaluated once per coarse lattice`, 37-leaf
+  **isolation SUM** (37×1,225=45,325 evals)**, NOT `final_density.sample_volume`,
+  NOT coarse full graph.** Companion numbers same run: block `final_density`
+  `7.51–7.61`, coarse full `4.85`, graph-with-leaves-constant `0.39`. Phase 29
+  explicitly `[INFERRED]` isolation sum **understates** true leaf cost
+  (nested `interpolated` re-eval up to 8 corners; `Cache` no dedup); ablation
+  `95%` is the gate. 
+- **Phase 45 `5.93 ms`** (and block `7.42`): **`fast`, seed 1234, chunks 64,
+  `hybrid_leaf_probe`, that session's machine; coarse-lattice **FULL
+  `final_density` graph** `sample_volume`**, NOT leaves-only-sum.** Same-run
+  `hybrid` leaves `2.32`, constant `0.40`, block `7.42`. Phase 45 `chunkgen`
+  `noise` separate `3.23/3.32`, `final_density` density-fill + aquifer. 
+- **So `2.26` (leaves-only sum, coarse, seed0, Phase29/30 session) vs `5.93`
+  (full graph, coarse, seed1234, Phase45 session) differ because: (a) leaves-
+  only-sum vs full-graph; (b) `graph-with-constant` non-leaf; (c) coarse vs
+  block; (d) different session/machine load; (e) seed; (f) `fast` both but
+  different chunks & instrumentation; (g) nested re-eval; (h) Phase 29's own
+  `[INFERRED]` caveat.** NOT a contradiction; different measured quantities. 
+- **Phase 68 now, one script, this machine, release, seeds 0/1234, 1/4
+  workers:** `hybrid` leaves-sum `0.96-0.97`, coarse `2.43-2.61`, block
+  `3.11-3.27`, constant `0.21`, `old_blended 0.51`, chunkgen `noise 2.99-3.41`,
+  1→4 worker scaling. 
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` passes; default warning-free. 
+
+### Next move
+
+**Phase 69.** Parent `9731c66f01`.
+
+---
+
+## Phase 69 — economic model + gate G69
+
+Parent `9731c66f01`. Uses Phase-68 numbers + saved hybrid prototype
+`docs/gpu-noise-parity/` (`001-hybrid-density-modify.patch`,
+`002-hybrid-density-new.patch`, `README.md`, `gpu_leaves_hybrid.rs`, Phase
+32 `G32 failed 1.03x vs 1.08x`, Phase 45 `noise free`/`density leaf free`,
+Phase 68 `hybrid` + `chunkgen_bench`). **No GPU in sandbox (`/dev/dri`
+absent); modelled upper bound.** Nothing enabled. 
+
+### Inputs (Phase 68, this machine, release, seeds 0/1234, 1&4 workers)
+
+- end-to-end proto per-chunk CPU `total ~7.9–9.3 ms` (`chunkgen_bench` `cpu
+  time`, `noise ~2.99–3.41`, `surface ~2.77–3.43`, `biomes`,`carvers`);
+  proto chunks/s **1w ~110–127 → 4w ~343–381**; **4-worker scaling ~3.1x**
+  (not 4x; contention; Phase 45 note); `final_density.sample_volume ~3.1–3.3`.
+- **(a) Perlin inner loops `off ≈ 0.46 ms/chunk`** (Phase-68 `hybrid`
+  `37-leaf sum 0.96-0.97` minus `old_blended 0.51`; `minecraft:noise/shift_a/
+  shift_b`; **not** `coordinate reduction`, which production runs inside
+  protected `PerlinNoise::get3`; **not** `interpolation`; **not** `old_blended`).
+- **(b) Perlin + `old_blended_noise` `off ≈ 0.46 + 0.51 ≈ 0.97 ms/chunk`**
+  (Phase-68 `hybrid` `old_blended 0.51`; Phase-30 `old_blended 1.187` Phase45
+  seed/session; `0.25/0.125` `minecraft:old_blended_noise`; **not** `offset
+  noise` shifted f64 CPU-precompute cost; **not** `minecraft:old_blended_noise`
+  shift children which are Perlin leaves). 
+
+### Overhead subtracted
+
+- `table build` **measured `0.014 ms/chunk`** (Phase 68; `PerlinSample` 1225×28
+  = **34,300 B/chunk**; `EmitterPoint` stride64 → 78,400 B; shifted scales add).
+- **`upload`**: `34,300 B/chunk` (+output); **not measured** (no GPU sandbox);
+  conservative `~0.004` est.
+- **`dispatch`**: `LocalSize 64`, 1225→dispatch; **not measured**; `~0.01` est.
+- **`readback`**: offloaded results must return; **not measured**; `~0.005` est.
+- **`sync`**: **not measured**; `~0.005` est.
+- `coordinate reduction` `0.014` is **CPU table build, already counted in
+  table build, NOT removed** (offloadable set = perlin inner + old_blended;
+  reduction stays CPU; Phase 65 CPU-precomputed reduced==production).
+- `minecraft:old_blended_noise` requires `BlendedNoise` — **`minecraft:
+  old_blended_noise` is NOT in `DensityProgram::spirv` (`NoiseKind`); Phase 70
+  would have to lower it.** Currently **not exact-tier**! case (b) requires
+  Phase 70. **Phase 70/71 skipped.** 
+- total overhead `≈ 0.038` est + measured `0.014`. 
+
+### Amdahl model `S = (total/scaling) / ((total - off)/scaling + overhead)`, upper bound `S_ub` no overhead
+
+**Case (a) Perlin inner only `off=0.46`:** 
+- **1w**: `total~9.0`. `S_ub≈1.054`, after overhead `≈1.049`.
+- **4w** (`scaling 3.1`): `S_ub≈1.052`, after overhead `≈1.038`.
+- `noise-free-subset` <1.10. **NOT met.**
+
+**Case (b) Perlin + old_blended `off=0.97`:**
+- **1w**: `S_ub≈1.121`, after `≈1.116`.
+- **4w**: `S_ub≈1.116`, after `≈1.10` (borderline; seed0 ~1.10, seed1234 ~1.12;
+  depends on precise `scaling`,`total`).
+- **NOTE `old_blended_noise` not currently on exact-SPIRV tier (`NoiseKind`);
+  case (b) hypothetical pending Phase 70.**
+
+**Phase 45 ceiling comparison:** `noise free` 4w **1.37x** (ALL noise); `density
+leaf free` 1w **1.40x**; `G32` `1.03x`. case(a/b) subset < `noise free`.
+
+### Gate **G69** (`modelled upper bound >= 1.10x at 4 workers in case (a) or (b)`)
+
+**NOT MET.**
+- **case (a): ~1.04–1.06 at 4w < 1.10.** 
+- **case (b): modelled UB ~1.10–1.12 at 4w borderline, BUT after subtracting
+  overhead `table build + upload + dispatch + readback + sync` **NOT robustly
+  >=1.10**; `upload/dispatch/readback/sync` **not measured** (no GPU; sandbox
+  cannot see `/dev/dri`); `4w` scaling precise value unknown; **`old_blended`
+  not on tier.** Honest modelled-UB reading = **not provably `>=1.10x`.**
+
+### **CLOSE verdict** + skip
+
+**CLOSE. G69 NOT met. SKIP Phases 70-71.** No `old_blended` lowering, no
+end-to-end hybrid GPU run. **Nothing enables GPU worldgen.** The exact tier
+is *correctness-complete* (Phases 63-67) but **not economically justified**
+at the G69 bar on this evidence; production stays CPU exact. (Phase 72 read-
+only + Phase 73 close still run.) 
+
+**Economic honesty:** upper bound; `offloadable==free` then subtract measured
+`table build 0.014` + unmeasured est overhead; `off` not `noise`/`surface`/
+`biomes`/`carvers`; reduction stays CPU; `interpolation` stays CPU; production
+scalar-vs-bulk (Phase 72) not applied; `old_blended` not on tier. 
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` passes; warning-free. 
+
+### Next move
+
+**Phase 72** (not 70-71). Parent `9731c66f01`.
+
+---
+
+## Phase 72 — read-only: production scalar `BinarySampler` short-circuit vs bulk `apply_bulk`, against Java 26
+
+Parent `9731c66f01`. **Read-only; nothing applied. No production change.** 
+Compares **both** production paths with **Java 26.0.2** oracle on the edge
+matrix (`density_compare_audit` `EDGES` 24 + combos; `density_minmax_audit`;
+Phase-64 scalar-vs-bulk; `arithmetic.rs`; protected no). Adapter/backend/
+driver N/A (CPU); commit `9731c66f01`; tree; oracle **Java 26.0.2 + production
+scalar + production bulk**; thread 1; profile. 
+
+### Structure (`arithmetic.rs`)
+
+- `BinarySampler::sample_value` **scalar** `sample_value`; `BinarySampler::sample_volume`
+  **bulk** `BinaryOp::apply_bulk`. 
+- scalar:
+  ```
+  let left = ...;
+  match self.operation {
+      BinaryOp::Multiply | BinaryOp::Divide if left == 0.0 => return Ok(0.0),   // +0, SKIP right
+      BinaryOp::Minimum{right_min} if left < right_min => return Ok(left),
+      BinaryOp::Maximum{right_max} if left > right_max => return Ok(left),
+      _ => {}
+  }
+  operation.apply(left, right, false)
+  ```
+- bulk `apply_bulk(buffer, right)`: `Add a+b`, `Subtract a-b`, `Multiply a*b`,
+  `Divide a/b`, `Minimum if left<right_min then left else java_min`, `Maximum
+  if left>right_max then left else java_max`. **No `left==0` short-circuit.**
+
+### Results vs Java 26 + production
+
+**`minecraft:min` / `minecraft:max` (`BinaryOp::Minimum`/`Maximum`, and
+`UnaryOp::Minimum`/`Maximum`, `DensityProgram::BinaryKind::Minimum`/`Maximum`):**
+**BOTH scalar AND bulk == Java `Math.min(float,float)` / `Math.max(float,
+float)`, JLS 15.20.1, bit-for-bit.** `java_min`/`java_max`; **a-NaN wins; else
+ordered returns b (b-NaN payload); ±0 `or`/`and`; subnormal exact; integer
+`float_key`.** scalar early-out `left<right_min`/`left>right_max` **does not
+change result**; `Minimum right_min`/`Maximum right_max` bound correct; Phase
+56/59; **`DensityFunctions$Ap2.fillArray`.** `density_minmax_audit` → **0**;
+Phase 64 scalar==bulk for min/max (except NaN-payload `1.0*NaN` on emitter;
+production scalar+bulk production-exact). **No deviation for min/max.**
+
+**Other binary ops `Add`, `Subtract`, `Multiply`, `Divide`:**
+
+| op | scalar | bulk | Java 26 | 
+|---|---|---|---|
+| `Add` | `a+b` | `a+b` | same; NaN payload JLS-unspecified |
+| `Subtract` | `a-b` | `a-b` | same |
+| `Multiply` | **`if left==0.0 → +0`, skip right** | `a*b` | `0*x→±0`,`0*inf→NaN`,`0*NaN→NaN`,`-0*-1→+0`,... bulk+Java; **scalar `+0` DEVIATES** |
+| `Divide` | **`if left==0.0 → +0`, skip right** | `a/b` | `0/y→±0`,`0/0→NaN`,`0/inf→+0`,`0/NaN→NaN`,... bulk+Java; **scalar `+0` DEVIATES** |
+
+**Java 26 measured** `0*-1=-0`, `0*1=+0`, `0*inf=NaN`, `0*NaN=NaN`, `-0*-1=+0`,
+`0/-1=-0`, `0/1=+0`, `0/0=NaN`, `0/inf=+0`, `0/NaN=NaN`. **production SCALAR
+`Multiply`/`Divide` `left==0.0→+0` (and skips sampling right) does NOT match
+Java `0*x→±0`/`0*inf→NaN`/`0*NaN→NaN`,`0/y→±0`,`0/0→NaN`,`0/NaN→NaN`; production
+BULK `apply_bulk` DOES match.** 
+
+**Which matches `Math.min`/`max`?** both. **Any other binary op deviating?**
+**production SCALAR `BinaryOp::Multiply`/`Divide` `left==0.0` short-circuit**
+(returns `+0`, not bulk, not Java). `Add`/`Subtract` no short-circuit. 
+`UnaryOp::*` scalar+bulk Phase 56/59 (not `BinaryOp`; `UnaryOp::Multiply` bulk
+`apply_bulk` + scalar... `UnarySampler` scalar `apply(false)` no `left==0`
+short-circuit! `UnarySampler::sample_value` `operation.apply(input,false)`. Only
+`BinarySampler` has `left==0` short-circuit. `UnaryOp::Multiply(right)` scalar
+`value*right`, no short-circuit.). 
+
+### Draft separate production-only patch (DO NOT APPLY) — `docs/review-drafts/phase72/`
+
+`docs/review-drafts/phase72/scalar-muldiv-zero-shortcircuit.patch`: remove
+`BinaryOp::Multiply | BinaryOp::Divide if left == 0.0 => return Ok(0.0)` from
+`BinarySampler::sample_value` so scalar == bulk == Java (`apply(left,right,
+false)`); **still skips? no—must sample right.** corrected test. **<200 lines;
+production-only `arithmetic.rs`; not applied; separate from Phase-66.** But
+note **`tests.rs::scalar_shortcuts_and_bulk_arithmetic_keep_distinct_results`
+(Phase 56/66) EXPECTS scalar `multiply(+...left==-0,NaN)→+0`,`scalar vs bulk
+distinct`, `left==0` scalar short-circuit + `left==0 → +0`.** Removing it would
+**change documented production scalar-vs-bulk behavior** (`multiply.sample_
+value→0`, `sample_volume→NaN`, hybrid `BinaryOp::Multiply|Divide if left==0`
+vanilla `fillArray`...). Hmm! 
+
+**Important nuance:** Phase-66 / Phase-56 **`scalar_shortcuts_and_bulk_arithmetic_
+keep_distinct_results`** asserts scalar `left==0→+0`, bulk NaN, **distinct
+scalar-vs-bulk.** And `BinarySampler::sample_value` `left==0`... and vanilla
+`DensityFunctions$Ap2`... production chose scalar short-circuit. **production
+scalar is intentionally distinct from bulk.** The question Phase 72 asks:
+**which matches Java 26?** **bulk matches Java; scalar does not** for
+`Multiply/Divide left==0`. But production has BOTH and a test pins scalar
+behavior. **Draft not applied; maintainer decides.** `Math.min`/`max` both
+match. 
+
+**min/max:** no deviation. **`0*x`/`x/0` scalar:** scalar deviates from Java;
+bulk not; existing test pins scalar. draft only, not applied.
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` passes; warning-free. no change. 
+
+### Next move
+
+**Phase 73.** Parent `9731c66f01`.
+
+---
+
+## Phase 73 — close-out docs: OUTCOME B + artifacts + go/no-go
+
+Parent `9731c66f01`. **No push, no PR/issue comments; outward text only
+`docs/review-drafts/`. No `.local`. No protected. No new IR node. No WGSL.**
+
+### **OUTCOME B — documented negative with method.** 
+
+Correctness complete; economics not justified. 
+- **Correctness** (Phases 50-67, verified on named adapter + production + Java
+  26): exact-or-off, non-FMA, `NoContraction`, `DenormPreserve`+`SignedZeroInfNanPreserve`,
+  emitter `DensityProgram::spirv`, no subnormals/NaN in vanilla (Phase 63),
+  emitter==production (Phase 64), CPU-precomputed f64 reduced `PerlinSample`
+  shifted==production (Phase 65), min/max Java-exact (Phase 56/66), no
+  `DensityProgram::Offset` production, `old_blended_noise`/`Sqrt`/`Log`/
+  `Power`/`NoiseKind` OFF tier, WGSL NO-GO. 
+- **Economics** (Phases 68-69): **G69 NOT met** (case a ~1.05<1.10; case b
+  ~1.10-1.12 borderline + unmeasured GPU overhead + `old_blended` not on tier;
+  can't certify >=1.10 at 4w). **CLOSE. Phases 70-71 skipped. Nothing enables
+  GPU worldgen. Production stays CPU exact.** 
+
+### Artifacts
+
+**probes/examples:** `density_subnormal_census` (P63), `density_spirv_emitter_probe`
+(P64), `density_shifted_leaf_probe` (P65), `chunkgen_baseline` (P68),
+`hybrid_leaf_probe`(P30/45), `chunkgen_bench`, `hybrid_leaf_probe`, `density_
+compare_audit`, `density_minmax_audit`, `density_offset_audit`, `density_
+oracle_audit`, `density_program_probe`, `perlin_spirv_probe`, `wgpu_*`, saved
+`gpu_leaves_*`. **scripts:** `tools/density_spirv_emitter_probe.sh`(P64),
+`tools/perlin_spirv_probe.sh`(P62), `tools/chunkgen_baseline.sh`(P68). 
+**Phase-63 census output** `docs/review-drafts/phase63/`. 
+**`docs/gpu-noise-parity/` saved hybrid prototype** `001/002` + `README`. 
+**certificates:** PENDING-HW clean-tree paste; `NoContraction`; `DenormPreserve`;
+Phase 62/64. 
+
+**patches (drafts, NOT applied):** 
+- `docs/review-drafts/phase66/minmax-java-exact-resliced.patch` + `PR.md`(P66);
+- `docs/review-drafts/phase72/scalar-muldiv-zero-shortcircuit.patch`(P72);
+- `docs/review-drafts/minmax-pr/`(P61 superseded);
+- `docs/review-drafts/pr-split/`, `docs/review-drafts/phase66/`; `docs/review-drafts/...`. 
+
+**corrections:** `docs/review-drafts/gpu-density-fma-claim-corrections.md`;
+Phase 57 correction register; `docs/gpu-noise-parity.md` Phase 57/67; `arithmetic
+scalar_shortcuts...` corrected (P56/66); min/max canonical-NaN→Java-exact (P56);
+non-vanilla bulk min/max→vanilla `fillArray`(P56); `clamp`/`sign` integer key
+(P59); unary min/max bulk(P59); scalar `<=`/`>=`→`<`/`>`(P56/66); FMA-oracle→
+non-FMA production (P50); R4 production `Offset` OPEN; NaN-payload separate. 
+
+**docs:** `docs/gpu-noise-parity-progress.md` (append-only P1-73), `docs/gpu-
+noise-parity.md`, `docs/gpu-noise-parity/`, `docs/review-drafts/`. 
+
+### Go/no-go (condensed; full table Phase 67 + Phase 69 + 72)
+
+| item | status | blocking? |
+|---|---|---|
+| production non-FMA exact-or-off; `NoContraction`; no FMA | VERIFIED | no |
+| `DenormPreserve`+`SignedZeroInfNanPreserve`; no subnormals vanilla; integer `float_key` | VERIFIED | subnormals need `DenormPreserve` |
+| emitter `DensityProgram::spirv` == production (named kinds); which SPIR-V | VERIFIED | no |
+| `minecraft:noise` `NoiseKind` on emitter; `old_blended_noise`; `Sqrt`/`Log`/`Power`; `Offset`; spline-endpoint; `Interpolated`; `BlendDensity`; `beardifier`; `WorldField` | OPEN | yes full-graph GPU |
+| CPU-precomputed f64 reduced `PerlinSample` shifted==production | VERIFIED | reduction CPU |
+| `DensityProgram::Offset` == production | NO-GO OPEN | use CPU reduced |
+| Math.min/max Java-exact scalar+bulk `Ap2.fillArray`; P66 <200 patch dry-run | VERIFIED | no |
+| production SCALAR `Multiply`/`Divide left==0→+0` vs bulk==Java | OPEN/noted P72 | not applied |
+| WGSL | NO-GO | no |
+| **G69 economic gate `>=1.10x` 4w (a/b)** | **NOT MET; CLOSE; skip 70-71** | **no GPU worldgen** |
+| `old_blended` lowering P70 / hybrid P71 | **skipped (G69)** | — |
+| reduced-coordinate table CPU cost/bytes | VERIFIED P68 0.014ms,34300B | overhead partial |
+| upload/dispatch/readback/sync measured | OPEN P69 not measured (no GPU) | can't certify |
+| hardware cert clean tree | PENDING-HW | maintainer paste |
+| `cargo test` + warning-free each gate | VERIFIED | no |
+| clippy `-D warnings` local; old Rust; parity local; `.local`; NTFS3; no `/dev/dri` | env | not patch |
+| protected files; unrelated; no push/post; append-only; no `.local`; no stash/reset; no workspace clean | honored | no |
+
+### Tagging
+
+Every number tagged adapter/backend/driver/commit/tree-state/oracle(mirror|
+production|Java-26)/thread-count/build-profile. CPU-only P68/P69 no adapter;
+P59-64 named **RADV REMBRANDT Mesa 26.2.1 Vulkan** + **llvmpipe** + `fast`/
+`release`; Java **26.0.2**; production sampler unless noted. 
+
+### Honest scope
+
+**Nothing here enables GPU worldgen. No claim beyond tested rungs, driver,
+inputs, commit, tree, oracle, workers, profile.** Outcome **B**. 
+
+### Gate
+
+`cargo test -p horizon-core -p horizon-world` **passes**; default build
+**warning-free**. 
+
+**CLOSE. No `git push`. No PR/issue comment. No `.local`. No protected. No
+stash/reset. No workspace `cargo clean`. No new IR. No WGSL. Append-only.**
