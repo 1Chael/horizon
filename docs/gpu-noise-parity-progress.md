@@ -3771,7 +3771,7 @@ stash/reset. No workspace `cargo clean`. No new IR. No WGSL. Append-only.**
 ## Phase 74 — verify vs ACTUAL vanilla 26.3 `DensityFunctions` MUL (not plain Java): PHASE-72 PATCH WITHDRAWN
 
 Parent `7bcb744cb7`. **No new GPU code. No production change. Nothing applied.
-Read-only.** Vanilla 26.3 server jar `/mnt/p6/.../versions/26.3/server-26.3.jar`
+Read-only.** Vanilla 26.3 server jar `<local-path>/server-26.3.jar`
 (`net.minecraft.world.level.levelgen.densityfunction`). `tools/rea_vanilla.py`
 pattern; **`javap -c -p`.** 
 

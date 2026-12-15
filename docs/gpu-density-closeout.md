@@ -98,7 +98,7 @@ driver/commit/tree-state/oracle(mirror|production|Java-26|vanilla-26.3)/
 threads/profile. `VERIFIED` measured/inspected; `INFERRED` modelled/historical
 /from-code; `OPEN` unproven. Sandbox: no `/dev/dri`; no `.local/minecraft/
 26.3`; NTFS3 symlink; Rust 1.97.1<CI1.100; `manual_range_contains`; vanilla
-26.3 jar `/mnt/p6/.../server-26.3.jar`. `DensityFunctions$Ap2` not in 26.3
+26.3 jar `<local-path>/server-26.3.jar`. `DensityFunctions$Ap2` not in 26.3
 (`BinaryFunction$*`). 
 
 **Nothing here enables GPU worldgen. No claim beyond tested rungs, driver,
