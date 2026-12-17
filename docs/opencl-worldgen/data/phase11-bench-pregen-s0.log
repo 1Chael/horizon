@@ -1,0 +1,13 @@
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more information. ===
+identity check: 9 chunks identical (incl. prefetch path)
+cpu threads=12 round=0 chunks_s=731.1 p50_ms=14.39 p99_ms=44.40 cpu_pct=1097
+cpu threads=12 round=1 chunks_s=791.3 p50_ms=13.17 p99_ms=41.62 cpu_pct=1109
+cpu threads=12 round=2 chunks_s=784.4 p50_ms=13.26 p99_ms=41.15 cpu_pct=1102
+BENCH threads=12 arm=cpu chunks_s=784.4 (iqr 60.2) cpu_chunks_s=784.4 speedup=1.000 p50_ms=13.64 p99_ms=41.94 lookahead=4 fraction=0.5
+hybrid threads=12 round=0 chunks_s=638.0 p50_ms=16.60 p99_ms=44.69 cpu_pct=956
+hybrid threads=12 round=1 chunks_s=698.4 p50_ms=15.66 p99_ms=38.70 cpu_pct=1036
+hybrid threads=12 round=2 chunks_s=712.8 p50_ms=15.70 p99_ms=38.84 cpu_pct=1059
+BENCH threads=12 arm=hybrid chunks_s=698.4 (iqr 74.8) cpu_chunks_s=792.6 speedup=0.881 p50_ms=15.93 p99_ms=40.59 lookahead=4 fraction=0.5
+collect_avg_ms=2.163
+counters: final_calls=10364 final_served=963 final_declined_dynamic=126 final_declined_fill_false=1539 served=8391 volume_calls=140102 declined_dynamic=378 declined_no_provider=101911 declined_fill_false=29422 shadow_compared=0 shadow_mismatched=0 prefetch_calls=10233 prefetch_accepted=10233 adapter_prefetched=2501 adapter_cache_hits=906 adapter_evicted=10
+waits: fill_wait_ms_per_call=0.848 (calls=37813) prefetch_ms_per_call=0.097

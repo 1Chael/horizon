@@ -11,7 +11,7 @@ use crate::{
     },
 };
 use horizon_core::density::{
-    DensitySampler,
+    DensityBatchProvider, DensitySampler,
     graph::{DensityCompiler, FunctionId},
 };
 use serde_json::value::RawValue;
@@ -86,6 +86,12 @@ impl MaterialRuleLibrary {
     }
     pub fn names(&self) -> impl Iterator<Item = &str> {
         self.definitions.keys().map(String::as_str)
+    }
+    /// Inject the per-pipeline batch provider for wrappers compiled by
+    /// `compile_router`/`compile_aquifer` (Phase 11.5). Call before
+    /// either to take effect.
+    pub fn set_batch_provider(&mut self, provider: Option<Arc<dyn DensityBatchProvider>>) {
+        self.compiler.set_batch_provider(provider);
     }
     /// Resolve a named rule without sampling chunk densities yet. Binding the
     /// returned rule to MaterialConditions performs eager per-chunk sampling.

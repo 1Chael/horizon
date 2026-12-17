@@ -1,0 +1,15 @@
+P7 {"label": "off", "pair": 0, "frames": 2379, "avg_ms": 8.406, "p99_ms": 10.611, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "on", "pair": 0, "frames": 2393, "avg_ms": 8.36, "p99_ms": 9.078, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "off", "pair": 1, "frames": 2384, "avg_ms": 8.389, "p99_ms": 9.902, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "on", "pair": 1, "frames": 2390, "avg_ms": 8.37, "p99_ms": 9.446, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "off", "pair": 2, "frames": 2385, "avg_ms": 8.387, "p99_ms": 10.011, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "on", "pair": 2, "frames": 2389, "avg_ms": 8.372, "p99_ms": 9.539, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "off", "pair": 3, "frames": 2378, "avg_ms": 8.411, "p99_ms": 10.45, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "on", "pair": 3, "frames": 2390, "avg_ms": 8.368, "p99_ms": 9.34, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "off", "pair": 4, "frames": 2385, "avg_ms": 8.386, "p99_ms": 9.928, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 {"label": "on", "pair": 4, "frames": 2393, "avg_ms": 8.36, "p99_ms": 9.239, "generated_delta": null, "ms_per_chunk": null, "loaded_after": null}
+P7 MEDIAN avg_ms off: 8.389 (n=5)
+P7 MEDIAN avg_ms on: 8.368 (n=5)
+P7 MEDIAN p99_ms off: 10.011 (n=5)
+P7 MEDIAN p99_ms on: 9.340 (n=5)
+P7 DONE

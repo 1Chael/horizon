@@ -1,0 +1,55 @@
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-bench/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+14 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+   |
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-prepare/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+25 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+   |
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-theme/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+10 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+   |
+settings minecraft:overworld seed 0 chunks 64 min_y -64 height 384 profile=release-recommended workers=1
+coarse lattice 5x49x5=1225 steps [4, 8, 4]; block [16, 384, 16]=98304
+
+final_density.sample_volume (block) total_block = 3.387 ms/chunk
+coarse-lattice full graph total_coarse        = 2.737 ms/chunk
+-- attribution (NOT a strict partition; coordinate reduction inside production `PerlinNoise::get3`; old_blended + leaves + pointwise from hybrid_leaf_probe) --
+  interpolation_fill       0.650 ms
+  Perlin inner loops (est) 0.015 ms
+  coordinate reduction     0.014 ms  (measured reconstruction)
+
+reduced-coordinate table per chunk: 1225 rows * size_of::<PerlinSample>=28 B = 34300 bytes/chunk (one/point; shifted-noise scales add per-leaf rows; emitter `EmitterPoint` stride 64 B);
+CPU build reduced-coordinate table per chunk = 0.014 ms/chunk; `PerlinNoise::get3` total 0.029 ms/chunk.
+PHASE68 total_block=3.3870 total_coarse=2.7367 interpolation_fill=0.6503 perlin_inner_est=0.0151 coord_reduction=0.0143 reduction_ms=0.0143 perlin_get3=0.0294 table_bytes=34300 table_cells=1225 sample_size=28

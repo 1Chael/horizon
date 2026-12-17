@@ -670,6 +670,19 @@ fn horizon_commands(d: &mut Dispatcher, root: usize) {
         let w = d.literal(pregen, word);
         d.executes(w, id);
     }
+    // `/ocl`: OpenCL worldgen playtest status (Phase 12b, playtest
+    // patch 0004 — present wherever Horizon's own commands are on).
+    let ocl = d.literal(root, "ocl");
+    d.requires(ocl, GAMEMASTERS);
+    for (word, id) in [
+        ("status", "ocl.status"),
+        ("reset", "ocl.reset"),
+        ("off", "ocl.off"),
+        ("report", "ocl.report"),
+    ] {
+        let w = d.literal(ocl, word);
+        d.executes(w, id);
+    }
 }
 pub fn dispatcher() -> &'static Dispatcher {
     static TREE: std::sync::OnceLock<Dispatcher> = std::sync::OnceLock::new();

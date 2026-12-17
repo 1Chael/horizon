@@ -780,6 +780,11 @@ impl Options {
                 }
             }
         }
+        // Playtest (patch 0004): WGOCL_PREGEN=1 turns Horizon's own
+        // commands (/pregen, /ocl) on without --pregen. Default off.
+        if std::env::var_os("WGOCL_PREGEN").is_some() {
+            horizon_client::command::vanilla::set_horizon_commands(true);
+        }
         Ok(Some(o))
     }
 }

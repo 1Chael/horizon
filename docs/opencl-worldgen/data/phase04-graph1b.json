@@ -1,0 +1,40 @@
+{
+  "results": [
+    {
+      "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+      "elapsed_ms": 442,
+      "first_mismatch": "index 1: got 3d241c48 want 3d1dbbfc",
+      "mismatches": 30984,
+      "mode": "default+fp32crdsq",
+      "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+      "total": 98304
+    },
+    {
+      "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+      "elapsed_ms": 2725,
+      "first_mismatch": "index 1: got 3d241c48 want 3d1dbbfc",
+      "mismatches": 30984,
+      "mode": "opt-disable+fp32crdsq",
+      "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+      "total": 98304
+    },
+    {
+      "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+      "elapsed_ms": 12345,
+      "first_mismatch": "index 1: got 3d241c48 want 3d1dbbfc",
+      "mismatches": 30984,
+      "mode": "default+fp32crdsq",
+      "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+      "total": 98304
+    },
+    {
+      "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+      "elapsed_ms": 11294,
+      "first_mismatch": "index 1: got 3d241c48 want 3d1dbbfc",
+      "mismatches": 30984,
+      "mode": "opt-disable+fp32crdsq",
+      "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+      "total": 98304
+    }
+  ]
+}

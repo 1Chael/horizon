@@ -4933,6 +4933,9 @@ impl<G: ChunkGenerator> ChunkGenerator for Persistent<G> {
     fn worker(&self) -> G::Worker {
         self.inner.worker()
     }
+    fn prefetch(&self, worker: &G::Worker, x: i32, z: i32) {
+        self.inner.prefetch(worker, x, z);
+    }
     fn lod_sampler(self: Arc<Self>) -> Box<dyn crate::streaming::LodSampler> {
         let inner = ChunkGenerator::lod_sampler(self.inner.clone());
         let generated = Arc::new(crate::lod::cache::DiskCache::new(

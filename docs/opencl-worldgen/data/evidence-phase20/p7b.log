@@ -1,0 +1,13 @@
+P7B {"label": "off", "pair": 0, "frames": 2379, "avg_ms": 8.407, "p99_ms": 10.837, "generated": 4548, "meshed": 113460, "chunks_loaded": 637, "ms_per_chunk": 4.397, "thread_cpu": {"other": 45.0, "worker": 125.0}}
+P7B {"label": "on", "pair": 0, "frames": 2390, "avg_ms": 8.369, "p99_ms": 9.321, "generated": 4475, "meshed": 110671, "chunks_loaded": 637, "ms_per_chunk": 4.469, "thread_cpu": {"other": 74.0, "worker": 328.0, "drv": 3.0}}
+P7B {"label": "off", "pair": 1, "frames": 2374, "avg_ms": 8.427, "p99_ms": 11.011, "generated": 4423, "meshed": 108592, "chunks_loaded": 637, "ms_per_chunk": 4.523, "thread_cpu": {"other": 47.0, "worker": 131.0}}
+P7B {"label": "on", "pair": 1, "frames": 2390, "avg_ms": 8.368, "p99_ms": 9.184, "generated": 4537, "meshed": 112484, "chunks_loaded": 637, "ms_per_chunk": 4.408, "thread_cpu": {"other": 73.0, "worker": 305.0, "drv": 5.0}}
+P7B {"label": "off", "pair": 2, "frames": 2385, "avg_ms": 8.386, "p99_ms": 10.003, "generated": 4919, "meshed": 124839, "chunks_loaded": 637, "ms_per_chunk": 4.066, "thread_cpu": {"other": 47.0, "worker": 125.0}}
+P7B {"label": "on", "pair": 2, "frames": 2391, "avg_ms": 8.364, "p99_ms": 9.345, "generated": 3889, "meshed": 94965, "chunks_loaded": 637, "ms_per_chunk": 5.142, "thread_cpu": {"other": 73.0, "worker": 329.0, "drv": 5.0}}
+P7B MEDIAN avg_ms off: 8.407 (n=3)
+P7B MEDIAN avg_ms on: 8.368 (n=3)
+P7B MEDIAN p99_ms off: 10.837 (n=3)
+P7B MEDIAN p99_ms on: 9.321 (n=3)
+P7B MEDIAN ms_per_chunk off: 4.397 (n=3)
+P7B MEDIAN ms_per_chunk on: 4.469 (n=3)
+P7B DONE

@@ -1,0 +1,37 @@
+Building probes...
+Probes built in 0s.
+Running 1 harnesses, 4 at a time here...
+FAIL decoration 904s  (/tmp/parity-runner/logs/decoration.log)
+
+0 passed, 1 failed in 15.1 min.
+  decoration: /tmp/parity-runner/logs/decoration.log
+      File "<frozen runpy>", line 294, in run_path
+      File "<frozen runpy>", line 98, in _run_module_code
+      File "<frozen runpy>", line 88, in _run_code
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_decoration_parity.py", line 92, in <module>
+        if __name__=='__main__':main()
+                                ~~~~^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_decoration_parity.py", line 83, in main
+        run(['java','-Xmx768M','-cp',os.pathsep.join([str(classes),str(jar),dependency_path]),'dev.horizonlab.parity.VanillaDecorationOracle',side,build],side)
+        ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_decoration_parity.py", line 75, in run
+        with (build/(name+'.log')).open('w',encoding='utf-8') as log:base.run(list(map(str,command)),stdout=log,stderr=subprocess.STDOUT)
+                                                                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_rust_parity.py", line 131, in run
+        subprocess.run(command, cwd=lab.ROOT, check=True, timeout=900, **kwargs)
+        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 557, in run
+        stdout, stderr = process.communicate(input, timeout=timeout)
+                         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 1221, in communicate
+        stdout, stderr = self._communicate(input, endtime, timeout)
+                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 2179, in _communicate
+        self.wait(timeout=self._remaining_time(endtime))
+        ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 1279, in wait
+        return self._wait(timeout=timeout)
+               ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 2076, in _wait
+        raise TimeoutExpired(self.args, timeout)
+    subprocess.TimeoutExpired: Command '['java', '-Xmx768M', '-cp', '/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/.local/rust-decoration-parity/classes:/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/.local/minecraft/26.3/jars/client.jar:/home/chael/Projects/horizon-fork/h

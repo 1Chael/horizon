@@ -1,0 +1,857 @@
+{
+  "devices": [
+    {
+      "chosen_mode": "default+fp32crdsq",
+      "correctly_rounded_single": true,
+      "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+      "env_overrides": [
+        "HSA_OVERRIDE_GFX_VERSION=10.3.0"
+      ],
+      "fp64_native": true,
+      "reports": [
+        {
+          "categories": [
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "add_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 72,
+              "op": "sub_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "mul_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_d",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "add_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 1,
+              "op": "sub_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "mul_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_f",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_d",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_f",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_int_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_long_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floor_to_int",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floormod_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shl_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shr_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_add_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_mul_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_d_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_f_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "math_round_f32",
+              "total": 2075
+            }
+          ],
+          "contraction_detected": 0,
+          "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+          "elapsed_ms": 59,
+          "mode": "default+fp32crdsq",
+          "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+          "pass": true,
+          "source_hash": "506760815b550fe9"
+        },
+        {
+          "categories": [
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "add_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 72,
+              "op": "sub_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "mul_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_d",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "add_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 1,
+              "op": "sub_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "mul_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_f",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_d",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_f",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_int_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_long_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floor_to_int",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floormod_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shl_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shr_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_add_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_mul_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_d_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_f_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "math_round_f32",
+              "total": 2075
+            }
+          ],
+          "contraction_detected": 0,
+          "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+          "elapsed_ms": 26,
+          "mode": "opt-disable+fp32crdsq",
+          "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+          "pass": true,
+          "source_hash": "506760815b550fe9"
+        }
+      ],
+      "single_fp_config": 191
+    },
+    {
+      "chosen_mode": "default+fp32crdsq",
+      "correctly_rounded_single": true,
+      "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+      "env_overrides": [
+        "HSA_OVERRIDE_GFX_VERSION=10.3.0"
+      ],
+      "fp64_native": true,
+      "reports": [
+        {
+          "categories": [
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 6,
+              "op": "add_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sub_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 6,
+              "op": "mul_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_d",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "add_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sub_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "mul_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_f",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_d",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_f",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_int_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_long_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floor_to_int",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floormod_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shl_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shr_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_add_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_mul_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_d_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_f_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "math_round_f32",
+              "total": 2075
+            }
+          ],
+          "contraction_detected": 0,
+          "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+          "elapsed_ms": 46,
+          "mode": "default+fp32crdsq",
+          "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+          "pass": true,
+          "source_hash": "506760815b550fe9"
+        },
+        {
+          "categories": [
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "add_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sub_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "mul_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_d",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_d",
+              "total": 2777
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "add_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sub_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "mul_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "div_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "sqrt_f",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "min_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "max_f",
+              "total": 2087
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_d",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "contract_f",
+              "total": 256
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_int_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "to_long_saturating",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floor_to_int",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "floormod_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_int",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shl_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "shr_int_masked",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_add_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "wrap_mul_u32",
+              "total": 2164
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_d_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "abs_f_signbit",
+              "total": 2075
+            },
+            {
+              "first_mismatch": null,
+              "mismatches": 0,
+              "nan_payload_diffs": 0,
+              "op": "math_round_f32",
+              "total": 2075
+            }
+          ],
+          "contraction_detected": 0,
+          "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+          "elapsed_ms": 45,
+          "mode": "opt-disable+fp32crdsq",
+          "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+          "pass": true,
+          "source_hash": "506760815b550fe9"
+        }
+      ],
+      "single_fp_config": 191
+    }
+  ],
+  "mad_build_contraction_detected": 0
+}

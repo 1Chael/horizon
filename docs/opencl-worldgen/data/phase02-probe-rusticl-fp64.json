@@ -1,0 +1,1037 @@
+{
+  "exact": [
+    {
+      "categories": [
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 51,
+          "op": "add_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 99,
+          "op": "sub_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 51,
+          "op": "mul_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": "case 12: a=0x0000000000000000 b=0x0000000000000001 got=0xfff8000000000000 want=0x0000000000000000",
+          "mismatches": 2181,
+          "nan_payload_diffs": 51,
+          "op": "div_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": "case 2: a=0x3ff0000000000000 b=0x0000000000000000 got=0x3ff0000004000000 want=0x3ff0000000000000",
+          "mismatches": 1045,
+          "nan_payload_diffs": 1,
+          "op": "sqrt_d",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": "case 12: a=0x0000000000000001 b=0x0000000000000001 got=0x0000000000000000 want=0x0000000000000002",
+          "mismatches": 4,
+          "nan_payload_diffs": 4,
+          "op": "add_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 4,
+          "op": "sub_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 171: a=0x00000000adea2b7e b=0x000000000e1b86b5 got=0x0000000080000000 want=0x0000000080008e44",
+          "mismatches": 26,
+          "nan_payload_diffs": 4,
+          "op": "mul_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 9: a=0x00000000c2f8f359 b=0x00000000c2f8f359 got=0x000000003f7fffff want=0x000000003f800000",
+          "mismatches": 225,
+          "nan_payload_diffs": 4,
+          "op": "div_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 12: a=0x0000000000000001 b=0x0000000000000000 got=0x0000000000000000 want=0x000000001a3504f3",
+          "mismatches": 107,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_f",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_d",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_f",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_int_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_long_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floor_to_int",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floormod_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shl_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shr_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_add_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_mul_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_d_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_f_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "math_round_f32",
+          "total": 2075
+        }
+      ],
+      "contraction_detected": 0,
+      "device_label": "rusticl / AMD Radeon Graphics (radeonsi, rembrandt, ACO, DRM 3.64, 7.3.0-2-cachyos-bore-lto)",
+      "elapsed_ms": 128,
+      "options": "-cl-std=CL1.2",
+      "pass": false,
+      "source_hash": "dda67c83a94fa336"
+    },
+    {
+      "categories": [
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "add_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 72,
+          "op": "sub_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "mul_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "div_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_d",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "add_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 1,
+          "op": "sub_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "mul_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 9: a=0x00000000c2f8f359 b=0x00000000c2f8f359 got=0x000000003f7fffff want=0x000000003f800000",
+          "mismatches": 177,
+          "nan_payload_diffs": 0,
+          "op": "div_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 33: a=0x00000000619d1cb8 b=0x0000000000000000 got=0x00000000508dcf9d want=0x00000000508dcf9e",
+          "mismatches": 103,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_f",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_d",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_f",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_int_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_long_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floor_to_int",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floormod_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shl_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shr_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_add_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_mul_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_d_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_f_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "math_round_f32",
+          "total": 2075
+        }
+      ],
+      "contraction_detected": 0,
+      "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+      "elapsed_ms": 57,
+      "options": "-cl-std=CL1.2",
+      "pass": false,
+      "source_hash": "dda67c83a94fa336"
+    },
+    {
+      "categories": [
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 6,
+          "op": "add_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "sub_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 6,
+          "op": "mul_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "div_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_d",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "add_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "sub_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "mul_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "div_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_f",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_d",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_f",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_int_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_long_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floor_to_int",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floormod_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shl_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shr_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_add_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_mul_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_d_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_f_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "math_round_f32",
+          "total": 2075
+        }
+      ],
+      "contraction_detected": 0,
+      "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+      "elapsed_ms": 49,
+      "options": "-cl-std=CL1.2",
+      "pass": true,
+      "source_hash": "dda67c83a94fa336"
+    }
+  ],
+  "mad_build_contraction_detected": 0,
+  "opt_disable_retry": [
+    {
+      "categories": [
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 51,
+          "op": "add_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 99,
+          "op": "sub_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 51,
+          "op": "mul_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": "case 12: a=0x0000000000000000 b=0x0000000000000001 got=0xfff8000000000000 want=0x0000000000000000",
+          "mismatches": 2181,
+          "nan_payload_diffs": 51,
+          "op": "div_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": "case 2: a=0x3ff0000000000000 b=0x0000000000000000 got=0x3ff0000004000000 want=0x3ff0000000000000",
+          "mismatches": 1045,
+          "nan_payload_diffs": 1,
+          "op": "sqrt_d",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": "case 12: a=0x0000000000000001 b=0x0000000000000001 got=0x0000000000000000 want=0x0000000000000002",
+          "mismatches": 4,
+          "nan_payload_diffs": 4,
+          "op": "add_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 4,
+          "op": "sub_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 171: a=0x00000000adea2b7e b=0x000000000e1b86b5 got=0x0000000080000000 want=0x0000000080008e44",
+          "mismatches": 26,
+          "nan_payload_diffs": 4,
+          "op": "mul_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 9: a=0x00000000c2f8f359 b=0x00000000c2f8f359 got=0x000000003f7fffff want=0x000000003f800000",
+          "mismatches": 225,
+          "nan_payload_diffs": 4,
+          "op": "div_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": "case 12: a=0x0000000000000001 b=0x0000000000000000 got=0x0000000000000000 want=0x000000001a3504f3",
+          "mismatches": 107,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_f",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_d",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_f",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_int_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_long_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floor_to_int",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floormod_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shl_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shr_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_add_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_mul_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_d_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_f_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "math_round_f32",
+          "total": 2075
+        }
+      ],
+      "contraction_detected": 0,
+      "device_label": "rusticl / AMD Radeon Graphics (radeonsi, rembrandt, ACO, DRM 3.64, 7.3.0-2-cachyos-bore-lto)",
+      "elapsed_ms": 28,
+      "options": "-cl-std=CL1.2 -cl-opt-disable",
+      "pass": false,
+      "source_hash": "dda67c83a94fa336"
+    },
+    {
+      "categories": [
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "add_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 72,
+          "op": "sub_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "mul_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "div_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_d",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_d",
+          "total": 2777
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "add_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 1,
+          "op": "sub_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "mul_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "div_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "sqrt_f",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "min_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "max_f",
+          "total": 2087
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_d",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "contract_f",
+          "total": 256
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_int_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "to_long_saturating",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floor_to_int",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "floormod_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_int",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shl_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "shr_int_masked",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_add_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "wrap_mul_u32",
+          "total": 2164
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_d_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "abs_f_signbit",
+          "total": 2075
+        },
+        {
+          "first_mismatch": null,
+          "mismatches": 0,
+          "nan_payload_diffs": 0,
+          "op": "math_round_f32",
+          "total": 2075
+        }
+      ],
+      "contraction_detected": 0,
+      "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+      "elapsed_ms": 33,
+      "options": "-cl-std=CL1.2 -cl-opt-disable",
+      "pass": true,
+      "source_hash": "dda67c83a94fa336"
+    }
+  ]
+}

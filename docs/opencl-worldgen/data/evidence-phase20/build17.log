@@ -1,0 +1,83 @@
+Wed 16 Dec 14:11:11 WIB 2026
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-prepare/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+25 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+   |
+warning: `horizon-prepare` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-theme/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+10 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+   |
+warning: `horizon-theme` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-bench/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+14 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+   |
+warning: `horizon-bench` (manifest) generated 1 warning
+   Compiling horizon-core v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-core)
+   Compiling worldgen-ocl v0.1.0 (/home/chael/Projects/horizon-fork/sunrise-latest/worldgen-ocl/crates/worldgen-ocl)
+   Compiling horizon-client-render v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-render)
+   Compiling horizon-client v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client)
+   Compiling horizon-world v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-world)
+   Compiling horizon-assets v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-assets)
+   Compiling horizon-shaders v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-shaders)
+   Compiling horizon-optifine v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-optifine)
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> crates/horizon-world/src/worldgen/gpu_adapter.rs:1067:13
+     |
+1067 |             drop(tx.send(key));
+     |             ^^^^^------------^
+     |                  |
+     |                  argument has type `std::result::Result<(), SendError<(usize, [usize; 3], [i32; 3], [i32; 3])>>`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1067 -             drop(tx.send(key));
+1067 +             let _ = tx.send(key);
+     |
+
+   Compiling horizon-client-core v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-core)
+   Compiling horizon-protocol v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-protocol)
+   Compiling horizon-items v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-items)
+   Compiling horizon-client-input v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-input)
+   Compiling horizon-command v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-command)
+   Compiling horizon-server-files v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-server-files)
+   Compiling horizon-client-lib v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-lib)
+warning: `horizon-world` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 8m 09s
+
+real	8m9.368s
+user	22m39.246s
+sys	0m13.688s
+Wed 16 Dec 14:19:20 WIB 2026

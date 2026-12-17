@@ -1,7 +1,7 @@
 //! The eight terrain-router fields used by Java Edition 26.3.
 use super::{DecodeError, Object, climate::ClimateSampler, density::DensityRegistry, required};
 use horizon_core::density::{
-    DensitySampler,
+    DensitySampler, ProviderSampler,
     graph::{CompileError, DensityCompiler, FunctionId},
 };
 use std::sync::Arc;
@@ -71,10 +71,27 @@ impl NoiseRouter {
     /// One compiler owns the cache namespace for every router field. Existing
     /// compiler samplers and cache IDs are reused rather than reset per root.
     pub fn compile(self, compiler: &mut DensityCompiler) -> Result<RouterSamplers, CompileError> {
+        // Per-pipeline provider (Phase 11.5) wins over the process-global
+        // registry.
+        let provider = compiler
+            .batch_provider()
+            .clone()
+            .or_else(horizon_core::density::density_batch_provider);
         let samplers = self
             .functions
             .iter()
-            .map(|id| compiler.get_sampler(*id))
+            .zip(RouterField::ALL.iter())
+            .map(|(id, field)| {
+                compiler
+                    .get_sampler(*id)
+                    .map(|sampler| -> Arc<dyn DensitySampler> {
+                        Arc::new(ProviderSampler::new_with_provider(
+                            sampler,
+                            field.name(),
+                            provider.clone(),
+                        ))
+                    })
+            })
             .collect::<Result<Vec<_>, _>>()?
             .try_into()
             .expect("one sampler for each of eight router fields");

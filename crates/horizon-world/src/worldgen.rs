@@ -43,6 +43,74 @@ pub mod generator;
 mod generator_blocks;
 mod generator_decoration;
 mod generator_structures;
+#[cfg(feature = "opencl-worldgen")]
+pub mod gpu_adapter;
+/// Compiled-out stubs (feature off, the default): every name the client
+/// calls exists with a neutral value and **no OpenCL surface at all** -
+/// no ICD loader is ever loaded and no probe child can be spawned.
+#[cfg(not(feature = "opencl-worldgen"))]
+pub mod gpu_adapter {
+    /// The lane is never enabled when compiled out.
+    pub fn gpu_pipeline_enabled() -> bool {
+        false
+    }
+    /// No-op entry hook; returns false (nothing enabled).
+    pub fn init_from_env() -> bool {
+        false
+    }
+    /// Startup settings are irrelevant when compiled out.
+    pub fn apply_startup_settings(_enabled: bool, _mode: &str) {}
+    /// No providers to shut down.
+    pub fn shutdown_all_providers() {}
+    /// Nothing enabled.
+    pub fn set_all_enabled(_enabled: bool) -> usize {
+        0
+    }
+    /// Device label is absent.
+    pub fn device_label() -> Option<&'static str> {
+        None
+    }
+    /// Zeroed playtest counters.
+    pub fn playtest_stats() -> (u64, u64, u64, u64, u64, u64) {
+        (0, 0, 0, 0, 0, 0)
+    }
+    /// No kernels ran.
+    pub fn playtest_kernel_stats() -> Vec<(String, u64, u64, u128, u128)> {
+        Vec::new()
+    }
+    /// Nothing pending.
+    pub fn playtest_pending() -> (u64, u64, u64) {
+        (0, 0, 0)
+    }
+    /// Zeroed runtime aggregates.
+    pub fn playtest_runtime_stats() -> (u64, u64, u64, u64, u64, u64) {
+        (0, 0, 0, 0, 0, 0)
+    }
+    /// Empty cache stats.
+    pub fn playtest_cache_stats() -> (u64, u64) {
+        (0, 0)
+    }
+    /// Cache cap for the table line.
+    pub fn cache_cap_bytes_for_table() -> usize {
+        0
+    }
+    /// No program-cache counters.
+    pub fn playtest_cache_counters() -> (u64, u64, u64) {
+        (0, 0, 0)
+    }
+    /// No wasted completions.
+    pub fn playtest_wasted() -> u64 {
+        0
+    }
+    /// CPU frequency table is still useful without the lane.
+    pub fn cpu_freq_table() -> String {
+        "n/a (feature off)".to_string()
+    }
+    /// Thread table is still useful without the lane.
+    pub fn thread_cpu_table() -> String {
+        "n/a (feature off)".to_string()
+    }
+}
 pub mod height_provider;
 pub mod iceberg;
 pub mod live;

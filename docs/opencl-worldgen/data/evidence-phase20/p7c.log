@@ -1,0 +1,5 @@
+P7C {"label": "off", "seconds": 90, "frames": 7751, "avg_ms": 11.608, "generated": 10412, "worker_cpu_pct": 605.0, "other_cpu_pct": 82.0, "drv_cpu_pct": null, "cpu_ms_per_chunk": 5938, "guard": []}
+P7C {"label": "auto", "seconds": 90, "frames": 7451, "avg_ms": 12.075, "generated": 10449, "worker_cpu_pct": 549.0, "other_cpu_pct": 95.0, "drv_cpu_pct": 13.0, "cpu_ms_per_chunk": 5547, "guard": []}
+P7C {"label": "off", "seconds": 90, "frames": 7753, "avg_ms": 11.605, "generated": 10451, "worker_cpu_pct": 609.0, "other_cpu_pct": 81.0, "drv_cpu_pct": null, "cpu_ms_per_chunk": 5942, "guard": []}
+P7C {"label": "auto", "seconds": 90, "frames": 7506, "avg_ms": 11.988, "generated": 10155, "worker_cpu_pct": 416.0, "other_cpu_pct": 88.0, "drv_cpu_pct": 14.0, "cpu_ms_per_chunk": 4467, "guard": []}
+P7C DONE

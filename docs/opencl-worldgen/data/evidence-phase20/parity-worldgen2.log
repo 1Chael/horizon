@@ -1,0 +1,6 @@
+Building probes...
+Probes built in 0s.
+Running 1 harnesses, 4 at a time here...
+PASS worldgen 126s
+
+1 passed, 0 failed in 2.1 min.

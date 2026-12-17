@@ -1,0 +1,99 @@
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-prepare/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+25 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+   |
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-theme/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+10 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+   |
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-bench/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+14 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+   |
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more information. ===
+identity check: 9 chunks identical
+warmup-gpu threads=1 round=0 chunks_s=21.6
+cpu threads=1 round=0 chunks_s=119.1
+gpu threads=1 round=0 chunks_s=68.6
+gpu threads=1 round=0 chunks_s=68.5
+cpu threads=1 round=0 chunks_s=131.0
+cpu threads=1 round=0 chunks_s=131.7
+gpu threads=1 round=0 chunks_s=68.0
+gpu threads=1 round=0 chunks_s=67.4
+cpu threads=1 round=0 chunks_s=131.3
+cpu threads=1 round=0 chunks_s=131.9
+gpu threads=1 round=0 chunks_s=67.5
+gpu threads=1 round=0 chunks_s=68.1
+cpu threads=1 round=0 chunks_s=131.3
+cpu threads=1 round=0 chunks_s=131.4
+gpu threads=1 round=0 chunks_s=68.0
+gpu threads=1 round=0 chunks_s=67.8
+cpu threads=1 round=0 chunks_s=131.1
+BENCH threads=1 cpu_chunks_s=131.3 (iqr 0.6) gpu_chunks_s=68.0 (iqr 0.7) speedup=0.518
+warmup-gpu threads=4 round=0 chunks_s=147.0
+cpu threads=4 round=0 chunks_s=487.7
+gpu threads=4 round=0 chunks_s=143.3
+gpu threads=4 round=0 chunks_s=144.3
+cpu threads=4 round=0 chunks_s=492.9
+cpu threads=4 round=0 chunks_s=491.6
+gpu threads=4 round=0 chunks_s=145.3
+gpu threads=4 round=0 chunks_s=142.7
+cpu threads=4 round=0 chunks_s=490.3
+cpu threads=4 round=0 chunks_s=490.5
+gpu threads=4 round=0 chunks_s=138.8
+gpu threads=4 round=0 chunks_s=145.6
+cpu threads=4 round=0 chunks_s=495.9
+cpu threads=4 round=0 chunks_s=489.5
+gpu threads=4 round=0 chunks_s=143.6
+gpu threads=4 round=0 chunks_s=148.0
+cpu threads=4 round=0 chunks_s=487.1
+BENCH threads=4 cpu_chunks_s=490.5 (iqr 3.4) gpu_chunks_s=144.3 (iqr 2.3) speedup=0.294
+warmup-gpu threads=12 round=0 chunks_s=141.7
+cpu threads=12 round=0 chunks_s=809.9
+gpu threads=12 round=0 chunks_s=144.8
+gpu threads=12 round=0 chunks_s=142.3
+cpu threads=12 round=0 chunks_s=786.2
+cpu threads=12 round=0 chunks_s=792.8
+gpu threads=12 round=0 chunks_s=146.1
+gpu threads=12 round=0 chunks_s=149.1
+cpu threads=12 round=0 chunks_s=812.9
+cpu threads=12 round=0 chunks_s=778.5
+gpu threads=12 round=0 chunks_s=147.3
+gpu threads=12 round=0 chunks_s=147.2
+cpu threads=12 round=0 chunks_s=801.0
+cpu threads=12 round=0 chunks_s=802.4
+gpu threads=12 round=0 chunks_s=145.5
+gpu threads=12 round=0 chunks_s=142.5
+cpu threads=12 round=0 chunks_s=807.6
+BENCH threads=12 cpu_chunks_s=802.4 (iqr 17.1) gpu_chunks_s=146.1 (iqr 2.5) speedup=0.182
+counters: final_calls=3284 final_served=1738 final_declined_dynamic=0 final_declined_fill_false=0 served=2488 volume_calls=73111 declined_dynamic=0 declined_no_provider=34451 declined_fill_false=36172 shadow_compared=0 shadow_mismatched=0

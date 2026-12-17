@@ -1,0 +1,59 @@
+[gpu] sent pregen start 256
+[gpu +    2071ms] [wgoCL] skip rusticl / AMD Radeon Graphics (radeonsi, rembrandt, ACO, DRM 3.64, 7.3.0-2-cachyos-bore-lto): no cl_khr_fp64 and no OpenCL 3.x double support; CL_FP_ROUND_TO_NEAREST absent; CL_FP_DENORM 
+[gpu +    2072ms] [wgoCL] OpenCL worldgen ON (exact-or-off; slower than CPU on the test machine — throwaway worlds only)
+[gpu +    2072ms] [wgoCL] platform: AMD Accelerated Parallel Processing (OpenCL 2.1 AMD-APP.dbg (3581.0))
+[gpu +    2072ms] [wgoCL] device: gfx1030 | driver 3581.0 (HSA1.1,LC) | OpenCL OpenCL 2.0
+[gpu +    2072ms] [wgoCL] mode: Force | options: -cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt | max_wait_ms: 50 | cpu_cost_ms: 3.39
+[gpu +    2072ms] [wgoCL] fp64: true | compute_units: 3 | global_mem_mb: 16384 | host_unified: true
+[gpu +    2072ms] [wgoCL] env overrides: HSA_OVERRIDE_GFX_VERSION=10.3.0
+[gpu +    2072ms] [wgoCL] tiers: Tier0 leaves + Tier1a graph + Tier1b segmented (mono, device fill)
+[gpu +    2072ms] [wgoCL] governor: WGOCL_GUARD=off|warn|shed (default auto=shed, force=warn: lane stays on); async shed on EWMA>25ms with backlog>=32
+[gpu +    2072ms] [wgoCL] note: another OpenCL app on this GPU makes timing meaningless — close it before timing runs
+[gpu +    2373ms] [wgoCL] first-contact probe (child): validated mode=default+fp32crdsq
+[gpu +    3077ms] [18:06:38] [Server thread/INFO]: System chat: Pregenerating 1089 chunks of minecraft:overworld: a square of radius 256 around -32 0
+[gpu +    8082ms] [18:06:43] [Server thread/INFO]: Pregenerating minecraft:overworld: 396 of 1089 chunks (36.4%), 79.1 chunks/s, 9s left
+[gpu +    8832ms] [wgoCL] pregen finish summary:
+[gpu +    8834ms] [wgoCL] pregen log written: /home/chael/Projects/horizon-fork/horizon/.scratch/p8-empty-cache/wgo-logs/pregen-minecraft_overworld-r16-1089.json
+[gpu +    8834ms] [18:06:44] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 1089 of 1089 chunks (100.0%), 189.2 chunks/s, nothing left
+[gpu] done=True wall_s=9.5 exit=0 log=/home/chael/Projects/horizon-fork/horizon/.scratch/p8-empty-cache/run.log
+P8 empty-cache: env={'WGOCL_PROGRAM_CACHE': '/home/chael/Projects/horizon-fork/horizon/.scratch/p8-cache', 'WGOCL_ENABLED': '1', 'WGOCL_MODE': 'force'}
+    first: [wgoCL] skip rusticl / AMD Radeon Graphics (radeonsi, rembrandt, ACO, DRM 3.64, 7.3.0-2-cachyos-bore-lto): no cl_khr_fp64 and no OpenCL 3.x double support; CL_FP_ROUND_TO_NEAREST a
+    last:  
+[gpu] sent pregen start 256
+[gpu +    2304ms] [18:06:47] [Server thread/INFO]: System chat: Pregenerating 1089 chunks of minecraft:overworld: a square of radius 256 around -32 0
+[gpu +    6261ms] [wgoCL] pregen finish summary:
+[gpu +    6261ms] [wgoCL] pregen log written: /home/chael/Projects/horizon-fork/horizon/.scratch/p8-zero-devices/wgo-logs/pregen-minecraft_overworld-r16-1089.json
+[gpu +    6262ms] [18:06:51] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 1089 of 1089 chunks (100.0%), 275.3 chunks/s, nothing left
+[gpu] done=True wall_s=6.8 exit=0 log=/home/chael/Projects/horizon-fork/horizon/.scratch/p8-zero-devices/run.log
+P8 zero-devices: env={'OCL_ICD_VENDORS': '/nonexistent-icd-dir', 'WGOCL_ENABLED': '1', 'WGOCL_MODE': 'force'}
+    first: (none)
+    last:  
+[gpu] sent pregen start 256
+[gpu +    1457ms] [18:06:53] [Server thread/INFO]: System chat: Pregenerating 1089 chunks of minecraft:overworld: a square of radius 256 around -32 0
+[gpu +    5914ms] [wgoCL] pregen finish summary:
+[gpu +    5915ms] [wgoCL] pregen log written: /home/chael/Projects/horizon-fork/horizon/.scratch/p8-icd-missing-lib/wgo-logs/pregen-minecraft_overworld-r16-1089.json
+[gpu +    5916ms] [18:06:57] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 1089 of 1089 chunks (100.0%), 244.4 chunks/s, nothing left
+[gpu] done=True wall_s=6.4 exit=0 log=/home/chael/Projects/horizon-fork/horizon/.scratch/p8-icd-missing-lib/run.log
+P8 icd-missing-lib: env={'OCL_ICD_VENDORS': '/home/chael/Projects/horizon-fork/horizon/.scratch/p8-icd-empty', 'WGOCL_ENABLED': '1', 'WGOCL_MODE': 'force'}
+    first: (none)
+    last:  
+[gpu] sent pregen start 256
+[gpu +    1263ms] [18:06:59] [Server thread/INFO]: System chat: Pregenerating 1089 chunks of minecraft:overworld: a square of radius 256 around -32 0
+[gpu +    4819ms] [wgoCL] pregen finish summary:
+[gpu +    4820ms] [wgoCL] pregen log written: /home/chael/Projects/horizon-fork/horizon/.scratch/p8-setting-off/wgo-logs/pregen-minecraft_overworld-r16-1089.json
+[gpu +    4820ms] [18:07:02] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 1089 of 1089 chunks (100.0%), 306.3 chunks/s, nothing left
+[gpu] done=True wall_s=5.3 exit=0 log=/home/chael/Projects/horizon-fork/horizon/.scratch/p8-setting-off/run.log
+P8 setting-off: env={'WGOCL_ENABLED': '1', 'WGOCL_MODE': 'off'}
+    first: (none)
+    last:  
+[cpu] sent pregen start 256
+[cpu +    1488ms] [18:07:04] [Server thread/INFO]: System chat: Pregenerating 1089 chunks of minecraft:overworld: a square of radius 256 around -32 0
+[cpu +    5845ms] [wgoCL] pregen finish summary:
+[cpu +    5845ms] [wgoCL] pregen log written: /home/chael/Projects/horizon-fork/horizon/.scratch/p8-kill-switch/wgo-logs/pregen-minecraft_overworld-r16-1089.json
+[cpu +    5845ms] [18:07:09] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 1089 of 1089 chunks (100.0%), 250.0 chunks/s, nothing left
+[cpu] done=True wall_s=6.4 exit=0 log=/home/chael/Projects/horizon-fork/horizon/.scratch/p8-kill-switch/run.log
+P8 kill-switch: env={'WGOCL_ENABLED': '0', 'WGOCL_MODE': 'force'}
+    first: (none)
+    last:  
+P8 two-process done: {'a': False, 'b': False}
+P8 cache files=36 invalid=0

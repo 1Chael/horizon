@@ -1,0 +1,74 @@
+diff --git a/crates/horizon-world/src/worldgen/generator.rs b/crates/horizon-world/src/worldgen/generator.rs
+index 7b41d86f2e4..30b9e90f81a 100644
+--- a/crates/horizon-world/src/worldgen/generator.rs
++++ b/crates/horizon-world/src/worldgen/generator.rs
+@@ -1109,6 +1109,16 @@ where
+             seed,
+             settings.legacy,
+         )?;
++        // Per-pipeline GPU batch provider (Phase 11.5, OpenCL tier):
++        // cached per (settings content, seed); `None` unless enabled
++        // via `gpu_adapter::init_from_env`/`WGOCL_ENABLED`.
++        #[cfg(feature = "opencl-worldgen")]
++        library.set_batch_provider(super::gpu_adapter::provider_for_data(
++            &data.noises,
++            &data.densities,
++            &settings_json.to_string(),
++            seed,
++        ));
+         let router = library.compile_router(router)?;
+         let debug_density = debug_functions
+             .into_iter()
+@@ -2399,6 +2409,11 @@ trait SeededPipeline: Send + Sync {
+         worker: &mut WorkerState,
+         pos: ChunkPos,
+     ) -> Result<ProtoChunk, GeneratorError>;
++    /// Start `pos`'s final-density volume ahead of need (Phase 11.5
++    /// async look-ahead). Default: no-op. Must not change results.
++    fn prefetch_density(&self, pos: ChunkPos) {
++        let _ = pos;
++    }
+     fn decorate(
+         &self,
+         worker: &mut WorkerState,
+@@ -2493,6 +2508,25 @@ where
+     ) -> Result<ProtoChunk, GeneratorError> {
+         Pipeline::generate(self, worker, pos)
+     }
++    fn prefetch_density(&self, pos: ChunkPos) {
++        // The exact block volume `generate_with_context` samples for
++        // final density (sizes [16, noise_height, 16] at the chunk
++        // origin, step 1). Blended/bearded chunks decline in the
++        // wrapper at fill time; an unused prefetch just expires.
++        if let Ok(volume) = DensityVolume::new(
++            [16, self.settings.noise_height, 16],
++            [
++                pos.x.wrapping_shl(4),
++                self.settings.noise_min_y,
++                pos.z.wrapping_shl(4),
++            ],
++            [1; 3],
++        ) {
++            self.router
++                .get(RouterField::FinalDensity)
++                .prefetch_volume(volume);
++        }
++    }
+     fn decorate(
+         &self,
+         worker: &mut WorkerState,
+@@ -3618,6 +3652,14 @@ impl GeneratorWorker {
+         self.state.timings.chunks += 1;
+         result
+     }
++    /// Hint that `pos` will be generated soon: starts its
++    /// final-density volume on the GPU provider ahead of
++    /// [`Self::generate_proto`] (Phase 11.5 async look-ahead). No-op
++    /// without an enabled provider; results are bit-identical either
++    /// way.
++    pub fn prefetch_proto(&self, pos: ChunkPos) {
++        self.pipeline.prefetch_density(pos);
++    }
+     /// Noise/aquifer surface and its material rule, without chunks, structures or features.
+     pub fn surface_sample(&mut self, x: i32, z: i32) -> Option<SurfaceSample> {
+         self.pipeline.surface_sample(&mut self.state, x, z, None)

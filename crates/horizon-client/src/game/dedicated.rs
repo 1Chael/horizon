@@ -362,8 +362,24 @@ pub(super) fn preflight(options: &mut Options) -> Result<bool> {
         .raw
         .get(horizon_client::command::vanilla::PREGEN_PROPERTY)
         .is_some_and(|v| v.trim().eq_ignore_ascii_case("true"))
+        || std::env::var_os("WGOCL_PREGEN").is_some()
     {
         horizon_client::command::vanilla::set_horizon_commands(true);
+    }
+    // OpenCL worldgen mode from server.properties (Phase 17 B5):
+    // `wgocl-mode=off|auto|force` (force dev-only), read once here.
+    // Env WGOCL_MODE/WGOCL_ENABLED still win (dev knobs).
+    if std::env::var_os("WGOCL_MODE").is_none()
+        && let Some(value) = props.raw.get("wgocl-mode")
+    {
+        let dev = std::env::var_os("WGOCL_DEV").is_some();
+        let (enabled, effective) = match value.trim() {
+            "off" => (false, "off"),
+            "force" if dev => (true, "force"),
+            _ => (true, "auto"),
+        };
+        horizon_world::worldgen::gpu_adapter::apply_startup_settings(enabled, effective);
+        let _ = horizon_world::worldgen::gpu_adapter::init_from_env();
     }
     props.store(&settings)?;
     let eula_file = PathBuf::from("eula.txt");

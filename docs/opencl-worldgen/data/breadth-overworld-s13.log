@@ -1,0 +1,6 @@
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more information. ===
+gpu_adapter fill_volume root=final_density declined: GPU provider failed, CPU fallback required: provider timeout
+seed 13 dimension minecraft:overworld: 123 chunks compared, cumulative mismatches 0
+counters: final_calls=664 final_served=0 final_declined_dynamic=17 final_declined_fill_false=315 served=96 volume_calls=5702 declined_dynamic=51 declined_no_provider=2851 declined_fill_false=2704 shadow_compared=0 shadow_mismatched=0 eligible=315 served_fraction=0.000
+L3 FAIL: mismatches=0 served_fraction=0.000 shadow_compared=0
+corrupted double-linked list

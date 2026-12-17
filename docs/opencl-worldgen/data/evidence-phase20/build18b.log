@@ -1,0 +1,90 @@
+Wed 16 Dec 18:53:26 WIB 2026
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-prepare/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+25 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+   |
+warning: `horizon-prepare` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-theme/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+10 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+   |
+warning: `horizon-theme` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-bench/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+14 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+   |
+warning: `horizon-bench` (manifest) generated 1 warning
+   Compiling horizon-world v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-world)
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> crates/horizon-world/src/worldgen/gpu_adapter.rs:1094:13
+     |
+1094 |             drop(tx.send(key));
+     |             ^^^^^------------^
+     |                  |
+     |                  argument has type `std::result::Result<(), SendError<(usize, [usize; 3], [i32; 3], [i32; 3])>>`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1094 -             drop(tx.send(key));
+1094 +             let _ = tx.send(key);
+     |
+
+warning: unused return value of `Provider::set_enabled` that must be used
+    --> crates/horizon-world/src/worldgen/gpu_adapter.rs:1605:9
+     |
+1605 |         self.inner.set_enabled(false);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+     |
+1605 |         let _ = self.inner.set_enabled(false);
+     |         +++++++
+
+   Compiling horizon-client-core v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-core)
+   Compiling horizon-protocol v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-protocol)
+   Compiling horizon-items v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-items)
+   Compiling horizon-client-input v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-input)
+   Compiling horizon-command v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-command)
+   Compiling horizon-server-files v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-server-files)
+   Compiling horizon-client-render v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-render)
+   Compiling horizon-client-lib v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client-lib)
+   Compiling horizon-client v0.1.0 (/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/crates/horizon-client)
+warning: `horizon-world` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 8m 15s
+
+real	8m15.351s
+user	21m36.211s
+sys	0m13.126s
+Wed 16 Dec 19:01:41 WIB 2026

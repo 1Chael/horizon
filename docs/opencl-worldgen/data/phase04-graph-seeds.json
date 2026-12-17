@@ -1,0 +1,3868 @@
+{
+  "dumps": [
+    {
+      "legacy": false,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 519,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 186,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1251,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 968,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 491,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 186,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1243,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 972,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 943,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 223,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1462,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1015,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 590,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 194,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1301,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 972,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "router.depth",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 534,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 190,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1265,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 976,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 215 surface",
+            "node 217 interpolated (Tier 1b)"
+          ],
+          "root": "router.chunk_surface_level",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset",
+            "node 263 interpolated (Tier 1b)",
+            "node 266 worldfield Beardifier",
+            "node 81 interpolated (Tier 1b)",
+            "node 89 interpolated (Tier 1b)",
+            "node 92 interpolated (Tier 1b)",
+            "node 96 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 179,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 152,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 989,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 942,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.barrier",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 179,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 149,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 974,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 945,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_floodedness",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 177,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 151,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 986,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 930,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_spread",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 178,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 150,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 987,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 945,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.lava",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "aquifer.exclusion",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 215 surface"
+          ],
+          "root": "aquifer.surface_level",
+          "supported": false
+        }
+      ],
+      "seed": 0,
+      "settings": "minecraft:overworld"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "reasons": [
+            "node 465 noise 23 tables unavailable"
+          ],
+          "root": "router.temperature",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 466 noise 24 tables unavailable"
+          ],
+          "root": "router.vegetation",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 137,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 144,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 952,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 922,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 27,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 266 worldfield Beardifier",
+            "node 475 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 0,
+      "settings": "minecraft:nether"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 30,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands"
+          ],
+          "root": "router.erosion",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands",
+            "node 266 worldfield Beardifier",
+            "node 473 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 0,
+      "settings": "minecraft:end"
+    },
+    {
+      "legacy": false,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 483,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 188,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1206,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 977,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 485,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 188,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1200,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 976,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 949,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 222,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1425,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1005,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 592,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 200,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1271,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 980,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "router.depth",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 538,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 193,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1223,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 983,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 215 surface",
+            "node 217 interpolated (Tier 1b)"
+          ],
+          "root": "router.chunk_surface_level",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset",
+            "node 263 interpolated (Tier 1b)",
+            "node 266 worldfield Beardifier",
+            "node 81 interpolated (Tier 1b)",
+            "node 89 interpolated (Tier 1b)",
+            "node 92 interpolated (Tier 1b)",
+            "node 96 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 180,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 150,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1000,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 936,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.barrier",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 180,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 151,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 975,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 952,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_floodedness",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 180,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 151,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 973,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 937,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_spread",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 180,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 151,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 982,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 930,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.lava",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "aquifer.exclusion",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 215 surface"
+          ],
+          "root": "aquifer.surface_level",
+          "supported": false
+        }
+      ],
+      "seed": 1,
+      "settings": "minecraft:overworld"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "reasons": [
+            "node 465 noise 23 tables unavailable"
+          ],
+          "root": "router.temperature",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 466 noise 24 tables unavailable"
+          ],
+          "root": "router.vegetation",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 27,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 27,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 27,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 266 worldfield Beardifier",
+            "node 475 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 1,
+      "settings": "minecraft:nether"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 27,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands"
+          ],
+          "root": "router.erosion",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands",
+            "node 266 worldfield Beardifier",
+            "node 473 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 1,
+      "settings": "minecraft:end"
+    },
+    {
+      "legacy": false,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 484,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 188,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1189,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 985,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 486,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 188,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1194,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 993,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 949,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 224,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1435,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1008,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 590,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 198,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1269,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 981,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "router.depth",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 536,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 192,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1223,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 984,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 215 surface",
+            "node 217 interpolated (Tier 1b)"
+          ],
+          "root": "router.chunk_surface_level",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset",
+            "node 263 interpolated (Tier 1b)",
+            "node 266 worldfield Beardifier",
+            "node 81 interpolated (Tier 1b)",
+            "node 89 interpolated (Tier 1b)",
+            "node 92 interpolated (Tier 1b)",
+            "node 96 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 179,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 150,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 984,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 933,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.barrier",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 179,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 152,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 971,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 940,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_floodedness",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 179,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 150,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 971,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 922,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_spread",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 181,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 150,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 965,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 933,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.lava",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "aquifer.exclusion",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 215 surface"
+          ],
+          "root": "aquifer.surface_level",
+          "supported": false
+        }
+      ],
+      "seed": 2,
+      "settings": "minecraft:overworld"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "reasons": [
+            "node 465 noise 23 tables unavailable"
+          ],
+          "root": "router.temperature",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 466 noise 24 tables unavailable"
+          ],
+          "root": "router.vegetation",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 27,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 266 worldfield Beardifier",
+            "node 475 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 2,
+      "settings": "minecraft:nether"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands"
+          ],
+          "root": "router.erosion",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 30,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 7,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands",
+            "node 266 worldfield Beardifier",
+            "node 473 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 2,
+      "settings": "minecraft:end"
+    },
+    {
+      "legacy": false,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 485,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 188,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1190,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 965,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 486,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 189,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1186,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 979,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 948,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 225,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1453,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1043,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 591,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 198,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1261,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 980,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "router.depth",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 535,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 192,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 1230,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 986,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 215 surface",
+            "node 217 interpolated (Tier 1b)"
+          ],
+          "root": "router.chunk_surface_level",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset",
+            "node 263 interpolated (Tier 1b)",
+            "node 266 worldfield Beardifier",
+            "node 81 interpolated (Tier 1b)",
+            "node 89 interpolated (Tier 1b)",
+            "node 92 interpolated (Tier 1b)",
+            "node 96 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 178,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 152,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 981,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 929,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.barrier",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 182,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 152,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 975,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 932,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_floodedness",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 181,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 151,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 970,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 932,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.fluid_level_spread",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 179,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 152,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 974,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 931,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "aquifer.lava",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 158 worldfield BlendAlpha",
+            "node 159 worldfield BlendOffset"
+          ],
+          "root": "aquifer.exclusion",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 215 surface"
+          ],
+          "root": "aquifer.surface_level",
+          "supported": false
+        }
+      ],
+      "seed": 3,
+      "settings": "minecraft:overworld"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "reasons": [
+            "node 465 noise 23 tables unavailable"
+          ],
+          "root": "router.temperature",
+          "supported": false
+        },
+        {
+          "reasons": [
+            "node 466 noise 24 tables unavailable"
+          ],
+          "root": "router.vegetation",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.erosion",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 30,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 266 worldfield Beardifier",
+            "node 475 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 3,
+      "settings": "minecraft:nether"
+    },
+    {
+      "legacy": true,
+      "roots": [
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.temperature",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 30,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.vegetation",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.continents",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands"
+          ],
+          "root": "router.erosion",
+          "supported": false
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 9,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 29,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.depth",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.ridges",
+          "supported": true
+        },
+        {
+          "devices": [
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "AMD Accelerated Parallel Processing / gfx1030",
+              "elapsed_ms": 8,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "default+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            },
+            {
+              "device_label": "Portable Computing Language / cpu-haswell-AMD Ryzen 5 6600H with Radeon Graphics",
+              "elapsed_ms": 28,
+              "first_mismatch": null,
+              "mismatches": 0,
+              "mode": "opt-disable+fp32crdsq",
+              "options": "-cl-std=CL1.2 -cl-opt-disable -cl-fp32-correctly-rounded-divide-sqrt",
+              "total": 9
+            }
+          ],
+          "reasons": [],
+          "root": "router.chunk_surface_level",
+          "supported": true
+        },
+        {
+          "reasons": [
+            "node 10 slice",
+            "node 11 endislands",
+            "node 266 worldfield Beardifier",
+            "node 473 interpolated (Tier 1b)"
+          ],
+          "root": "router.final_density",
+          "supported": false
+        }
+      ],
+      "seed": 3,
+      "settings": "minecraft:end"
+    }
+  ]
+}

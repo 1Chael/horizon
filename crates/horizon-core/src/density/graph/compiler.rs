@@ -45,6 +45,10 @@ pub struct DensityCompiler {
     prepared: HashMap<FunctionId, FunctionId>,
     next_cache: usize,
     context: Option<seeded::SeededContext>,
+    /// Per-pipeline batch provider for sampler wrappers compiled by
+    /// router/aquifer `compile` (Phase 11.5). `None` falls back to the
+    /// process-global registry at wrap time.
+    batch_provider: Option<Arc<dyn crate::density::DensityBatchProvider>>,
 }
 impl DensityCompiler {
     pub fn new(graph: DensityGraph) -> Self {
@@ -54,7 +58,24 @@ impl DensityCompiler {
             prepared: HashMap::new(),
             next_cache: 0,
             context: None,
+            batch_provider: None,
         }
+    }
+
+    /// Set the per-pipeline batch provider used by wrappers compiled
+    /// from this compiler's router/aquifer roots (Phase 11.5). Must be
+    /// called before those roots are compiled to take effect.
+    pub fn set_batch_provider(
+        &mut self,
+        provider: Option<Arc<dyn crate::density::DensityBatchProvider>>,
+    ) {
+        self.batch_provider = provider;
+    }
+
+    /// The per-pipeline batch provider, if injected.
+    #[must_use]
+    pub fn batch_provider(&self) -> &Option<Arc<dyn crate::density::DensityBatchProvider>> {
+        &self.batch_provider
     }
     pub fn new_seeded(graph: DensityGraph, seed: i64, use_legacy_random: bool) -> Self {
         let mut compiler = Self::new(graph);

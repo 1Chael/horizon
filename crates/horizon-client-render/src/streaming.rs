@@ -103,6 +103,10 @@ pub trait ChunkGenerator: Send + Sync + 'static {
     /// caches the workers share, which only spare work for chunks generated
     /// next to each other in a run. Results do not change.
     fn all_idle(&self) {}
+    /// Start-ahead hint (Phase 13 feeder): chunk (`x`, `z`) will be
+    /// generated soon; implementations may overlap its density work.
+    /// Must not change results. Default: no-op.
+    fn prefetch(&self, _worker: &Self::Worker, _x: i32, _z: i32) {}
     fn proto(&self, worker: &mut Self::Worker, x: i32, z: i32) -> Proto;
     fn decorates(&self) -> bool {
         false
@@ -834,6 +838,29 @@ impl<G: ChunkGenerator> Source for Jobs<G> {
             Job::Mesh(..) => "stream.mesh",
             _ => "stream.other",
         });
+        // Feeder-ahead (Phase 13.1): peek upcoming Generate jobs in
+        // the queue and start their density volumes now, so the GPU
+        // lane works while this worker runs the current job. Peeking
+        // is capped (`WGOCL_LOOKAHEAD`, default 64) and deduped in
+        // the provider cache; results are identical either way.
+        let ahead: Vec<(i32, i32)> = if wgo_feeder_enabled() && wgo_peek_turn() {
+            let queue = self.shared.queue.lock().unwrap();
+            // Feeder order must equal worker pickup order (Phase 16.1-A):
+            // BinaryHeap::iter yields storage order, not pop order, so
+            // sort by the same Ord the heap pops with (most urgent first).
+            let mut queued: Vec<&Queued> = queue.iter().collect();
+            queued.sort_unstable_by(|a, b| b.cmp(a));
+            queued
+                .iter()
+                .filter_map(|q| match q.job {
+                    Job::Generate(x, z) => Some((x, z)),
+                    _ => None,
+                })
+                .take(wgo_lookahead())
+                .collect()
+        } else {
+            Vec::new()
+        };
         let done = self.locals.with(
             worker,
             || {
@@ -844,7 +871,12 @@ impl<G: ChunkGenerator> Source for Jobs<G> {
                     mesh_scratch: MeshScratch::default(),
                 }
             },
-            |local| self.run_job(job.job, local),
+            |local| {
+                for (x, z) in &ahead {
+                    self.generator.prefetch(&local.worker, *x, *z);
+                }
+                self.run_job(job.job, local)
+            },
         );
         if let Some((kind, started)) = started {
             // A generation job that found the column saved loaded it.
@@ -2087,7 +2119,17 @@ impl Streaming {
             decorates: self.decorates,
             remote: self.remote,
         };
-        if let Some(wanted) = self.generation_scan.candidates(input, workers * 3) {
+        // Feeder depth (Phase 13.1): queue jobs further ahead than
+        // the worker count needs so Jobs::run's peek can submit
+        // density work well before generation starts. Queue entries
+        // are positions only; protos allocate when jobs run.
+        let capacity = workers * 3
+            + if wgo_feeder_enabled() {
+                wgo_lookahead()
+            } else {
+                0
+            };
+        if let Some(wanted) = self.generation_scan.candidates(input, capacity) {
             for (_, x, z) in wanted {
                 self.generating.insert((x, z));
                 self.submit(Some((x, z)), 0, Job::Generate(x, z));
@@ -4338,4 +4380,45 @@ mod cover_tests {
             );
         }
     }
+}
+
+/// Feeder enabled when the OpenCL tier is enabled (Phase 13.1).
+fn wgo_feeder_enabled() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(horizon_world::worldgen::gpu_adapter::gpu_pipeline_enabled)
+}
+
+/// Feeder look-ahead distance in queued chunks (`WGOCL_LOOKAHEAD`,
+/// default 64).
+fn wgo_lookahead() -> usize {
+    static LOOKAHEAD: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *LOOKAHEAD.get_or_init(|| {
+        std::env::var("WGOCL_LOOKAHEAD")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(64)
+    })
+}
+
+/// Feeder peek throttle (Phase 13): only one worker peeks per 100ms
+/// window — independent peeks from every worker mostly re-checked
+/// positions the provider cache already dedups, and contended the
+/// shared queue lock.
+fn wgo_peek_turn() -> bool {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static LAST_PEEK_MS: AtomicU64 = AtomicU64::new(0);
+    let now_ms = u64::try_from(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0),
+    )
+    .unwrap_or(0);
+    let last = LAST_PEEK_MS.load(Ordering::Relaxed);
+    if now_ms.saturating_sub(last) < 100 {
+        return false;
+    }
+    LAST_PEEK_MS
+        .compare_exchange(last, now_ms, Ordering::Relaxed, Ordering::Relaxed)
+        .is_ok()
 }

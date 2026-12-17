@@ -40,6 +40,17 @@ pub enum CubicSpline<C = usize> {
     Constant(f32),
     Multipoint(Arc<MultipointSpline<C>>),
 }
+impl<C: Copy> MultipointSpline<C> {
+    /// The coordinate function this spline samples.
+    pub fn coordinate(&self) -> C {
+        self.coordinate
+    }
+    /// Spline points in definition order.
+    pub fn points(&self) -> &[SplinePoint<C>] {
+        &self.points
+    }
+}
+
 impl<C: Copy> CubicSpline<C> {
     pub fn multipoint(coordinate: C, points: Vec<SplinePoint<C>>) -> Result<Self, SplineError> {
         let depth = points

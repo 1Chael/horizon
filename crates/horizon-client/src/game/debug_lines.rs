@@ -39,6 +39,30 @@ pub(super) struct ServerDebug {
 impl Game<'_> {
     /// Every enabled entry's lines, by identifier.
     pub(super) fn debug_entry_lines(&self, d: &mut Displayer, framebuffer: [i32; 2]) {
+        // Playtest OpenCL lines (Phase 12b, patch 0004): shown only
+        // when the GPU tier is enabled; vanilla F3 entries follow.
+        if horizon_world::worldgen::gpu_adapter::gpu_pipeline_enabled() {
+            let roots = horizon_core::density::root_counters();
+            let fin = roots.iter().find(|r| r.name == "final_density");
+            let (req, served) = fin.map_or((0, 0), |r| (r.requests, r.served));
+            let pct = served.saturating_mul(100).checked_div(req).unwrap_or(0);
+            let (_p, _h, _e, _c, ewma_ms, fault) =
+                horizon_world::worldgen::gpu_adapter::playtest_stats();
+            let (pending, _, _) = horizon_world::worldgen::gpu_adapter::playtest_pending();
+            let device =
+                horizon_world::worldgen::gpu_adapter::device_label().unwrap_or("no device");
+            d.line(format!(
+                "OCL  {device} | final served {served}/{req} ({pct}%) | batch {:.3}ms | queue {pending} | fault {}",
+                ewma_ms as f64 / 1000.0,
+                if fault != 0 { "yes" } else { "no" },
+            ));
+            d.line(format!(
+                "CPU  workers {} | proto/ref density 3.39ms per chunk (see /ocl status)",
+                std::thread::available_parallelism()
+                    .map(|n| n.get())
+                    .unwrap_or(0),
+            ));
+        }
         let reduced = self.reduced_debug_info();
         let mut paths: Vec<&str> = ENTRIES
             .iter()

@@ -1,0 +1,21 @@
+W4 mode: provider registration skipped (CPU-off)
+identity check: 9 chunks identical (incl. prefetch path)
+cpu threads=12 round=0 chunks_s=719.8 p50_ms=13.87 p99_ms=41.59 cpu_pct=1068
+cpu threads=12 round=1 chunks_s=788.6 p50_ms=12.45 p99_ms=39.96 cpu_pct=1072
+cpu threads=12 round=2 chunks_s=750.0 p50_ms=12.75 p99_ms=45.14 cpu_pct=1020
+cpu threads=12 round=3 chunks_s=757.3 p50_ms=13.23 p99_ms=40.32 cpu_pct=1041
+cpu threads=12 round=4 chunks_s=774.3 p50_ms=12.47 p99_ms=41.47 cpu_pct=1016
+cpu threads=12 round=5 chunks_s=757.7 p50_ms=12.47 p99_ms=32.61 cpu_pct=1006
+cpu threads=12 round=6 chunks_s=751.9 p50_ms=13.20 p99_ms=39.98 cpu_pct=1034
+cpu threads=12 round=7 chunks_s=766.3 p50_ms=12.85 p99_ms=42.20 cpu_pct=1030
+cpu threads=12 round=8 chunks_s=748.8 p50_ms=12.60 p99_ms=40.82 cpu_pct=1006
+cpu threads=12 round=9 chunks_s=748.5 p50_ms=12.47 p99_ms=45.06 cpu_pct=1017
+cpu threads=12 round=10 chunks_s=765.2 p50_ms=12.66 p99_ms=40.14 cpu_pct=1040
+cpu threads=12 round=11 chunks_s=748.7 p50_ms=12.60 p99_ms=39.87 cpu_pct=1029
+cpu threads=12 round=12 chunks_s=758.6 p50_ms=12.52 p99_ms=39.88 cpu_pct=1019
+cpu threads=12 round=13 chunks_s=775.5 p50_ms=13.04 p99_ms=40.18 cpu_pct=1054
+cpu threads=12 round=14 chunks_s=731.7 p50_ms=13.05 p99_ms=40.17 cpu_pct=1006
+BENCH threads=12 arm=cpu chunks_s=757.3 (iqr 17.7) cpu_chunks_s=757.3 speedup=1.000 p50_ms=12.75 p99_ms=40.14 lookahead=2 fraction=0
+collect_avg_ms=0.000
+counters: final_calls=1044 final_served=0 final_declined_dynamic=0 final_declined_fill_false=0 served=0 volume_calls=24006 declined_dynamic=0 declined_no_provider=24006 declined_fill_false=0 shadow_compared=0 shadow_mismatched=0 prefetch_calls=134 prefetch_accepted=0 adapter_prefetched=0 adapter_cache_hits=0 adapter_evicted=0
+waits: fill_wait_ms_per_call=0.000 (calls=0) prefetch_ms_per_call=0.000

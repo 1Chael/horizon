@@ -1,0 +1,55 @@
+# DRAFT CI lane for the OpenCL worldgen crate (Phase 17 B7).
+#
+# NOT active: this file lives outside `.github/workflows/` on purpose.
+# To enable, maintainers copy it to `.github/workflows/opencl-pocl-lane.yml`
+# in the `worldgen-ocl` repository (the crate's own repo), not in Horizon.
+#
+# The lane runs on PoCL (portable CPU OpenCL) as the reference device:
+# no GPU is required, and every device is certified by the known-answer
+# probe before any evaluation runs (exact-or-off).
+name: opencl-pocl-lane
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pocl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PoCL
+        run: sudo apt-get update && sudo apt-get install -y pocl-opencl-icd ocl-icd-opencl-dev
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lints
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Unit tests
+        run: cargo test --workspace
+      - name: Probe (certificate + ladder, PoCL)
+        run: |
+          cargo run --release -p ocl-cert -- --probe > probe.json
+          python3 - <<'EOF'
+          import json
+          d = json.load(open("probe.json"))
+          devices = d["devices"]
+          assert devices, "no eligible device: PoCL missing?"
+          for dev in devices:
+              assert dev["chosen_mode"], f"no ladder mode passed: {dev['device_label']}"
+          print("probe OK:", [d["device_label"] for d in devices])
+          EOF
+      - name: L1/L2 subsets (leaves + graph1b, bit-exact)
+        run: |
+          cargo run --release -p ocl-cert -- --graph1b docs/data/graph-dump-seed0.txt | tee graph1b.json
+          python3 - <<'EOF'
+          import json
+          text = open("graph1b.json").read()
+          assert '"mismatches": 0' in text, "graph1b mismatches"
+          print("graph1b exact")
+          EOF
+      - name: A/B region compare (CPU vs lane, throwaway world)
+        run: python3 playtest/pregen_ab.sh 512
+      - name: Bundle (compatibility JSON, no identifiers)
+        run: cargo run --release -p ocl-cert -- --bundle | python3 playtest/validate-bundle.py -

@@ -1,0 +1,96 @@
+Building probes...
+Probes built in 0s.
+Running 25 harnesses, 4 at a time here...
+PASS biome_generation 88s
+PASS datapack_worldgen 107s
+PASS biome_source 20s
+PASS biome_temperature 15s
+PASS biome_chunk 13s
+PASS biome_placement 13s
+PASS blending 56s
+PASS biome_weather 64s
+PASS biome_zoom 20s
+PASS canyon_carver 13s
+PASS cave_carver 13s
+PASS chunk_generation 527s
+retry decoration without reused oracle results
+PASS decoration_region 1063s
+retry density without reused oracle results
+FAIL density 33s  (/tmp/parity-runner/logs/density.log)
+PASS feature_placement 13s
+PASS feature_region 46s
+PASS finalize_spawn 127s
+PASS material_surface 13s
+PASS natural_spawn 18s
+PASS noise 11s
+FAIL decoration 903s  (/tmp/parity-runner/logs/decoration.log)
+PASS scattered_ore 25s
+PASS structure_layout 0s
+PASS structure_density 12s
+PASS worldgen 14s
+
+23 passed, 2 failed in 32.2 min.
+RETRIED decoration: failed, then failed again on its one retry (its first run reused oracle results)
+RETRIED density: failed, then failed again on its one retry (its first run reused oracle results)
+  decoration: /tmp/parity-runner/logs/decoration.log
+      File "<frozen runpy>", line 294, in run_path
+      File "<frozen runpy>", line 98, in _run_module_code
+      File "<frozen runpy>", line 88, in _run_code
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_decoration_parity.py", line 92, in <module>
+        if __name__=='__main__':main()
+                                ~~~~^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_decoration_parity.py", line 83, in main
+        run(['java','-Xmx768M','-cp',os.pathsep.join([str(classes),str(jar),dependency_path]),'dev.horizonlab.parity.VanillaDecorationOracle',side,build],side)
+        ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_decoration_parity.py", line 75, in run
+        with (build/(name+'.log')).open('w',encoding='utf-8') as log:base.run(list(map(str,command)),stdout=log,stderr=subprocess.STDOUT)
+                                                                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_rust_parity.py", line 131, in run
+        subprocess.run(command, cwd=lab.ROOT, check=True, timeout=900, **kwargs)
+        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 557, in run
+        stdout, stderr = process.communicate(input, timeout=timeout)
+                         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 1221, in communicate
+        stdout, stderr = self._communicate(input, endtime, timeout)
+                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 2179, in _communicate
+        self.wait(timeout=self._remaining_time(endtime))
+        ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 1279, in wait
+        return self._wait(timeout=timeout)
+               ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+      File "/usr/lib/python3.14/subprocess.py", line 2076, in _wait
+        raise TimeoutExpired(self.args, timeout)
+    subprocess.TimeoutExpired: Command '['java', '-Xmx768M', '-cp', '/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/.local/rust-decoration-parity/classes:/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/.local/minecraft/26.3/jars/client.jar:/home/chael/Projects/horizon-fork/h
+  density: /tmp/parity-runner/logs/density.log
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    [21:15:04] [main/WARN]: Compiling a MAX function between two non-overlapping inputs: UnaryFunction[type=SIGN, input=PreparedCache[id=0, range=[-1.0; 1.0], domainAxes=4, cachingSampler=CachingDensitySampler[id=0, input=MirroredRepeatSampler[axis=z, fromCoordinate=-64, coordinateRange=128, fromValue=-
+    Traceback (most recent call last):
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/parity.py", line 1745, in <module>
+        sys.exit(main())
+                 ~~~~^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/parity.py", line 1570, in main
+        return trace_main(sys.argv[2], sys.argv[3], sys.argv[4:])
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/parity.py", line 1304, in trace_main
+        runpy.run_path(script, run_name="__main__")
+        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "<frozen runpy>", line 294, in run_path
+      File "<frozen runpy>", line 98, in _run_module_code
+      File "<frozen runpy>", line 88, in _run_code
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_density_parity.py", line 1100, in <module>
+        main()
+        ~~~~^^
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_density_parity.py", line 1083, in main
+        matched = test_rust_parity.compare(reference, candidate)
+      File "/home/chael/Projects/horizon-fork/horizon/.scratch/horizon-wt/tools/test_rust_parity.py", line 126, in compare
+        raise AssertionError(f'Parity mismatch at output line {line}: vanilla={left!r}, Rust={right!r}')
+    AssertionError: Parity mismatch at output line 1203340: vanilla='cell 0 2130706431\n', Rust='cell 0 2143289344\n'

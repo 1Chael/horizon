@@ -1,0 +1,4 @@
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more information. ===
+seed 25 dimension minecraft:overworld: 123 chunks compared, cumulative mismatches 0
+counters: final_calls=798 final_served=338 final_declined_dynamic=61 final_declined_fill_false=0 served=1778 volume_calls=5746 declined_dynamic=183 declined_no_provider=2873 declined_fill_false=912 shadow_compared=0 shadow_mismatched=0 eligible=338 served_fraction=1.000
+L3 PASS: 123 chunks identical

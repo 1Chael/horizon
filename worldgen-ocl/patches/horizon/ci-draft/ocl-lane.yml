@@ -1,0 +1,20 @@
+# Draft GitHub Actions lane for worldgen-ocl (NOT pushed; review only).
+# Runs on a CPU-only runner: PoCL provides the OpenCL device.
+name: ocl-l0-l2 (draft)
+on: [workflow_dispatch]
+jobs:
+  pocl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PoCL + ICD loader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pocl ocl-icd-opencl-dev
+      - name: Build + test
+        run: |
+          cargo test --release -p worldgen-ocl --lib --tests
+      - name: L0 probe (PoCL)
+        run: cargo run --release -q -p ocl-cert -- --probe-fresh
+      - name: L1 leaves + L2 graph (dump-driven)
+        run: patches/horizon/ci-draft/run-ocl-l0-l2.sh

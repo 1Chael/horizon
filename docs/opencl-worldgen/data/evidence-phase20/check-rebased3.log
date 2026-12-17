@@ -1,0 +1,32 @@
+Wed 16 Dec 18:26:07 WIB 2026
+   --> crates/horizon-world/src/worldgen/gpu_adapter.rs:555:1
+    |
+555 | #[must_use]
+    | ^^^^^^^^^^^ help: remove this attribute
+    |
+note: attribute also specified here
+   --> crates/horizon-world/src/worldgen/gpu_adapter.rs:551:1
+    |
+551 | #[must_use]
+    | ^^^^^^^^^^^
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: `#[warn(unused_attributes)]` (part of `#[warn(unused)]`) on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> crates/horizon-world/src/worldgen/gpu_adapter.rs:1039:13
+     |
+1039 |             drop(tx.send(key));
+     |             ^^^^^------------^
+     |                  |
+     |                  argument has type `std::result::Result<(), SendError<(usize, [usize; 3], [i32; 3], [i32; 3])>>`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1039 -             drop(tx.send(key));
+1039 +             let _ = tx.send(key);
+     |
+
+warning: `horizon-world` (lib) generated 2 warnings (run `cargo fix --lib -p horizon-world` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.44s
+Wed 16 Dec 18:26:18 WIB 2026

@@ -1,0 +1,5 @@
+target/
+__pycache__/
+*.pyc
+playtest/ab-out/
+crates/worldgen-ocl/dhat-heap.json

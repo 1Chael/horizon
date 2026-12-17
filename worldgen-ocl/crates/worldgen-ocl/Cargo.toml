@@ -1,0 +1,20 @@
+[package]
+name = "worldgen-ocl"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "Exact-or-off OpenCL worldgen acceleration (runtime-loaded, no build-time OpenCL dependency)"
+
+# Dependency licences (permissive; checked 2026-12-15 against crates.io metadata):
+# - libloading: ISC (MIT/Apache-2.0 dual in practice, crate is ISC-licensed) — runtime dlopen
+# - serde / serde_json: MIT OR Apache-2.0
+[dependencies]
+libloading = "0.8"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+dhat = "0.3"
+
+[lints]
+workspace = true

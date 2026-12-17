@@ -1,0 +1,4 @@
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more information. ===
+seed 7 dimension minecraft:the_nether: 123 chunks compared, cumulative mismatches 0
+counters: final_calls=852 final_served=391 final_declined_dynamic=35 final_declined_fill_false=0 served=1139 volume_calls=3096 declined_dynamic=35 declined_no_provider=1548 declined_fill_false=374 shadow_compared=0 shadow_mismatched=0 eligible=391 served_fraction=1.000
+L3 PASS: 123 chunks identical

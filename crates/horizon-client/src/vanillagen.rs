@@ -738,6 +738,16 @@ impl ChunkGenerator for VanillaTerrain {
     fn idle(&self, worker: &mut GeneratorWorker) {
         worker.release();
     }
+    fn prefetch(&self, worker: &GeneratorWorker, x: i32, z: i32) {
+        // The `prefetch_proto` hook lives in the protected
+        // generator.rs patch (see README-opencl-worldgen.md), so the
+        // call is behind its own opt-in feature: the default build and
+        // `opencl-worldgen` alone compile without touching that file.
+        #[cfg(feature = "opencl-worldgen-prefetch")]
+        worker.prefetch_proto(ChunkPos::new(x, z));
+        #[cfg(not(feature = "opencl-worldgen-prefetch"))]
+        let _ = (worker, x, z);
+    }
     fn all_idle(&self) {
         self.generator.release_caches();
     }

@@ -1,0 +1,42 @@
+Building probes...
+Probes built in 0s.
+Running 400 harnesses, 4 at a time here...
+PASS active_effects 15s
+FAIL ambient_sound 0s  ($HORIZON_WT/.local/parity-runner/logs/ambient_sound.log)
+PASS active_effect_tick 19s
+PASS anchor 25s
+PASS anvil_turtle_egg 438s
+PASS armor_stand_frost 484s
+PASS arrow 258s
+PASS arrow_wind_charge 47s
+PASS attribute 19s
+PASS attribute_health 19s
+PASS armor_stand_turtle_egg 462s
+PASS attribute_updates 20s
+FAIL audio_attributes 0s  ($HORIZON_WT/.local/parity-runner/logs/audio_attributes.log)
+PASS auto_jump 11s
+PASS bamboo 46s
+PASS basic_feature 23s
+PASS attribute_map_queries 227s
+PASS biome_chunk 13s
+PASS bed_explosion 134s
+PASS biome_generation 51s
+PASS biome_placement 13s
+PASS biome_source 15s
+PASS biome_temperature 14s
+PASS biome_source_codec 30s
+PASS biome_zoom 19s
+PASS biome_weather 57s
+PASS block_blob 46s
+PASS block_collision_scan 12s
+PASS block_column 44s
+PASS blending 142s
+PASS block_entity_anim 112s
+PASS block_entity_render 103s
+PASS block_entity_tickers 10s
+PASS block_entity_storage 14s
+PASS block_particles 10s
+PASS block_landing 38s
+PASS block_properties 24s
+PASS block_pile 57s
+PASS block_push 14s

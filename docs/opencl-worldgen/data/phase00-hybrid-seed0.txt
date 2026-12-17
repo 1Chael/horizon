@@ -1,0 +1,82 @@
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-bench/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+14 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+12 ~ horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+13 + [lints]
+   |
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-prepare/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+25 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+23 ~ path = "src/main.rs"
+24 + [lints]
+   |
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-theme/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+10 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+ 8 ~ [dependencies]
+ 9 + [lints]
+   |
+minecraft:overworld: 37 unique noise leaves, interpolated cells [(4, 8)]
+chunk final_density 3.39 ms; same graph on the coarse lattice 2.74 ms; leaves evaluated once per coarse lattice (37 x 1225 = 45325 evals) sum to 1.03 ms (30%); graph with every leaf constant 0.20 ms (6% non-leaf)
+      ms  noise                      kind           scale xz / y  separable
+   0.554  -                          old_blended_noise    0.250 / 0.125  yes
+   0.130  minecraft:cave_cheese      noise         1.000 / 0.667  yes
+   0.027  minecraft:cave_entrance    noise         0.750 / 0.500  yes
+   0.021  minecraft:jagged           noise      1500.000 / 0.000  yes
+   0.018  minecraft:continentalness  noise         0.250 / 0.000  no (shifted)
+   0.016  minecraft:pillar           noise        25.000 / 0.300  yes
+   0.013  minecraft:noodle_ridge_a   noise         2.667 / 2.667  yes
+   0.013  minecraft:noodle_ridge_b   noise         2.667 / 2.667  yes
+   0.012  minecraft:cave_layer       noise         1.000 / 8.000  yes
+   0.012  minecraft:spaghetti_roughness noise         1.000 / 1.000  yes
+   0.011  minecraft:erosion          noise         0.250 / 0.000  no (shifted)
+   0.010  minecraft:ridge            noise         0.250 / 0.000  no (shifted)
+   0.010  minecraft:spaghetti_2d     noise         2.000 / 2.000  yes
+   0.010  minecraft:spaghetti_3d_2   noise         1.333 / 1.333  yes
+   0.009  minecraft:spaghetti_2d     noise         1.333 / 1.333  yes
+   0.009  minecraft:spaghetti_2d     noise         1.000 / 1.000  yes
+   0.009  minecraft:spaghetti_3d_1   noise         1.000 / 1.000  yes
+   0.009  minecraft:spaghetti_3d_2   noise         1.000 / 1.000  yes
+   0.009  minecraft:spaghetti_3d_1   noise         1.333 / 1.333  yes
+   0.008  minecraft:spaghetti_3d_thickness noise         1.000 / 1.000  yes
+   0.008  minecraft:pillar_rareness  noise         1.000 / 1.000  yes
+   0.008  minecraft:pillar_thickness noise         1.000 / 1.000  yes
+   0.008  minecraft:spaghetti_3d_2   noise         0.500 / 0.500  yes
+   0.008  minecraft:spaghetti_3d_2   noise         0.667 / 0.667  yes
+   0.008  minecraft:spaghetti_2d     noise         0.500 / 0.500  yes
+   0.008  minecraft:spaghetti_3d_1   noise         0.667 / 0.667  yes
+   0.008  minecraft:spaghetti_roughness_modulator noise         1.000 / 1.000  yes
+   0.008  minecraft:spaghetti_2d     noise         0.333 / 0.333  yes
+   0.008  minecraft:spaghetti_3d_1   noise         0.500 / 0.500  yes
+   0.008  minecraft:noodle           noise         1.000 / 1.000  yes
+   0.008  minecraft:spaghetti_2d_modulator noise         2.000 / 1.000  yes
+   0.007  minecraft:noodle_thickness noise         1.000 / 1.000  yes
+   0.007  minecraft:spaghetti_2d_thickness noise         2.000 / 1.000  yes
+   0.007  minecraft:spaghetti_3d_rarity noise         2.000 / 1.000  yes
+   0.004  minecraft:offset           shift_a           NaN / NaN  yes
+   0.002  minecraft:offset           shift_b           NaN / NaN  yes
+   0.001  minecraft:spaghetti_2d_elevation noise         1.000 / 0.000  yes

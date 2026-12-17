@@ -8,6 +8,12 @@ use crate::{
 };
 use std::sync::Arc;
 
+mod batch_provider;
+pub use batch_provider::{
+    BatchCounters, DeclineReason, DensityBatchProvider, FillOutcome, ProviderSampler, RootCounters,
+    batch_counters, cpu_cost_ms_snapshot, density_batch_provider, register_density_batch_provider,
+    reset_root_counters, root_counters,
+};
 mod beardifier;
 pub use beardifier::{
     Beardifier, JigsawJunction, KernelJunction, KernelPiece, RigidPiece, StructureBounds,
@@ -147,6 +153,14 @@ pub trait DensitySampler: std::fmt::Debug + Send + Sync {
             buffer[index] = self.sample_value(context, position)?;
             Ok(())
         })
+    }
+
+    /// Hint that `volume` will be sampled soon (Phase 11.5 async
+    /// look-ahead). Default: ignored. Implementations must not change
+    /// sampling results; a hint only overlaps work started earlier.
+    fn prefetch_volume(&self, volume: DensityVolume) -> bool {
+        let _ = volume;
+        false
     }
 }
 fn check_buffer(buffer: &[f32], volume: DensityVolume) -> Result<(), SampleError> {

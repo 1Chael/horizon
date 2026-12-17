@@ -1,0 +1,196 @@
+[cpu] sent pregen start 1024
+[cpu +    2490ms] [17:45:12] [Server thread/INFO]: System chat: Pregenerating 16641 chunks of minecraft:overworld: a square of radius 1024 around -32 0
+[cpu +    7491ms] [17:45:17] [Server thread/INFO]: Pregenerating minecraft:overworld: 0 of 16641 chunks (0.0%), 0.0 chunks/s, unknown left
+[cpu +   12491ms] [17:45:22] [Server thread/INFO]: Pregenerating minecraft:overworld: 1935 of 16641 chunks (11.6%), 193.5 chunks/s, 1m 16s left
+[cpu +   17493ms] [17:45:27] [Server thread/INFO]: Pregenerating minecraft:overworld: 4386 of 16641 chunks (26.4%), 292.3 chunks/s, 42s left
+[cpu +   22493ms] [17:45:32] [Server thread/INFO]: Pregenerating minecraft:overworld: 7095 of 16641 chunks (42.6%), 354.7 chunks/s, 27s left
+[cpu +   27493ms] [17:45:37] [Server thread/INFO]: Pregenerating minecraft:overworld: 9288 of 16641 chunks (55.8%), 371.5 chunks/s, 20s left
+[cpu +   32495ms] [17:45:42] [Server thread/INFO]: Pregenerating minecraft:overworld: 11352 of 16641 chunks (68.2%), 378.3 chunks/s, 14s left
+[cpu +   37495ms] [17:45:47] [Server thread/INFO]: Pregenerating minecraft:overworld: 13545 of 16641 chunks (81.4%), 386.9 chunks/s, 8s left
+[cpu +   42496ms] [17:45:52] [Server thread/INFO]: Pregenerating minecraft:overworld: 15609 of 16641 chunks (93.8%), 390.2 chunks/s, 3s left
+[cpu +   42796ms] [wgoCL] pregen finish summary:
+[cpu +   42796ms] [wgoCL] pregen log written: /home/chael/Projects/horizon/.scratch/w4-homes/off0/wgo-logs/pregen-minecraft_overworld-r64-16641.json
+[cpu +   42796ms] [17:45:52] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 16641 of 16641 chunks (100.0%), 412.9 chunks/s, nothing left
+[cpu] done=True wall_s=43.6 exit=0 log=/home/chael/Projects/horizon/.scratch/w4-homes/off0/run.log
+W4 {"label": "off0", "done": true, "steady": 292.3, "final": 412.8672791824235, "served": 0, "selfcheck": [null, null, null], "cpu_cost_measured": null}
+[gpu] sent pregen start 1024
+[gpu +    1065ms] [wgoCL] skip rusticl / AMD Radeon Graphics (radeonsi, rembrandt, ACO, DRM 3.64, 7.3.0-2-cachyos-bore-lto): no cl_khr_fp64 and no OpenCL 3.x double support; CL_FP_ROUND_TO_NEAREST absent; CL_FP_DENORM 
+[gpu +    1066ms] [wgoCL] OpenCL worldgen ON (exact-or-off; slower than CPU on the test machine — throwaway worlds only)
+[gpu +    1066ms] [wgoCL] platform: AMD Accelerated Parallel Processing (OpenCL 2.1 AMD-APP.dbg (3581.0))
+[gpu +    1066ms] [wgoCL] device: gfx1030 | driver 3581.0 (HSA1.1,LC) | OpenCL OpenCL 2.0
+[gpu +    1066ms] [wgoCL] mode: Auto | options: -cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt | max_wait_ms: 50 | cpu_cost_ms: 3.39
+[gpu +    1066ms] [wgoCL] fp64: true | compute_units: 3 | global_mem_mb: 16384 | host_unified: true
+[gpu +    1066ms] [wgoCL] env overrides: HSA_OVERRIDE_GFX_VERSION=10.3.0
+[gpu +    1066ms] [wgoCL] tiers: Tier0 leaves + Tier1a graph + Tier1b segmented (mono, device fill)
+[gpu +    1066ms] [wgoCL] governor: WGOCL_GUARD=off|warn|shed (default auto=shed, force=warn: lane stays on); async shed on EWMA>25ms with backlog>=32
+[gpu +    1066ms] [wgoCL] note: another OpenCL app on this GPU makes timing meaningless — close it before timing runs
+[gpu +    1266ms] [wgoCL] first-contact probe (child): validated mode=default+fp32crdsq
+[gpu +    1597ms] [17:45:55] [Server thread/INFO]: System chat: Pregenerating 16641 chunks of minecraft:overworld: a square of radius 1024 around -32 0
+[gpu +    6599ms] [17:46:00] [Server thread/INFO]: Pregenerating minecraft:overworld: 645 of 16641 chunks (3.9%), 129.0 chunks/s, 2m 04s left
+[gpu +    6754ms] [wgoCL] governor guard tripped: service EWMA 28.94ms > 1x CPU cost 0.278625ms sustained — GPU lane shed to CPU (auto re-tests periodically; restart to revisit now)
+[gpu +   11600ms] [17:46:05] [Server thread/INFO]: Pregenerating minecraft:overworld: 3354 of 16641 chunks (20.2%), 335.3 chunks/s, 40s left
+[gpu +   16605ms] [17:46:10] [Server thread/INFO]: Pregenerating minecraft:overworld: 5676 of 16641 chunks (34.1%), 378.2 chunks/s, 29s left
+[gpu +   21605ms] [17:46:15] [Server thread/INFO]: Pregenerating minecraft:overworld: 7740 of 16641 chunks (46.5%), 386.9 chunks/s, 23s left
+[gpu +   26605ms] [17:46:20] [Server thread/INFO]: Pregenerating minecraft:overworld: 9804 of 16641 chunks (58.9%), 392.0 chunks/s, 17s left
+[gpu +   30003ms] [wgoCL] tick final=382/14222 served=382 shadow=0/0 mismatched=0 collect_avg_ms=2.989 ewma_batch_ms=0.234 fault_disabled=false
+[gpu +   30003ms] [wgoCL] roots: name req served | not_ready timeout dynamic unsupported point shed fault other | point-samples
+[gpu +   30003ms] [wgoCL]   temperature              req=14931 served=0 | 0 0 0 0 0 11854 0 3077 | point=82467
+[gpu +   30003ms] [wgoCL]   vegetation               req=14931 served=0 | 0 0 0 0 0 11854 0 3077 | point=82467
+[gpu +   30003ms] [wgoCL]   continents               req=14931 served=0 | 0 0 0 0 0 11854 0 3077 | point=82467
+[gpu +   30004ms] [wgoCL]   erosion                  req=14931 served=0 | 0 0 0 0 0 11854 0 3077 | point=82467
+[gpu +   30004ms] [wgoCL]   depth                    req=14931 served=0 | 0 0 0 0 0 11854 0 3077 | point=82467
+[gpu +   30004ms] [wgoCL]   ridges                   req=14931 served=0 | 0 0 0 0 0 11854 0 3077 | point=82467
+[gpu +   30004ms] [wgoCL]   chunk_surface_level      req=71391 served=0 | 0 0 876 6889 0 63626 0 0 | point=0
+[gpu +   30004ms] [wgoCL]   final_density            req=14222 served=382 | 0 1709 879 0 0 11252 0 0 | point=0
+[gpu +   30004ms] [wgoCL]   barrier                  req=0 served=0 | 0 0 0 0 0 0 0 0 | point=653649
+[gpu +   30004ms] [wgoCL]   fluid_level_floodedness  req=0 served=0 | 0 0 0 0 0 0 0 0 | point=355390
+[gpu +   30004ms] [wgoCL]   fluid_level_spread       req=0 served=0 | 0 0 0 0 0 0 0 0 | point=67268
+[gpu +   30004ms] [wgoCL]   lava                     req=0 served=0 | 0 0 0 0 0 0 0 0 | point=25719
+[gpu +   30004ms] [wgoCL]   exclusion                req=0 served=0 | 0 0 0 0 0 0 0 0 | point=355542
+[gpu +   30004ms] [wgoCL]   surface_level            req=14222 served=0 | 0 0 879 2487 0 10856 0 0 | point=1157483
+[gpu +   30004ms] [wgoCL] kernels: name launches points enqueue_ms device_ms
+[gpu +   30004ms] [wgoCL]   fill_interpolated  launches=8300 points=794870400 enqueue_ms=10.966 device_ms=0.000
+[gpu +   30004ms] [wgoCL]   leaves             launches=1 points=4 enqueue_ms=0.004 device_ms=0.000
+[gpu +   30004ms] [wgoCL]   mono_segment       launches=9966 points=169494734 enqueue_ms=17.231 device_ms=0.000
+[gpu +   30004ms] [wgoCL] queue: pending_async=0 batch_ewma_ms=0.234 transfer_mb=1290.9 transfer_ms=2946.949 | cpu: workers=12 process_cpu_pct=29669000 (ref density CPU 3.39ms/chunk)
+[gpu +   30004ms] [wgoCL] runtime: batches=1401 dispatcher_busy=867601.5% service_ewma_ms=28.942 shed_sync=402 not_ready=0 timeout=9 | cache: misses=493 bytes=88080384 (cap 268435456) | blocked_worker~170905.1%
+[gpu +   30005ms] [wgoCL] threads: warming up
+[gpu +   30005ms] [wgoCL] stages: biome/climate CPU | noise-density GPU(final_density)+CPU | interpolation-fill GPU | surface CPU | carvers CPU | features CPU | structures CPU | light CPU
+[gpu +   31606ms] [17:46:25] [Server thread/INFO]: Pregenerating minecraft:overworld: 11997 of 16641 chunks (72.1%), 399.8 chunks/s, 12s left
+[gpu +   36606ms] [17:46:30] [Server thread/INFO]: Pregenerating minecraft:overworld: 14190 of 16641 chunks (85.3%), 405.3 chunks/s, 6s left
+[gpu +   40906ms] [wgoCL] pregen finish summary:
+[gpu +   40907ms] [wgoCL] pregen log written: /home/chael/Projects/horizon/.scratch/w4-homes/auto0/wgo-logs/pregen-minecraft_overworld-r64-16641.json
+[gpu +   40907ms] [17:46:34] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 16641 of 16641 chunks (100.0%), 423.4 chunks/s, nothing left
+[gpu] done=True wall_s=41.8 exit=0 log=/home/chael/Projects/horizon/.scratch/w4-homes/auto0/run.log
+W4 {"label": "auto0", "done": true, "steady": 356.75, "final": 423.3450566653929, "served": 382, "selfcheck": [null, null, null], "cpu_cost_measured": null}
+[cpu] sent pregen start 1024
+[cpu +    1235ms] [17:46:36] [Server thread/INFO]: System chat: Pregenerating 16641 chunks of minecraft:overworld: a square of radius 1024 around -32 0
+[cpu +    6242ms] [17:46:41] [Server thread/INFO]: Pregenerating minecraft:overworld: 1032 of 16641 chunks (6.2%), 206.1 chunks/s, 1m 16s left
+[cpu +   11242ms] [17:46:46] [Server thread/INFO]: Pregenerating minecraft:overworld: 4128 of 16641 chunks (24.8%), 412.5 chunks/s, 30s left
+[cpu +   16244ms] [17:46:51] [Server thread/INFO]: Pregenerating minecraft:overworld: 6192 of 16641 chunks (37.2%), 412.6 chunks/s, 25s left
+[cpu +   21244ms] [17:46:56] [Server thread/INFO]: Pregenerating minecraft:overworld: 8514 of 16641 chunks (51.2%), 425.5 chunks/s, 19s left
+[cpu +   26244ms] [17:47:01] [Server thread/INFO]: Pregenerating minecraft:overworld: 10578 of 16641 chunks (63.6%), 423.0 chunks/s, 14s left
+[cpu +   31244ms] [17:47:06] [Server thread/INFO]: Pregenerating minecraft:overworld: 13029 of 16641 chunks (78.3%), 434.2 chunks/s, 8s left
+[cpu +   36249ms] [17:47:11] [Server thread/INFO]: Pregenerating minecraft:overworld: 15351 of 16641 chunks (92.2%), 438.4 chunks/s, 3s left
+[cpu +   38341ms] [wgoCL] pregen finish summary:
+[cpu +   38343ms] [wgoCL] pregen log written: /home/chael/Projects/horizon/.scratch/w4-homes/off1/wgo-logs/pregen-minecraft_overworld-r64-16641.json
+[cpu +   38343ms] [17:47:13] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 16641 of 16641 chunks (100.0%), 448.5 chunks/s, nothing left
+[cpu] done=True wall_s=39.2 exit=0 log=/home/chael/Projects/horizon/.scratch/w4-homes/off1/run.log
+W4 {"label": "off1", "done": true, "steady": 412.55, "final": 448.46748537591293, "served": 0, "selfcheck": [null, null, null], "cpu_cost_measured": null}
+[gpu] sent pregen start 1024
+[gpu +    1033ms] [wgoCL] skip rusticl / AMD Radeon Graphics (radeonsi, rembrandt, ACO, DRM 3.64, 7.3.0-2-cachyos-bore-lto): no cl_khr_fp64 and no OpenCL 3.x double support; CL_FP_ROUND_TO_NEAREST absent; CL_FP_DENORM 
+[gpu +    1033ms] [wgoCL] OpenCL worldgen ON (exact-or-off; slower than CPU on the test machine — throwaway worlds only)
+[gpu +    1033ms] [wgoCL] platform: AMD Accelerated Parallel Processing (OpenCL 2.1 AMD-APP.dbg (3581.0))
+[gpu +    1033ms] [wgoCL] device: gfx1030 | driver 3581.0 (HSA1.1,LC) | OpenCL OpenCL 2.0
+[gpu +    1033ms] [wgoCL] mode: Auto | options: -cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt | max_wait_ms: 50 | cpu_cost_ms: 3.39
+[gpu +    1033ms] [wgoCL] fp64: true | compute_units: 3 | global_mem_mb: 16384 | host_unified: true
+[gpu +    1033ms] [wgoCL] env overrides: HSA_OVERRIDE_GFX_VERSION=10.3.0
+[gpu +    1033ms] [wgoCL] tiers: Tier0 leaves + Tier1a graph + Tier1b segmented (mono, device fill)
+[gpu +    1033ms] [wgoCL] governor: WGOCL_GUARD=off|warn|shed (default auto=shed, force=warn: lane stays on); async shed on EWMA>25ms with backlog>=32
+[gpu +    1033ms] [wgoCL] note: another OpenCL app on this GPU makes timing meaningless — close it before timing runs
+[gpu +    1234ms] [wgoCL] first-contact probe (child): validated mode=default+fp32crdsq
+[gpu +    1580ms] [17:47:16] [Server thread/INFO]: System chat: Pregenerating 16641 chunks of minecraft:overworld: a square of radius 1024 around -32 0
+[gpu +    6582ms] [17:47:21] [Server thread/INFO]: Pregenerating minecraft:overworld: 516 of 16641 chunks (3.1%), 103.2 chunks/s, 2m 36s left
+[gpu +    6709ms] [wgoCL] governor guard tripped: service EWMA 5.30ms > 1x CPU cost 0.14069ms sustained — GPU lane shed to CPU (auto re-tests periodically; restart to revisit now)
+[gpu +   11583ms] [17:47:26] [Server thread/INFO]: Pregenerating minecraft:overworld: 3096 of 16641 chunks (18.6%), 309.5 chunks/s, 44s left
+[gpu +   16583ms] [17:47:31] [Server thread/INFO]: Pregenerating minecraft:overworld: 5676 of 16641 chunks (34.1%), 378.3 chunks/s, 29s left
+[gpu +   21585ms] [17:47:36] [Server thread/INFO]: Pregenerating minecraft:overworld: 7740 of 16641 chunks (46.5%), 386.9 chunks/s, 23s left
+[gpu +   26586ms] [17:47:41] [Server thread/INFO]: Pregenerating minecraft:overworld: 10191 of 16641 chunks (61.2%), 407.5 chunks/s, 16s left
+[gpu +   30003ms] [wgoCL] tick final=342/14716 served=342 shadow=0/0 mismatched=0 collect_avg_ms=2.990 ewma_batch_ms=4.949 fault_disabled=false
+[gpu +   30003ms] [wgoCL] roots: name req served | not_ready timeout dynamic unsupported point shed fault other | point-samples
+[gpu +   30003ms] [wgoCL]   temperature              req=15377 served=0 | 0 0 0 0 0 12546 0 2831 | point=84115
+[gpu +   30003ms] [wgoCL]   vegetation               req=15377 served=0 | 0 0 0 0 0 12546 0 2831 | point=84115
+[gpu +   30003ms] [wgoCL]   continents               req=15377 served=0 | 0 0 0 0 0 12546 0 2831 | point=84115
+[gpu +   30004ms] [wgoCL]   erosion                  req=15377 served=0 | 0 0 0 0 0 12546 0 2831 | point=84115
+[gpu +   30004ms] [wgoCL]   depth                    req=15377 served=0 | 0 0 0 0 0 12546 0 2831 | point=84115
+[gpu +   30004ms] [wgoCL]   ridges                   req=15377 served=0 | 0 0 0 0 0 12546 0 2831 | point=84115
+[gpu +   30004ms] [wgoCL]   chunk_surface_level      req=72780 served=0 | 0 0 925 6555 0 65300 0 0 | point=0
+[gpu +   30004ms] [wgoCL]   final_density            req=14717 served=342 | 0 1648 925 0 0 11802 0 0 | point=0
+[gpu +   30004ms] [wgoCL]   barrier                  req=0 served=0 | 0 0 0 0 0 0 0 0 | point=669743
+[gpu +   30004ms] [wgoCL]   fluid_level_floodedness  req=0 served=0 | 0 0 0 0 0 0 0 0 | point=366657
+[gpu +   30004ms] [wgoCL]   fluid_level_spread       req=0 served=0 | 0 0 0 0 0 0 0 0 | point=68685
+[gpu +   30004ms] [wgoCL]   lava                     req=0 served=0 | 0 0 0 0 0 0 0 0 | point=26322
+[gpu +   30004ms] [wgoCL]   exclusion                req=0 served=0 | 0 0 0 0 0 0 0 0 | point=366919
+[gpu +   30004ms] [wgoCL]   surface_level            req=14717 served=0 | 0 0 925 2249 0 11543 0 0 | point=1195778
+[gpu +   30004ms] [wgoCL] kernels: name launches points enqueue_ms device_ms
+[gpu +   30004ms] [wgoCL]   fill_interpolated  launches=8460 points=803744640 enqueue_ms=11.659 device_ms=0.000
+[gpu +   30004ms] [wgoCL]   leaves             launches=1 points=4 enqueue_ms=0.006 device_ms=0.000
+[gpu +   30004ms] [wgoCL]   mono_segment       launches=10158 points=171390367 enqueue_ms=18.014 device_ms=0.000
+[gpu +   30004ms] [wgoCL] queue: pending_async=31 batch_ewma_ms=4.949 transfer_mb=1292.3 transfer_ms=2818.640 | cpu: workers=12 process_cpu_pct=30968000 (ref density CPU 3.39ms/chunk)
+[gpu +   30004ms] [wgoCL] runtime: batches=1401 dispatcher_busy=678779.3% service_ewma_ms=5.304 shed_sync=258 not_ready=0 timeout=2 | cache: misses=337 bytes=97910784 (cap 268435456) | blocked_worker~111811.2%
+[gpu +   30004ms] [wgoCL] threads: warming up
+[gpu +   30004ms] [wgoCL] stages: biome/climate CPU | noise-density GPU(final_density)+CPU | interpolation-fill GPU | surface CPU | carvers CPU | features CPU | structures CPU | light CPU
+[gpu +   31593ms] [17:47:46] [Server thread/INFO]: Pregenerating minecraft:overworld: 12771 of 16641 chunks (76.7%), 425.5 chunks/s, 9s left
+[gpu +   36594ms] [17:47:51] [Server thread/INFO]: Pregenerating minecraft:overworld: 14835 of 16641 chunks (89.1%), 423.7 chunks/s, 4s left
+[gpu +   39787ms] [wgoCL] pregen finish summary:
+[gpu +   39788ms] [wgoCL] pregen log written: /home/chael/Projects/horizon/.scratch/w4-homes/auto1/wgo-logs/pregen-minecraft_overworld-r64-16641.json
+[gpu +   39788ms] [17:47:54] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 16641 of 16641 chunks (100.0%), 435.6 chunks/s, nothing left
+[gpu] done=True wall_s=40.7 exit=0 log=/home/chael/Projects/horizon/.scratch/w4-homes/auto1/run.log
+W4 {"label": "auto1", "done": true, "steady": 378.3, "final": 435.5533552042988, "served": 342, "selfcheck": [null, null, null], "cpu_cost_measured": null}
+[cpu] sent pregen start 1024
+[cpu +    1728ms] [17:47:57] [Server thread/INFO]: System chat: Pregenerating 16641 chunks of minecraft:overworld: a square of radius 1024 around -32 0
+[cpu +    6728ms] [17:48:02] [Server thread/INFO]: Pregenerating minecraft:overworld: 387 of 16641 chunks (2.3%), 77.4 chunks/s, 3m 30s left
+[cpu +   11730ms] [17:48:07] [Server thread/INFO]: Pregenerating minecraft:overworld: 3354 of 16641 chunks (20.2%), 335.4 chunks/s, 40s left
+[cpu +   16732ms] [17:48:12] [Server thread/INFO]: Pregenerating minecraft:overworld: 5805 of 16641 chunks (34.9%), 386.9 chunks/s, 28s left
+[cpu +   21734ms] [17:48:17] [Server thread/INFO]: Pregenerating minecraft:overworld: 7998 of 16641 chunks (48.1%), 399.8 chunks/s, 22s left
+[cpu +   26734ms] [17:48:22] [Server thread/INFO]: Pregenerating minecraft:overworld: 10320 of 16641 chunks (62.0%), 412.7 chunks/s, 15s left
+[cpu +   31735ms] [17:48:27] [Server thread/INFO]: Pregenerating minecraft:overworld: 12642 of 16641 chunks (76.0%), 421.3 chunks/s, 9s left
+[cpu +   36736ms] [17:48:32] [Server thread/INFO]: Pregenerating minecraft:overworld: 14706 of 16641 chunks (88.4%), 420.1 chunks/s, 5s left
+[cpu +   39384ms] [wgoCL] pregen finish summary:
+[cpu +   39385ms] [wgoCL] pregen log written: /home/chael/Projects/horizon/.scratch/w4-homes/off2/wgo-logs/pregen-minecraft_overworld-r64-16641.json
+[cpu +   39385ms] [17:48:34] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 16641 of 16641 chunks (100.0%), 441.9 chunks/s, nothing left
+[cpu] done=True wall_s=40.2 exit=0 log=/home/chael/Projects/horizon/.scratch/w4-homes/off2/run.log
+W4 {"label": "off2", "done": true, "steady": 361.15, "final": 441.9180369755484, "served": 0, "selfcheck": [null, null, null], "cpu_cost_measured": null}
+[gpu] sent pregen start 1024
+[gpu +    1036ms] [wgoCL] skip rusticl / AMD Radeon Graphics (radeonsi, rembrandt, ACO, DRM 3.64, 7.3.0-2-cachyos-bore-lto): no cl_khr_fp64 and no OpenCL 3.x double support; CL_FP_ROUND_TO_NEAREST absent; CL_FP_DENORM 
+[gpu +    1036ms] [wgoCL] OpenCL worldgen ON (exact-or-off; slower than CPU on the test machine — throwaway worlds only)
+[gpu +    1036ms] [wgoCL] platform: AMD Accelerated Parallel Processing (OpenCL 2.1 AMD-APP.dbg (3581.0))
+[gpu +    1036ms] [wgoCL] device: gfx1030 | driver 3581.0 (HSA1.1,LC) | OpenCL OpenCL 2.0
+[gpu +    1036ms] [wgoCL] mode: Auto | options: -cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt | max_wait_ms: 50 | cpu_cost_ms: 3.39
+[gpu +    1036ms] [wgoCL] fp64: true | compute_units: 3 | global_mem_mb: 16384 | host_unified: true
+[gpu +    1036ms] [wgoCL] env overrides: HSA_OVERRIDE_GFX_VERSION=10.3.0
+[gpu +    1036ms] [wgoCL] tiers: Tier0 leaves + Tier1a graph + Tier1b segmented (mono, device fill)
+[gpu +    1036ms] [wgoCL] governor: WGOCL_GUARD=off|warn|shed (default auto=shed, force=warn: lane stays on); async shed on EWMA>25ms with backlog>=32
+[gpu +    1036ms] [wgoCL] note: another OpenCL app on this GPU makes timing meaningless — close it before timing runs
+[gpu +    1237ms] [wgoCL] first-contact probe (child): validated mode=default+fp32crdsq
+[gpu +    1571ms] [17:48:37] [Server thread/INFO]: System chat: Pregenerating 16641 chunks of minecraft:overworld: a square of radius 1024 around -32 0
+[gpu +    6401ms] [wgoCL] governor guard tripped: service EWMA 5.45ms > 1x CPU cost 0.06522ms sustained — GPU lane shed to CPU (auto re-tests periodically; restart to revisit now)
+[gpu +    6574ms] [17:48:42] [Server thread/INFO]: Pregenerating minecraft:overworld: 1032 of 16641 chunks (6.2%), 206.3 chunks/s, 1m 16s left
+[gpu +   11574ms] [17:48:47] [Server thread/INFO]: Pregenerating minecraft:overworld: 3354 of 16641 chunks (20.2%), 335.3 chunks/s, 40s left
+[gpu +   16576ms] [17:48:52] [Server thread/INFO]: Pregenerating minecraft:overworld: 5805 of 16641 chunks (34.9%), 386.9 chunks/s, 28s left
+[gpu +   21577ms] [17:48:57] [Server thread/INFO]: Pregenerating minecraft:overworld: 8127 of 16641 chunks (48.8%), 406.2 chunks/s, 21s left
+[gpu +   26577ms] [17:49:02] [Server thread/INFO]: Pregenerating minecraft:overworld: 10191 of 16641 chunks (61.2%), 407.5 chunks/s, 16s left
+[gpu +   30003ms] [wgoCL] tick final=267/14890 served=267 shadow=0/0 mismatched=0 collect_avg_ms=3.001 ewma_batch_ms=1.955 fault_disabled=false
+[gpu +   30003ms] [wgoCL] roots: name req served | not_ready timeout dynamic unsupported point shed fault other | point-samples
+[gpu +   30003ms] [wgoCL]   temperature              req=15513 served=0 | 0 0 0 0 0 12555 0 2958 | point=85704
+[gpu +   30003ms] [wgoCL]   vegetation               req=15513 served=0 | 0 0 0 0 0 12555 0 2958 | point=85704
+[gpu +   30004ms] [wgoCL]   continents               req=15513 served=0 | 0 0 0 0 0 12555 0 2958 | point=85704
+[gpu +   30004ms] [wgoCL]   erosion                  req=15513 served=0 | 0 0 0 0 0 12555 0 2958 | point=85704
+[gpu +   30004ms] [wgoCL]   depth                    req=15513 served=0 | 0 0 0 0 0 12555 0 2958 | point=85704
+[gpu +   30004ms] [wgoCL]   ridges                   req=15513 served=0 | 0 0 0 0 0 12555 0 2958 | point=85704
+[gpu +   30004ms] [wgoCL]   chunk_surface_level      req=73223 served=0 | 0 0 935 6737 0 65551 0 0 | point=0
+[gpu +   30004ms] [wgoCL]   final_density            req=14890 served=267 | 0 1830 938 0 0 11855 0 0 | point=0
+[gpu +   30004ms] [wgoCL]   barrier                  req=0 served=0 | 0 0 0 0 0 0 0 0 | point=675619
+[gpu +   30004ms] [wgoCL]   fluid_level_floodedness  req=0 served=0 | 0 0 0 0 0 0 0 0 | point=371055
+[gpu +   30004ms] [wgoCL]   fluid_level_spread       req=0 served=0 | 0 0 0 0 0 0 0 0 | point=69766
+[gpu +   30004ms] [wgoCL]   lava                     req=0 served=0 | 0 0 0 0 0 0 0 0 | point=26885
+[gpu +   30004ms] [wgoCL]   exclusion                req=0 served=0 | 0 0 0 0 0 0 0 0 | point=371361
+[gpu +   30004ms] [wgoCL]   surface_level            req=14890 served=0 | 0 0 938 2385 0 11567 0 0 | point=1209267
+[gpu +   30004ms] [wgoCL] kernels: name launches points enqueue_ms device_ms
+[gpu +   30004ms] [wgoCL]   fill_interpolated  launches=7750 points=730521600 enqueue_ms=9.966 device_ms=0.000
+[gpu +   30004ms] [wgoCL]   leaves             launches=1 points=4 enqueue_ms=0.003 device_ms=0.000
+[gpu +   30004ms] [wgoCL]   mono_segment       launches=9306 points=155839014 enqueue_ms=14.332 device_ms=0.000
+[gpu +   30004ms] [wgoCL] queue: pending_async=11 batch_ewma_ms=1.955 transfer_mb=1182.0 transfer_ms=2815.153 | cpu: workers=12 process_cpu_pct=30925000 (ref density CPU 3.39ms/chunk)
+[gpu +   30004ms] [wgoCL] runtime: batches=1402 dispatcher_busy=413146.6% service_ewma_ms=5.446 shed_sync=288 not_ready=0 timeout=1 | cache: misses=400 bytes=89260032 (cap 268435456) | blocked_worker~76522.0%
+[gpu +   30005ms] [wgoCL] threads: warming up
+[gpu +   30005ms] [wgoCL] stages: biome/climate CPU | noise-density GPU(final_density)+CPU | interpolation-fill GPU | surface CPU | carvers CPU | features CPU | structures CPU | light CPU
+[gpu +   31578ms] [17:49:07] [Server thread/INFO]: Pregenerating minecraft:overworld: 13287 of 16641 chunks (79.8%), 442.8 chunks/s, 8s left
+[gpu +   36580ms] [17:49:12] [Server thread/INFO]: Pregenerating minecraft:overworld: 14835 of 16641 chunks (89.1%), 423.7 chunks/s, 4s left
+[gpu +   39678ms] [wgoCL] pregen finish summary:
+[gpu +   39679ms] [wgoCL] pregen log written: /home/chael/Projects/horizon/.scratch/w4-homes/auto2/wgo-logs/pregen-minecraft_overworld-r64-16641.json
+[gpu +   39679ms] [17:49:15] [Server thread/INFO]: Done. Pregenerating minecraft:overworld: 16641 of 16641 chunks (100.0%), 436.7 chunks/s, nothing left
+[gpu] done=True wall_s=40.5 exit=0 log=/home/chael/Projects/horizon/.scratch/w4-homes/auto2/run.log
+W4 {"label": "auto2", "done": true, "steady": 361.1, "final": 436.69293053048244, "served": 267, "selfcheck": [null, null, null], "cpu_cost_measured": null}
+W4 RATIO steady: auto=361.1 off=361.1 ratio=1.000
+W4 RATIO final: auto=435.6 off=441.9 ratio=0.986
+W4 DONE

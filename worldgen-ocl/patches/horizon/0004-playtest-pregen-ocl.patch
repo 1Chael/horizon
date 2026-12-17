@@ -1,0 +1,723 @@
+diff --git a/crates/horizon-client-lib/Cargo.toml b/crates/horizon-client-lib/Cargo.toml
+index 97ca16aff57..4eba6599693 100644
+--- a/crates/horizon-client-lib/Cargo.toml
++++ b/crates/horizon-client-lib/Cargo.toml
+@@ -109,6 +109,8 @@ wgpu = { version = "30.0.1", default-features = false, features = ["gles"] }
+ 
+ [features]
+ default = ["audio", "controllers"]
++# Prefetch hook: needs the protected generator.rs patch (README-opencl-worldgen.md).
++opencl-worldgen-prefetch = []
+ # Sound output. Without it (and `controllers`) the program links neither libasound nor libudev on
+ # Linux: the server build (`--no-default-features`, released as horizon-engine; docs/server.md).
+ audio = ["horizon-client-render/audio"]
+diff --git a/crates/horizon-client-render/src/streaming.rs b/crates/horizon-client-render/src/streaming.rs
+index 1d492e5b05f..7bb0f4b9501 100644
+--- a/crates/horizon-client-render/src/streaming.rs
++++ b/crates/horizon-client-render/src/streaming.rs
+@@ -103,6 +103,10 @@ pub trait ChunkGenerator: Send + Sync + 'static {
+     /// caches the workers share, which only spare work for chunks generated
+     /// next to each other in a run. Results do not change.
+     fn all_idle(&self) {}
++    /// Start-ahead hint (Phase 13 feeder): chunk (`x`, `z`) will be
++    /// generated soon; implementations may overlap its density work.
++    /// Must not change results. Default: no-op.
++    fn prefetch(&self, _worker: &Self::Worker, _x: i32, _z: i32) {}
+     fn proto(&self, worker: &mut Self::Worker, x: i32, z: i32) -> Proto;
+     fn decorates(&self) -> bool {
+         false
+@@ -834,6 +838,29 @@ impl<G: ChunkGenerator> Source for Jobs<G> {
+             Job::Mesh(..) => "stream.mesh",
+             _ => "stream.other",
+         });
++        // Feeder-ahead (Phase 13.1): peek upcoming Generate jobs in
++        // the queue and start their density volumes now, so the GPU
++        // lane works while this worker runs the current job. Peeking
++        // is capped (`WGOCL_LOOKAHEAD`, default 64) and deduped in
++        // the provider cache; results are identical either way.
++        let ahead: Vec<(i32, i32)> = if wgo_feeder_enabled() && wgo_peek_turn() {
++            let queue = self.shared.queue.lock().unwrap();
++            // Feeder order must equal worker pickup order (Phase 16.1-A):
++            // BinaryHeap::iter yields storage order, not pop order, so
++            // sort by the same Ord the heap pops with (most urgent first).
++            let mut queued: Vec<&Queued> = queue.iter().collect();
++            queued.sort_unstable_by(|a, b| b.cmp(a));
++            queued
++                .iter()
++                .filter_map(|q| match q.job {
++                    Job::Generate(x, z) => Some((x, z)),
++                    _ => None,
++                })
++                .take(wgo_lookahead())
++                .collect()
++        } else {
++            Vec::new()
++        };
+         let done = self.locals.with(
+             worker,
+             || {
+@@ -844,7 +871,12 @@ impl<G: ChunkGenerator> Source for Jobs<G> {
+                     mesh_scratch: MeshScratch::default(),
+                 }
+             },
+-            |local| self.run_job(job.job, local),
++            |local| {
++                for (x, z) in &ahead {
++                    self.generator.prefetch(&local.worker, *x, *z);
++                }
++                self.run_job(job.job, local)
++            },
+         );
+         if let Some((kind, started)) = started {
+             // A generation job that found the column saved loaded it.
+@@ -2087,7 +2119,17 @@ impl Streaming {
+             decorates: self.decorates,
+             remote: self.remote,
+         };
+-        if let Some(wanted) = self.generation_scan.candidates(input, workers * 3) {
++        // Feeder depth (Phase 13.1): queue jobs further ahead than
++        // the worker count needs so Jobs::run's peek can submit
++        // density work well before generation starts. Queue entries
++        // are positions only; protos allocate when jobs run.
++        let capacity = workers * 3
++            + if wgo_feeder_enabled() {
++                wgo_lookahead()
++            } else {
++                0
++            };
++        if let Some(wanted) = self.generation_scan.candidates(input, capacity) {
+             for (_, x, z) in wanted {
+                 self.generating.insert((x, z));
+                 self.submit(Some((x, z)), 0, Job::Generate(x, z));
+@@ -4339,3 +4381,44 @@ mod cover_tests {
+         }
+     }
+ }
++
++/// Feeder enabled when the OpenCL tier is enabled (Phase 13.1).
++fn wgo_feeder_enabled() -> bool {
++    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ENABLED.get_or_init(horizon_world::worldgen::gpu_adapter::gpu_pipeline_enabled)
++}
++
++/// Feeder look-ahead distance in queued chunks (`WGOCL_LOOKAHEAD`,
++/// default 64).
++fn wgo_lookahead() -> usize {
++    static LOOKAHEAD: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
++    *LOOKAHEAD.get_or_init(|| {
++        std::env::var("WGOCL_LOOKAHEAD")
++            .ok()
++            .and_then(|v| v.parse().ok())
++            .unwrap_or(64)
++    })
++}
++
++/// Feeder peek throttle (Phase 13): only one worker peeks per 100ms
++/// window — independent peeks from every worker mostly re-checked
++/// positions the provider cache already dedups, and contended the
++/// shared queue lock.
++fn wgo_peek_turn() -> bool {
++    use std::sync::atomic::{AtomicU64, Ordering};
++    static LAST_PEEK_MS: AtomicU64 = AtomicU64::new(0);
++    let now_ms = u64::try_from(
++        std::time::SystemTime::now()
++            .duration_since(std::time::UNIX_EPOCH)
++            .map(|d| d.as_millis())
++            .unwrap_or(0),
++    )
++    .unwrap_or(0);
++    let last = LAST_PEEK_MS.load(Ordering::Relaxed);
++    if now_ms.saturating_sub(last) < 100 {
++        return false;
++    }
++    LAST_PEEK_MS
++        .compare_exchange(last, now_ms, Ordering::Relaxed, Ordering::Relaxed)
++        .is_ok()
++}
+diff --git a/crates/horizon-client/Cargo.toml b/crates/horizon-client/Cargo.toml
+index 3fab033ba14..b21facf2100 100644
+--- a/crates/horizon-client/Cargo.toml
++++ b/crates/horizon-client/Cargo.toml
+@@ -108,6 +108,8 @@ winresource = "0.1"
+ 
+ [features]
+ default = ["audio", "controllers"]
++# Prefetch hook: needs the protected generator.rs patch (README-opencl-worldgen.md).
++opencl-worldgen-prefetch = []
+ # Sound output. Without it (and `controllers`) the program links neither libasound nor libudev on
+ # Linux: the server build (`--no-default-features`, released as horizon-engine; docs/server.md).
+ audio = ["horizon-client-render/audio", "horizon-client-lib/audio"]
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index efe56747777..a70bf6a2df9 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -780,6 +780,11 @@ impl Options {
+                 }
+             }
+         }
++        // Playtest (patch 0004): WGOCL_PREGEN=1 turns Horizon's own
++        // commands (/pregen, /ocl) on without --pregen. Default off.
++        if std::env::var_os("WGOCL_PREGEN").is_some() {
++            horizon_client::command::vanilla::set_horizon_commands(true);
++        }
+         Ok(Some(o))
+     }
+ }
+diff --git a/crates/horizon-client/src/game/commands.rs b/crates/horizon-client/src/game/commands.rs
+index 46063605706..1fa63e4ba8d 100644
+--- a/crates/horizon-client/src/game/commands.rs
++++ b/crates/horizon-client/src/game/commands.rs
+@@ -9,6 +9,7 @@ pub(super) mod execute;
+ pub(super) mod extra;
+ pub(in crate::game) mod items;
+ mod misc;
++pub(super) mod ocl;
+ mod place;
+ mod players;
+ pub(super) mod pregen;
+@@ -1154,6 +1155,7 @@ impl Game<'_> {
+             "spreadplayers" => self.cmd_spreadplayers(ctx),
+             id if id.starts_with("forceload.") => self.cmd_forceload(id, ctx),
+             id if id.starts_with("pregen.") => self.cmd_pregen(id, ctx),
++            id if id.starts_with("ocl.") => self.cmd_ocl(id, ctx),
+             "fillbiome" => self.cmd_fillbiome(ctx),
+             id if id.starts_with("worldborder.") => self.cmd_worldborder(id, ctx),
+             id if id.starts_with("loot.") => self.cmd_loot(id, ctx),
+diff --git a/crates/horizon-client/src/game/commands/ocl.rs b/crates/horizon-client/src/game/commands/ocl.rs
+new file mode 100644
+index 00000000000..b32f2d5a3eb
+--- /dev/null
++++ b/crates/horizon-client/src/game/commands/ocl.rs
+@@ -0,0 +1,129 @@
++//! `/ocl`: OpenCL worldgen playtest status/reset/off (Phase 12b).
++//! Only present when Horizon's own commands are enabled
++//! (`--pregen` / `horizon-pregen=true`, or the playtest env gate).
++use super::{CommandError, Context, Game, R};
++use horizon_client::text::Text;
++
++fn failure(message: &str) -> CommandError {
++    CommandError::new(Text::literal(message))
++}
++
++impl Game<'_> {
++    pub(super) fn cmd_ocl(&mut self, id: &str, _ctx: &Context) -> R<i32> {
++        match id {
++            "ocl.reset" => {
++                horizon_core::density::reset_root_counters();
++                self.feedback(Text::literal(
++                    "OpenCL root counters reset (aggregate wrapper counters keep running).",
++                ));
++                Ok(1)
++            }
++            "ocl.off" => {
++                let visited = horizon_world::worldgen::gpu_adapter::set_all_enabled(false);
++                self.feedback(Text::literal(format!(
++                    "OpenCL worldgen disabled for this session ({visited} provider(s)); CPU computes everything. Restart the game to re-enable."
++                )));
++                Ok(1)
++            }
++            "ocl.report" => {
++                // Scrubbed bug-report bundle (Phase 17 B6): counters and
++                // device label only — no paths, UUIDs or hostnames.
++                let counters = horizon_core::density::batch_counters();
++                let (hits, builds, corrupt) =
++                    horizon_world::worldgen::gpu_adapter::playtest_cache_counters();
++                let report = serde_json::json!({
++                    "device": horizon_world::worldgen::gpu_adapter::device_label(),
++                    "cpu_freq": horizon_world::worldgen::gpu_adapter::cpu_freq_table(),
++                    "workers": std::thread::available_parallelism().ok().map(|n| n.get()),
++                    "final_served": counters.final_served,
++                    "final_calls": counters.final_calls,
++                    "served": counters.served,
++                    "shadow_compared": counters.shadow_compared,
++                    "shadow_mismatched": counters.shadow_mismatched,
++                    "selfcheck_compared": counters.selfcheck_compared,
++                    "selfcheck_mismatched": counters.selfcheck_mismatched,
++                    "selfcheck_cpu_ms": counters.selfcheck_cpu_ns as f64 / 1_000_000.0,
++                    "cpu_fill_calls": counters.cpu_fill_calls,
++                    "cpu_cost_ms_measured": horizon_core::density::cpu_cost_ms_snapshot(),
++                    "program_cache_hits": hits,
++                    "program_cache_builds": builds,
++                    "program_cache_corrupt": corrupt,
++                    "cache_wasted": horizon_world::worldgen::gpu_adapter::playtest_wasted(),
++                });
++                let dir = std::path::PathBuf::from("wgo-logs");
++                let mut message = String::from("OpenCL report write failed");
++                if std::fs::create_dir_all(&dir).is_ok() {
++                    let path = dir.join("ocl-report.json");
++                    if std::fs::write(&path, report.to_string()).is_ok() {
++                        message = format!("OpenCL report written to {}", path.display());
++                    }
++                }
++                self.feedback(Text::literal(message));
++                Ok(1)
++            }
++            _ => {
++                let counters = horizon_core::density::batch_counters();
++                let (prefetched, hits, evicted, collect_ms, ewma_ms, fault) =
++                    horizon_world::worldgen::gpu_adapter::playtest_stats();
++                let (pending, transfer_ns, transfer_bytes) =
++                    horizon_world::worldgen::gpu_adapter::playtest_pending();
++                let mut text = format!(
++                    "OpenCL status: final {}/{} served, served={} shadow={}/{} mismatched={}, prefetched={} hits={} evicted={}, collect_avg={:.3}ms batch_ewma={:.3}ms pending={}, transfer={:.1}MB/{}ms, fault_disabled={}",
++                    counters.final_served,
++                    counters.final_calls,
++                    counters.served,
++                    counters.shadow_compared,
++                    counters.shadow_mismatched,
++                    counters.shadow_mismatched,
++                    prefetched,
++                    hits,
++                    evicted,
++                    collect_ms as f64 / 1000.0,
++                    ewma_ms as f64 / 1000.0,
++                    pending,
++                    transfer_bytes as f64 / 1_000_000.0,
++                    transfer_ns / 1_000_000,
++                    fault != 0,
++                );
++                for row in horizon_core::density::root_counters() {
++                    if row.requests == 0 && row.point_samples == 0 && row.served == 0 {
++                        continue;
++                    }
++                    text.push_str(&format!(
++                        "\n  {}: req={} served={} not_ready={} timeout={} dynamic={} unsupported={} point={} shed={} fault={} other={} point_samples={}",
++                        row.name,
++                        row.requests,
++                        row.served,
++                        row.declined_not_ready,
++                        row.declined_timeout,
++                        row.declined_dynamic,
++                        row.declined_unsupported,
++                        row.declined_point_sample,
++                        row.declined_shed,
++                        row.declined_fault,
++                        row.declined_other,
++                        row.point_samples,
++                    ));
++                }
++                for (label, launches, points, enqueue_ns, device_ns) in
++                    horizon_world::worldgen::gpu_adapter::playtest_kernel_stats()
++                {
++                    text.push_str(&format!(
++                        "\n  kernel {label}: launches={launches} points={points} enqueue_ms={:.3} device_ms={:.3}",
++                        enqueue_ns as f64 / 1_000_000.0,
++                        device_ns as f64 / 1_000_000.0,
++                    ));
++                }
++                match horizon_world::worldgen::gpu_adapter::device_label() {
++                    Some(label) => text.push_str(&format!("\ndevice: {label}")),
++                    None => text.push_str("\ndevice: none registered (CPU path)"),
++                }
++                self.feedback(Text::literal(text));
++                if id != "ocl.status" {
++                    return Err(failure("unknown /ocl subcommand"));
++                }
++                Ok(1)
++            }
++        }
++    }
++}
+diff --git a/crates/horizon-client/src/game/commands/pregen.rs b/crates/horizon-client/src/game/commands/pregen.rs
+index dfe66238e8c..3e90dfd5718 100644
+--- a/crates/horizon-client/src/game/commands/pregen.rs
++++ b/crates/horizon-client/src/game/commands/pregen.rs
+@@ -217,8 +217,12 @@ impl Game<'_> {
+             task.reported = Instant::now();
+             let (owner, mut message) = (task.owner, task.progress());
+             if finished {
++                let summary = pregen_gpu_summary(task);
++                eprintln!("[wgoCL] pregen finish summary:{summary}");
++                write_pregen_log(task);
+                 message = Text::literal("Done. ")
+                     .append(message)
++                    .append(Text::literal(summary))
+                     .with_color(text::GREEN);
+                 self.cmds.pregen = None;
+             }
+@@ -261,8 +265,11 @@ impl Game<'_> {
+             if now >= until {
+                 break;
+             }
+-            self.streaming
+-                .wait((until - now).min(Duration::from_millis(5)));
++            self.streaming.wait(
++                until
++                    .saturating_duration_since(now)
++                    .min(Duration::from_millis(5)),
++            );
+             self.update_world();
+         }
+     }
+@@ -286,3 +293,247 @@ impl Game<'_> {
+         }
+     }
+ }
++
++/// Playtest GPU summary appended to the final `/pregen` report
++/// (Phase 12b, patch 0004): served fraction + kernel table.
++fn pregen_gpu_summary(task: &PregenTask) -> String {
++    let counters = horizon_core::density::batch_counters();
++    let (prefetched, hits, evicted, collect_ms, ewma_ms, fault) =
++        horizon_world::worldgen::gpu_adapter::playtest_stats();
++    let (pending, transfer_ns, transfer_bytes) =
++        horizon_world::worldgen::gpu_adapter::playtest_pending();
++    let mut text = format!(
++        "\nGPU: final_density served {}/{} ({}%) | total served {} | shadow {}/{} mismatched={} | prefetched={} hits={} evicted={} | collect_avg={:.3}ms batch_ewma={:.3}ms pending={} transfer={:.1}MB/{}ms fault_disabled={}",
++        counters.final_served,
++        counters.final_calls,
++        counters
++            .final_served
++            .saturating_mul(100)
++            .checked_div(counters.final_calls)
++            .unwrap_or(0),
++        counters.served,
++        counters.shadow_compared,
++        counters.shadow_mismatched,
++        counters.shadow_mismatched,
++        prefetched,
++        hits,
++        evicted,
++        collect_ms as f64 / 1000.0,
++        ewma_ms as f64 / 1000.0,
++        pending,
++        transfer_bytes as f64 / 1_000_000.0,
++        transfer_ns / 1_000_000,
++        fault != 0,
++    );
++    for row in horizon_core::density::root_counters() {
++        if row.requests == 0 && row.served == 0 && row.point_samples == 0 {
++            continue;
++        }
++        text.push_str(&format!(
++            "\n  {}: req={} served={} not_ready={} timeout={} dynamic={} unsupported={} shed={} fault={}",
++            row.name,
++            row.requests,
++            row.served,
++            row.declined_not_ready,
++            row.declined_timeout,
++            row.declined_dynamic,
++            row.declined_unsupported,
++            row.declined_shed,
++            row.declined_fault,
++        ));
++    }
++    for (label, launches, points, enqueue_ns, device_ns) in
++        horizon_world::worldgen::gpu_adapter::playtest_kernel_stats()
++    {
++        text.push_str(&format!(
++            "\n  kernel {label}: launches={launches} points={points} enqueue_ms={:.3} device_ms={:.3}",
++            enqueue_ns as f64 / 1_000_000.0,
++            device_ns as f64 / 1_000_000.0,
++        ));
++    }
++    let (batches, exec_ns, service_ewma_ns, shed_sync, not_ready, timeout) =
++        horizon_world::worldgen::gpu_adapter::playtest_runtime_stats();
++    let (misses, cache_bytes) = horizon_world::worldgen::gpu_adapter::playtest_cache_stats();
++    let wasted = horizon_world::worldgen::gpu_adapter::playtest_wasted();
++    let wall_ns = task.running_for().as_nanos();
++    let workers = std::thread::available_parallelism()
++        .map(|n| n.get())
++        .unwrap_or(1);
++    let blocked_pct = if wall_ns > 0 {
++        counters.fill_wait_ns as f64 / (wall_ns as f64 * workers as f64) * 100.0
++    } else {
++        0.0
++    };
++    let dispatch_busy_pct = if wall_ns > 0 {
++        exec_ns as f64 / wall_ns as f64 * 100.0
++    } else {
++        0.0
++    };
++    text.push_str(&format!(
++        "\nGPU runtime: batches={batches} avg_batch={:.1} dispatcher_busy={dispatch_busy_pct:.1}% service_ewma={:.3}ms shed_sync={shed_sync} not_ready={not_ready} timeout={timeout} cache_misses={misses} cache_bytes={cache_bytes} cache_wasted={wasted} blocked_worker~{blocked_pct:.1}%",
++        if batches > 0 {
++            counters.served as f64 / batches as f64
++        } else {
++            0.0
++        },
++        service_ewma_ns as f64 / 1_000_000.0,
++    ));
++    let (cache_hits, cache_builds, cache_corrupt) =
++        horizon_world::worldgen::gpu_adapter::playtest_cache_counters();
++    if counters.final_calls > 100 && counters.final_served == 0 {
++        text.push_str(
++            "\nWARNING: GPU lane enabled but served 0 final_density volumes — measurement invalid (Phase 17 B8 zero-served guard).",
++        );
++    }
++    text.push_str(&format!(
++        "\ncpu: {} workers={} program_cache=hit:{cache_hits}/build:{cache_builds}/corrupt:{cache_corrupt}",
++        horizon_world::worldgen::gpu_adapter::cpu_freq_table(),
++        std::thread::available_parallelism()
++            .map(|n| n.get())
++            .unwrap_or(1),
++    ));
++    text.push_str(&format!(
++        "\nthreads: {}",
++        horizon_world::worldgen::gpu_adapter::thread_cpu_table()
++    ));
++    let _ = task;
++    text
++}
++
++/// Write the playtest pregen JSON log (Phase 12b): directory from
++/// `WGOCL_LOG_DIR` (default `wgo-pregen-logs` under the working
++/// directory). Best-effort; failures only log to stderr.
++fn write_pregen_log(task: &PregenTask) {
++    let dir = std::env::var("WGOCL_LOG_DIR")
++        .map(std::path::PathBuf::from)
++        .unwrap_or_else(|_| std::path::PathBuf::from("wgo-pregen-logs"));
++    if std::fs::create_dir_all(&dir).is_err() {
++        return;
++    }
++    let counters = horizon_core::density::batch_counters();
++    let (prefetched, hits, evicted, collect_ms, ewma_ms, fault) =
++        horizon_world::worldgen::gpu_adapter::playtest_stats();
++    let (pending, transfer_ns, transfer_bytes) =
++        horizon_world::worldgen::gpu_adapter::playtest_pending();
++    let seconds = task.running_for().as_secs_f64();
++    let wall_ns = task.running_for().as_nanos();
++    let workers = std::thread::available_parallelism()
++        .map(|n| n.get())
++        .unwrap_or(1);
++    let (rt_batches, rt_exec_ns, rt_service_ewma, rt_shed, rt_not_ready, rt_timeout) =
++        horizon_world::worldgen::gpu_adapter::playtest_runtime_stats();
++    let (cache_misses, cache_bytes) = horizon_world::worldgen::gpu_adapter::playtest_cache_stats();
++    let fill_wait_ms_per_call = if counters.fill_calls_timed > 0 {
++        counters.fill_wait_ns as f64 / counters.fill_calls_timed as f64 / 1_000_000.0
++    } else {
++        0.0
++    };
++    let blocked_worker_pct_approx = if wall_ns > 0 {
++        counters.fill_wait_ns as f64 / (wall_ns as f64 * workers as f64) * 100.0
++    } else {
++        0.0
++    };
++    let dispatcher_busy_pct = if wall_ns > 0 {
++        rt_exec_ns as f64 / wall_ns as f64 * 100.0
++    } else {
++        0.0
++    };
++    let roots_json: Vec<serde_json::Value> = horizon_core::density::root_counters()
++        .iter()
++        .filter(|r| r.requests > 0 || r.served > 0 || r.point_samples > 0)
++        .map(|r| {
++            serde_json::json!({
++                "name": r.name,
++                "requests": r.requests,
++                "served": r.served,
++                "point_samples": r.point_samples,
++                "declined_not_ready": r.declined_not_ready,
++                "declined_timeout": r.declined_timeout,
++                "declined_dynamic": r.declined_dynamic,
++                "declined_unsupported": r.declined_unsupported,
++                "declined_point_sample": r.declined_point_sample,
++                "declined_shed": r.declined_shed,
++                "declined_fault": r.declined_fault,
++                "declined_other": r.declined_other,
++            })
++        })
++        .collect();
++    let kernels_json: Vec<serde_json::Value> =
++        horizon_world::worldgen::gpu_adapter::playtest_kernel_stats()
++            .iter()
++            .map(|(label, launches, points, enqueue_ns, device_ns)| {
++                serde_json::json!({
++                    "label": label,
++                    "launches": launches,
++                    "points": points,
++                    "enqueue_ms": *enqueue_ns as f64 / 1_000_000.0,
++                    "device_ms": *device_ns as f64 / 1_000_000.0,
++                })
++            })
++            .collect();
++    let record = serde_json::json!({
++        "dimension": task.dim.id(),
++        "center_chunk": task.pregen.center,
++        "radius_chunks": task.pregen.radius,
++        "shape": match task.pregen.shape {
++            horizon_client::pregen::Shape::Square => "square",
++            horizon_client::pregen::Shape::Circle => "circle",
++        },
++        "total_chunks": task.pregen.total,
++        "done_chunks": task.pregen.done,
++        "seconds": seconds,
++        "chunks_s": if seconds > 0.0 { task.pregen.done as f64 / seconds } else { 0.0 },
++        "wgo_mode": std::env::var("WGOCL_MODE").unwrap_or_else(|_| "force(default)".to_string()),
++        "device": horizon_world::worldgen::gpu_adapter::device_label(),
++        "gpu_final_served": counters.final_served,
++        "gpu_final_calls": counters.final_calls,
++        "gpu_served_total": counters.served,
++        "gpu_shadow_compared": counters.shadow_compared,
++        "gpu_shadow_mismatched": counters.shadow_mismatched,
++        "gpu_prefetched": prefetched,
++        "gpu_cache_hits": hits,
++        "gpu_evicted": evicted,
++        "gpu_collect_avg_ms": collect_ms as f64 / 1000.0,
++        "gpu_batch_ewma_ms": ewma_ms as f64 / 1000.0,
++        "gpu_pending_async": pending,
++        "gpu_transfer_mb": transfer_bytes as f64 / 1_000_000.0,
++        "gpu_transfer_ms": transfer_ns / 1_000_000,
++        "gpu_fault_disabled": fault != 0,
++        "gpu_fill_wait_ms_per_call": fill_wait_ms_per_call,
++        "gpu_blocked_worker_pct_approx": blocked_worker_pct_approx,
++        "gpu_dispatcher_busy_pct": dispatcher_busy_pct,
++        "gpu_batches": rt_batches,
++        "gpu_service_ewma_ms": rt_service_ewma as f64 / 1_000_000.0,
++        "gpu_shed_sync": rt_shed,
++        "gpu_declined_not_ready": rt_not_ready,
++        "gpu_declined_timeout": rt_timeout,
++        "gpu_cache_misses": cache_misses,
++        "gpu_cache_wasted": horizon_world::worldgen::gpu_adapter::playtest_wasted(),
++        "gpu_thread_cpu": horizon_world::worldgen::gpu_adapter::thread_cpu_table(),
++        "gpu_cache_bytes": cache_bytes,
++        "gpu_cpu_freq": horizon_world::worldgen::gpu_adapter::cpu_freq_table(),
++        "gpu_workers": std::thread::available_parallelism()
++            .map(|n| n.get())
++            .unwrap_or(1),
++        "gpu_program_cache": format!("hit:{}/build:{}/corrupt:{}",
++            horizon_world::worldgen::gpu_adapter::playtest_cache_counters().0,
++            horizon_world::worldgen::gpu_adapter::playtest_cache_counters().1,
++            horizon_world::worldgen::gpu_adapter::playtest_cache_counters().2),
++        "roots": roots_json,
++        "kernels": kernels_json,
++    });
++    let path = dir.join(format!(
++        "pregen-{}-r{}-{}.json",
++        task.dim.id().replace(':', "_"),
++        task.pregen.radius,
++        task.pregen.done,
++    ));
++    match serde_json::to_string_pretty(&record) {
++        Ok(text) => {
++            if std::fs::write(&path, text).is_ok() {
++                eprintln!("[wgoCL] pregen log written: {}", path.display());
++            }
++        }
++        Err(e) => eprintln!("[wgoCL] pregen log failed: {e}"),
++    }
++}
+diff --git a/crates/horizon-client/src/game/debug_lines.rs b/crates/horizon-client/src/game/debug_lines.rs
+index 983a6db007c..e7658c734e7 100644
+--- a/crates/horizon-client/src/game/debug_lines.rs
++++ b/crates/horizon-client/src/game/debug_lines.rs
+@@ -39,6 +39,30 @@ pub(super) struct ServerDebug {
+ impl Game<'_> {
+     /// Every enabled entry's lines, by identifier.
+     pub(super) fn debug_entry_lines(&self, d: &mut Displayer, framebuffer: [i32; 2]) {
++        // Playtest OpenCL lines (Phase 12b, patch 0004): shown only
++        // when the GPU tier is enabled; vanilla F3 entries follow.
++        if horizon_world::worldgen::gpu_adapter::gpu_pipeline_enabled() {
++            let roots = horizon_core::density::root_counters();
++            let fin = roots.iter().find(|r| r.name == "final_density");
++            let (req, served) = fin.map_or((0, 0), |r| (r.requests, r.served));
++            let pct = served.saturating_mul(100).checked_div(req).unwrap_or(0);
++            let (_p, _h, _e, _c, ewma_ms, fault) =
++                horizon_world::worldgen::gpu_adapter::playtest_stats();
++            let (pending, _, _) = horizon_world::worldgen::gpu_adapter::playtest_pending();
++            let device =
++                horizon_world::worldgen::gpu_adapter::device_label().unwrap_or("no device");
++            d.line(format!(
++                "OCL  {device} | final served {served}/{req} ({pct}%) | batch {:.3}ms | queue {pending} | fault {}",
++                ewma_ms as f64 / 1000.0,
++                if fault != 0 { "yes" } else { "no" },
++            ));
++            d.line(format!(
++                "CPU  workers {} | proto/ref density 3.39ms per chunk (see /ocl status)",
++                std::thread::available_parallelism()
++                    .map(|n| n.get())
++                    .unwrap_or(0),
++            ));
++        }
+         let reduced = self.reduced_debug_info();
+         let mut paths: Vec<&str> = ENTRIES
+             .iter()
+diff --git a/crates/horizon-client/src/game/dedicated.rs b/crates/horizon-client/src/game/dedicated.rs
+index 5dff2f7d429..796e20a1c81 100644
+--- a/crates/horizon-client/src/game/dedicated.rs
++++ b/crates/horizon-client/src/game/dedicated.rs
+@@ -362,9 +362,25 @@ pub(super) fn preflight(options: &mut Options) -> Result<bool> {
+         .raw
+         .get(horizon_client::command::vanilla::PREGEN_PROPERTY)
+         .is_some_and(|v| v.trim().eq_ignore_ascii_case("true"))
++        || std::env::var_os("WGOCL_PREGEN").is_some()
+     {
+         horizon_client::command::vanilla::set_horizon_commands(true);
+     }
++    // OpenCL worldgen mode from server.properties (Phase 17 B5):
++    // `wgocl-mode=off|auto|force` (force dev-only), read once here.
++    // Env WGOCL_MODE/WGOCL_ENABLED still win (dev knobs).
++    if std::env::var_os("WGOCL_MODE").is_none()
++        && let Some(value) = props.raw.get("wgocl-mode")
++    {
++        let dev = std::env::var_os("WGOCL_DEV").is_some();
++        let (enabled, effective) = match value.trim() {
++            "off" => (false, "off"),
++            "force" if dev => (true, "force"),
++            _ => (true, "auto"),
++        };
++        horizon_world::worldgen::gpu_adapter::apply_startup_settings(enabled, effective);
++        let _ = horizon_world::worldgen::gpu_adapter::init_from_env();
++    }
+     props.store(&settings)?;
+     let eula_file = PathBuf::from("eula.txt");
+     let agreed = match eula::agreed(&eula_file) {
+diff --git a/crates/horizon-client/src/save.rs b/crates/horizon-client/src/save.rs
+index 1bec3675e32..39008e2cb8f 100644
+--- a/crates/horizon-client/src/save.rs
++++ b/crates/horizon-client/src/save.rs
+@@ -4933,6 +4933,9 @@ impl<G: ChunkGenerator> ChunkGenerator for Persistent<G> {
+     fn worker(&self) -> G::Worker {
+         self.inner.worker()
+     }
++    fn prefetch(&self, worker: &G::Worker, x: i32, z: i32) {
++        self.inner.prefetch(worker, x, z);
++    }
+     fn lod_sampler(self: Arc<Self>) -> Box<dyn crate::streaming::LodSampler> {
+         let inner = ChunkGenerator::lod_sampler(self.inner.clone());
+         let generated = Arc::new(crate::lod::cache::DiskCache::new(
+diff --git a/crates/horizon-client/src/vanillagen.rs b/crates/horizon-client/src/vanillagen.rs
+index 16a7d90011a..f6f66d9c9e5 100644
+--- a/crates/horizon-client/src/vanillagen.rs
++++ b/crates/horizon-client/src/vanillagen.rs
+@@ -738,6 +738,16 @@ impl ChunkGenerator for VanillaTerrain {
+     fn idle(&self, worker: &mut GeneratorWorker) {
+         worker.release();
+     }
++    fn prefetch(&self, worker: &GeneratorWorker, x: i32, z: i32) {
++        // The `prefetch_proto` hook lives in the protected
++        // generator.rs patch (see README-opencl-worldgen.md), so the
++        // call is behind its own opt-in feature: the default build and
++        // `opencl-worldgen` alone compile without touching that file.
++        #[cfg(feature = "opencl-worldgen-prefetch")]
++        worker.prefetch_proto(ChunkPos::new(x, z));
++        #[cfg(not(feature = "opencl-worldgen-prefetch"))]
++        let _ = (worker, x, z);
++    }
+     fn all_idle(&self) {
+         self.generator.release_caches();
+     }
+diff --git a/crates/horizon-command/src/vanilla.rs b/crates/horizon-command/src/vanilla.rs
+index adee86016d6..418dbf0d94d 100644
+--- a/crates/horizon-command/src/vanilla.rs
++++ b/crates/horizon-command/src/vanilla.rs
+@@ -670,6 +670,19 @@ fn horizon_commands(d: &mut Dispatcher, root: usize) {
+         let w = d.literal(pregen, word);
+         d.executes(w, id);
+     }
++    // `/ocl`: OpenCL worldgen playtest status (Phase 12b, playtest
++    // patch 0004 — present wherever Horizon's own commands are on).
++    let ocl = d.literal(root, "ocl");
++    d.requires(ocl, GAMEMASTERS);
++    for (word, id) in [
++        ("status", "ocl.status"),
++        ("reset", "ocl.reset"),
++        ("off", "ocl.off"),
++        ("report", "ocl.report"),
++    ] {
++        let w = d.literal(ocl, word);
++        d.executes(w, id);
++    }
+ }
+ pub fn dispatcher() -> &'static Dispatcher {
+     static TREE: std::sync::OnceLock<Dispatcher> = std::sync::OnceLock::new();

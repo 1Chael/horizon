@@ -12,8 +12,20 @@ pub use compiler::{ExportBlocker, ExportCoverage, ProgramExportError, ProgramExp
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct FunctionId(usize);
+impl FunctionId {
+    /// The arena index of this function.
+    pub fn index(self) -> usize {
+        self.0
+    }
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct NoiseId(usize);
+impl NoiseId {
+    /// The arena index of this noise.
+    pub fn index(self) -> usize {
+        self.0
+    }
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct HolderId(usize);
 
@@ -664,6 +676,13 @@ impl DensityGraph {
     /// inspection aid; node identity remains opaque.
     pub fn node_count(&self) -> usize {
         self.entries.len()
+    }
+    /// Public read-only view of a registered noise definition (name and
+    /// parameters), for host-side inspection tooling.
+    pub fn noise_definition(&self, id: NoiseId) -> Option<(String, crate::noise::NormalNoise)> {
+        self.noises
+            .get(id.0)
+            .map(|entry| (entry.name.clone(), entry.definition.clone()))
     }
     fn noise_entry(&self, id: NoiseId) -> Result<&seeded::NoiseEntry, CompileError> {
         self.noises.get(id.0).ok_or(CompileError::UnknownNoise)

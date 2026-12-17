@@ -108,6 +108,8 @@ winresource = "0.1"
 
 [features]
 default = ["audio", "controllers"]
+# Prefetch hook: needs the protected generator.rs patch (README-opencl-worldgen.md).
+opencl-worldgen-prefetch = []
 # Sound output. Without it (and `controllers`) the program links neither libasound nor libudev on
 # Linux: the server build (`--no-default-features`, released as horizon-engine; docs/server.md).
 audio = ["horizon-client-render/audio", "horizon-client-lib/audio"]
