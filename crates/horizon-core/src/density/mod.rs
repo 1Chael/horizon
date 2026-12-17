@@ -21,6 +21,12 @@ pub use world_fields::{
 };
 mod end_islands;
 pub use end_islands::EndIslandSampler;
+mod batch_provider;
+pub use batch_provider::{
+    BatchCounters, DeclineReason, DensityBatchProvider, FillOutcome, ProviderSampler, RootCounters,
+    batch_counters, cpu_cost_ms_snapshot, density_batch_provider, register_density_batch_provider,
+    reset_root_counters, root_counters,
+};
 pub mod graph;
 pub use cache::CachingDensitySampler;
 mod arithmetic;
@@ -339,6 +345,13 @@ pub trait DensitySampler: std::fmt::Debug + Send + Sync {
     /// conservative answer.
     fn pointwise_inputs(&self) -> Option<Vec<&Arc<dyn DensitySampler>>> {
         None
+    }
+    /// Hint that `volume` will be sampled soon (async look-ahead).
+    /// Default: ignored. Implementations must not change sampling
+    /// results; a hint only overlaps work started earlier.
+    fn prefetch_volume(&self, volume: DensityVolume) -> bool {
+        let _ = volume;
+        false
     }
 }
 /// Whether every sampler reachable from `root` is pointwise.

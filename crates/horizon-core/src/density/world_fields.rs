@@ -59,6 +59,15 @@ impl WorldFields {
         self.samplers[field as usize] = Some(sampler);
         self
     }
+    /// True when blending or bound field samplers make volume values
+    /// dependent on chunk-local state a batch provider cannot reproduce
+    /// from fallbacks alone (providers must decline then).
+    pub fn has_dynamic_fields(&self) -> bool {
+        self.blender
+            .as_ref()
+            .is_some_and(|blender| !blender.is_empty())
+            || self.samplers.iter().any(|sampler| sampler.is_some())
+    }
     pub fn with_blender(mut self, blender: Arc<dyn DensityBlender>) -> Self {
         self.blender = Some(blender);
         self
