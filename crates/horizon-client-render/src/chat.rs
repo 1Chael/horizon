@@ -2035,11 +2035,17 @@ impl ChatScreen {
                     } else {
                         Some((range.0, list.clone()))
                     };
+                    let has_local = self.pending.is_some();
                     self.awaiting = Some(Awaiting {
                         id,
                         truncated,
                         local: list,
                     });
+                    if has_local {
+                        // Automatic suggestions come from update_usage_info,
+                        // as in the branch below; Tab asks explicitly.
+                        self.update_usage_info(m, c);
+                    }
                 } else {
                     self.awaiting = None;
                     self.pending = Some((range.0, list));
