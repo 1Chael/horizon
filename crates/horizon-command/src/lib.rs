@@ -28,7 +28,7 @@ mod vanilla_order;
 
 pub use args::{
     Arg, ArgType, CustomArgument, CustomArgumentKind, CustomCompletionAction, CustomSuggestion,
-    Registries, modify_custom_completions,
+    Registries, RegistryIds, modify_custom_completions,
 };
 use horizon_client_core::text::Text;
 

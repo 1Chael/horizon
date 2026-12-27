@@ -98,13 +98,46 @@ pub fn from_packet(packet: &Commands, local: &Dispatcher) -> Dispatcher {
         let suggests = node.suggestions.as_ref().and_then(provider).or_else(|| {
             // ClientSuggestionProvider.suggestRegistryElements: reloadable loot tables
             // are not in the client's registry access, so request the server's IDs.
-            matches!(
+            // `/locate`'s registries likewise: the structure registry is never
+            // sent to clients, and a server's biome/poi registries may hold
+            // datapack entries this client lacks, so request the server's IDs
+            // and merge them with the local completions.
+            let registry = match &kind {
+                NodeKind::Argument {
+                    ty:
+                        ArgType::ResOrTag(r)
+                        | ArgType::ResOrTagKey(r)
+                        | ArgType::Res(r)
+                        | ArgType::ResKey(r)
+                        | ArgType::ResourceOrId(r),
+                    ..
+                } => Some(*r),
+                _ => None,
+            };
+            (matches!(
                 &kind,
                 NodeKind::Argument {
                     ty: ArgType::ServerLootTable,
                     ..
                 }
-            )
+            ) || matches!(
+                registry,
+                Some(
+                    "minecraft:worldgen/structure"
+                        | "minecraft:worldgen/biome"
+                        | "minecraft:point_of_interest_type"
+                        | "minecraft:worldgen/structure_set"
+                        | "minecraft:worldgen/template_pool"
+                        | "minecraft:worldgen/configured_feature"
+                        | "minecraft:worldgen/placed_feature"
+                        | "minecraft:advancement"
+                        | "minecraft:recipe"
+                        | "minecraft:loot_table"
+                        | "minecraft:predicate"
+                        | "minecraft:item_modifier"
+                        | "minecraft:worldgen/feature"
+                )
+            ))
             .then_some(Suggests::AskServer)
         });
         nodes[index(i)] = Some(Node {
@@ -601,6 +634,42 @@ mod tests {
         assert!(!parse.is_valid());
         assert!(visits > crate::MAX_PARSE_VISITS, "{visits}");
         assert!(visits <= crate::MAX_PARSE_VISITS + wide, "{visits}");
+    }
+
+    /// `/locate`'s registry arguments ask the server in a multiplayer tree
+    /// (the structure registry is never sent to clients; the server's biome
+    /// and poi registries may hold datapack entries), whatever provider the
+    /// packet carried.
+    #[test]
+    fn locate_arguments_ask_the_server() {
+        let mut props = Writer::new();
+        props.string("minecraft:worldgen/biome");
+        let mut structure = argument("biome", "minecraft:resource_or_tag", props.data, true);
+        structure.suggestions = None;
+        let packet = Commands {
+            nodes: vec![
+                literal("locate", vec![1], false),
+                structure,
+                CommandNode {
+                    kind: 0,
+                    executable: false,
+                    restricted: false,
+                    children: vec![0],
+                    redirect: None,
+                    name: String::new(),
+                    parser: None,
+                    suggestions: None,
+                },
+            ],
+            root: 2,
+        };
+        let tree = from_packet(&packet, &Dispatcher::new());
+        let node = tree
+            .nodes
+            .iter()
+            .find(|n| matches!(&n.kind, NodeKind::Argument { name, .. } if name == "biome"))
+            .expect("the biome argument");
+        assert_eq!(node.suggests, Some(Suggests::AskServer));
     }
 
     #[test]

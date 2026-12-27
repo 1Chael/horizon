@@ -155,6 +155,19 @@ impl Game<'_> {
                 files.entries("decorated_pot_pattern"),
             );
         }
+        // The chat's `/locate biome` completions read the command registries,
+        // which otherwise hold only this game's own biomes: the server's
+        // (sent in configuration, datapack entries included) replace them.
+        if let Some(list) = registries.registries.get(BIOME_REGISTRY) {
+            self.ui.registries.biomes = list.iter().map(|(name, _)| name.clone()).collect();
+            self.ui.registries.by_registry.insert(
+                BIOME_REGISTRY.to_owned(),
+                horizon_client::command::RegistryIds {
+                    ids: self.ui.registries.biomes.clone(),
+                    tags: Vec::new(),
+                },
+            );
+        }
         if let Some(r) = self.remote.as_mut() {
             if let Some(table) = &sulfur {
                 table.publish_client();
