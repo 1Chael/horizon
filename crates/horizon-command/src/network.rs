@@ -672,6 +672,53 @@ mod tests {
         assert_eq!(node.suggests, Some(Suggests::AskServer));
     }
 
+    /// An ask-server registry argument keeps its local completions as the
+    /// fallback: the server's reply merges with them, it does not replace
+    /// them.
+    #[test]
+    fn locate_arguments_keep_local_completions() {
+        let mut props = Writer::new();
+        props.string("minecraft:worldgen/biome");
+        let mut biome = argument("biome", "minecraft:resource_or_tag", props.data, true);
+        biome.suggestions = None;
+        let packet = Commands {
+            nodes: vec![
+                literal("locate", vec![1], false),
+                literal("biome", vec![2], false),
+                biome,
+                CommandNode {
+                    kind: 0,
+                    executable: false,
+                    restricted: false,
+                    children: vec![0],
+                    redirect: None,
+                    name: String::new(),
+                    parser: None,
+                    suggestions: None,
+                },
+            ],
+            root: 3,
+        };
+        let tree = from_packet(&packet, &Dispatcher::new());
+        let mut reg = crate::Registries::default();
+        reg.by_registry.insert(
+            "minecraft:worldgen/biome".to_owned(),
+            crate::RegistryIds {
+                ids: vec!["minecraft:plains".to_owned(), "custom:dark_cavern".to_owned()],
+                tags: Vec::new(),
+            },
+        );
+        let typed = "locate biome dark_cav";
+        let parse = tree.parse(typed, &reg);
+        let (_, list, ask) = tree.client_suggestions_asking(&parse, typed.len(), &reg);
+        assert!(ask);
+        assert!(
+            list.iter().any(|s| s.text == "custom:dark_cavern"),
+            "local candidates kept: {:?}",
+            list.iter().map(|s| &s.text).collect::<Vec<_>>()
+        );
+    }
+
     #[test]
     fn argument_nodes_round_trip() {
         let p = packet();

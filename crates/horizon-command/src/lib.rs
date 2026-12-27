@@ -1399,7 +1399,26 @@ impl Dispatcher {
                     }
                 }
                 NodeKind::Argument { ty, name } => match &self.nodes[child].suggests {
-                    Some(provider) => provider.suggest(&mut builder, reg, &parse.context),
+                    Some(provider) => {
+                        provider.suggest(&mut builder, reg, &parse.context);
+                        // An ask-server registry argument still completes
+                        // locally: its own candidates (vanilla entries, the
+                        // mirrored synced registry) stay as the fallback when
+                        // the server's reply is empty or never arrives.
+                        if matches!(provider, Suggests::AskServer)
+                            && matches!(
+                                ty,
+                                ArgType::Res(_)
+                                    | ArgType::ResKey(_)
+                                    | ArgType::ResOrTag(_)
+                                    | ArgType::ResOrTagKey(_)
+                                    | ArgType::ResourceOrId(_)
+                                    | ArgType::ServerLootTable
+                            )
+                        {
+                            ty.suggest(&mut builder, reg, context, name);
+                        }
+                    }
                     None => ty.suggest(&mut builder, reg, context, name),
                 },
                 NodeKind::Root => {}
