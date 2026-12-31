@@ -48,7 +48,7 @@ pub enum ChildProbeOutcome {
         reason: String,
     },
     /// No `wgocl-probe` binary beside the executable. Parent may
-    /// proceed in-process (cache load stays off without a marker).
+    /// proceed in-process with binary-cache loads disabled.
     Unavailable,
 }
 
@@ -98,9 +98,9 @@ impl OclRuntime {
     /// The child exercises enumeration, probe build, cache load and a
     /// known-answer eval; the parent only reads its verdict file. A
     /// crash/hang marks the (device, driver) verdict `unsafe-child`
-    /// and is never retried automatically. On success the parent
-    /// writes the `child-validated.ok` marker that enables in-process
-    /// cache loading for subsequently validated entries.
+    /// and is never retried automatically. The caller receives an
+    /// in-memory validation result; it does not authorize a later
+    /// session through a stale cache file.
     ///
     /// # Errors
     /// Never for ordinary failures — see [`ChildProbeOutcome`].
@@ -201,10 +201,6 @@ impl OclRuntime {
                 reason: format!("child verdict {}", verdict.mode),
             });
         }
-        drop(std::fs::write(
-            cache_dir.join("child-validated.ok"),
-            b"validated by wgocl-probe\n",
-        ));
         Ok(ChildProbeOutcome::Validated { mode: verdict.mode })
     }
 

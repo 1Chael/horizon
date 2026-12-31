@@ -1314,6 +1314,8 @@ pub struct Session {
     pub device_key: String,
     /// On-disk program-binary cache directory, if enabled.
     pub program_cache_dir: Option<std::path::PathBuf>,
+    /// In-memory authorization supplied by an isolated probe provider.
+    pub program_cache_load_authorized: bool,
     /// Binary-cache validation state (see `validate_binary_cache`).
     pub cache_state: CacheState,
 }
@@ -1373,10 +1375,10 @@ pub(crate) fn kernel_file_source(name: &str, embedded: &str) -> String {
     embedded.to_string()
 }
 
-/// Loading cached binaries enabled (`WGOCL_PROGRAM_CACHE_LOAD=1`).
-/// Default off: AMD's `clCreateProgramWithBinary` crashed the
-/// process on locally produced binaries (measured, Phase 12b);
-/// export/store still happens so the opt-in can be retried.
+/// Loading cached binaries requires both process authorization and
+/// `WGOCL_PROGRAM_CACHE_LOAD=1`. The game path stays unauthorized:
+/// AMD's `clCreateProgramWithBinary` crashed in-process even after a
+/// successful isolated child check. Export/store still happens.
 #[expect(
     dead_code,
     reason = "superseded by Session::cache_load_allowed (Phase 17 B2)"
@@ -1595,6 +1597,7 @@ impl Session {
             transfer_bytes: 0,
             device_key,
             program_cache_dir,
+            program_cache_load_authorized: false,
             cache_state: CacheState::Unvalidated,
         })
     }
@@ -1646,19 +1649,15 @@ impl Session {
         }
     }
 
-    /// Cache loading allowed: explicit env wins; otherwise only after
-    /// the child-process first-contact validation wrote its marker
-    /// (Phase 17 B2: an in-process driver crash cannot be caught, so
-    /// the parent loads only what the child already validated).
+    /// Cache loading requires both explicit opt-in and in-memory
+    /// authorization from an isolated probe provider. The game adapter
+    /// keeps authorization false even after child validation because a
+    /// later in-process driver load still crashed.
     fn cache_load_allowed(&self) -> bool {
-        match std::env::var("WGOCL_PROGRAM_CACHE_LOAD").as_deref() {
-            Ok("0") => false,
-            Ok("1") => true,
-            _ => match self.program_cache_dir.as_ref() {
-                Some(dir) => dir.join("child-validated.ok").exists(),
-                None => false,
-            },
-        }
+        cache_load_allowed(
+            self.program_cache_load_authorized,
+            std::env::var("WGOCL_PROGRAM_CACHE_LOAD").ok().as_deref(),
+        )
     }
 
     /// Cache file + key for one program build, if caching is enabled.
@@ -1898,6 +1897,7 @@ impl Session {
             transfer_bytes: 0,
             device_key,
             program_cache_dir,
+            program_cache_load_authorized: false,
             cache_state: CacheState::Unvalidated,
         })
     }
@@ -2000,6 +2000,10 @@ impl Session {
     pub fn take_fault_sleep(&mut self) -> Option<std::time::Duration> {
         self.fault_sleep.take()
     }
+}
+
+fn cache_load_allowed(child_validated: bool, env: Option<&str>) -> bool {
+    child_validated && env == Some("1")
 }
 
 // ---------------------------------------------------------------------------
@@ -2372,6 +2376,15 @@ mod cache_tests {
     use super::*;
 
     #[test]
+    fn forced_binary_load_still_requires_child_authorization() {
+        assert!(!cache_load_allowed(false, Some("1")));
+        assert!(!cache_load_allowed(false, None));
+        assert!(cache_load_allowed(true, Some("1")));
+        assert!(!cache_load_allowed(true, None));
+        assert!(!cache_load_allowed(true, Some("0")));
+    }
+
+    #[test]
     fn sha256_known_vectors() {
         assert_eq!(
             sha256_hex(b""),
@@ -2410,7 +2423,7 @@ mod cache_tests {
         let path = dir.join("prog.bin");
         let key = sha256_hex(b"k");
         let mut threads = Vec::new();
-        for n in 0..4u8 {
+        for n in 1..5u8 {
             let path = path.clone();
             let key = key.clone();
             threads.push(std::thread::spawn(move || {

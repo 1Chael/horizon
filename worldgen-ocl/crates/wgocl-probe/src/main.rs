@@ -94,6 +94,7 @@ fn run(out: &str) -> Result<(), String> {
         timeout: std::time::Duration::from_secs(60),
         max_wait: std::time::Duration::from_secs(60),
         mode: worldgen_ocl::ProviderMode::Force,
+        program_cache_load_authorized: true,
         ..worldgen_ocl::ProviderConfig::default()
     };
     let provider = runtime.into_provider(config).map_err(|e| e.to_string())?;

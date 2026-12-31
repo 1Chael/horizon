@@ -31,6 +31,11 @@ pub struct ProviderConfig {
     pub timeout: Duration,
     /// Enable queue profiling events.
     pub profiling: bool,
+    /// Authorize cached binary loads only in an isolated probe process.
+    /// The game adapter leaves this false: a successful child check did
+    /// not prevent a later `clCreateProgramWithBinary` driver crash.
+    /// `WGOCL_PROGRAM_CACHE_LOAD=1` cannot override a false value.
+    pub program_cache_load_authorized: bool,
     /// Operating mode (Phase 12b): governor/calibrator policy.
     pub mode: ProviderMode,
     /// Bounded wait for sync segmented fills (Phase 12b): a sync
@@ -111,6 +116,7 @@ impl Default for ProviderConfig {
             window: Duration::from_millis(2),
             timeout: Duration::from_secs(30),
             profiling: false,
+            program_cache_load_authorized: false,
             mode: ProviderMode::Auto,
             max_wait: Duration::from_millis(50),
             cpu_cost_ms: 3.39,
@@ -835,6 +841,7 @@ pub(crate) fn start(
         window,
         timeout,
         profiling,
+        program_cache_load_authorized,
         mode,
         max_wait,
         cpu_cost_ms,
@@ -894,6 +901,9 @@ pub(crate) fn start(
             )]
             let device_raw = raw_usize as *mut c_void;
             let mut session = Session::open(&loader, device_raw, profiling).ok();
+            if let Some(active) = session.as_mut() {
+                active.program_cache_load_authorized = program_cache_load_authorized;
+            }
             let mut fault_off = false;
             if let Some(active) = session.as_ref() {
                 if active.lane_stale_sentinel {

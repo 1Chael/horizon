@@ -534,7 +534,7 @@ impl DensitySampler for ProviderSampler {
                 // 1 in N served volumes on CPU and compare bit-exact.
                 // A mismatch uses the CPU volume and disables the lane.
                 let period = selfcheck_n();
-                if period > 0 && provider.self_check_enabled() && ordinal % period == 0 {
+                if period > 0 && provider.self_check_enabled() && ordinal.is_multiple_of(period) {
                     let mut cpu = vec![0.0f32; buffer.len()];
                     let started = std::time::Instant::now();
                     let cpu_result = self.inner.sample_volume(context, &mut cpu, volume);

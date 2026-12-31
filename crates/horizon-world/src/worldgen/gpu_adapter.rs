@@ -283,6 +283,34 @@ fn convert_node(
     })
 }
 
+fn unsupported_gpu_nodes(
+    graph: &horizon_core::density::graph::DensityGraph,
+    root: FunctionId,
+) -> Vec<(usize, &'static str)> {
+    let mut seen = BTreeSet::new();
+    let mut queue = VecDeque::from([root]);
+    let mut reasons = BTreeMap::new();
+    while let Some(id) = queue.pop_front() {
+        if !seen.insert(id.index()) {
+            continue;
+        }
+        let Some(node) = graph.node(id) else {
+            continue;
+        };
+        match node {
+            GraphNode::DomainWarp { .. } => {
+                reasons.insert(id.index(), "DomainWarp");
+            }
+            GraphNode::Upscale { .. } => {
+                reasons.insert(id.index(), "Upscale");
+            }
+            _ => {}
+        }
+        queue.extend(node.children());
+    }
+    reasons.into_iter().collect()
+}
+
 /// Build a `GpuProvider` for one (settings, seed) from in-memory
 /// bundle maps.
 ///
@@ -314,6 +342,36 @@ fn build_provider(
             roots.push((format!("aquifer.{}", field.name()), config.function(field)));
         }
     }
+    if std::env::var_os("WGOCL_TIMING").is_some() {
+        for (name, root) in &roots {
+            let mut grouped: BTreeMap<&'static str, Vec<usize>> = BTreeMap::new();
+            for (node, kind) in unsupported_gpu_nodes(&graph, *root) {
+                grouped.entry(kind).or_default().push(node);
+            }
+            if grouped.is_empty() {
+                continue;
+            }
+            let details = grouped
+                .into_iter()
+                .map(|(kind, nodes)| {
+                    let shown = nodes
+                        .iter()
+                        .take(8)
+                        .map(usize::to_string)
+                        .collect::<Vec<_>>();
+                    let remaining = nodes.len().saturating_sub(shown.len());
+                    let suffix = if remaining == 0 {
+                        String::new()
+                    } else {
+                        format!(", +{remaining} more")
+                    };
+                    format!("{kind} nodes [{}{suffix}]", shown.join(", "))
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            eprintln!("[wgoCL-timing] skip {name}: unsupported {details}");
+        }
+    }
     // Reachable walk.
     let mut seen: BTreeSet<usize> = BTreeSet::new();
     let mut queue: VecDeque<FunctionId> = roots.iter().map(|(_, id)| *id).collect();
@@ -325,10 +383,10 @@ fn build_provider(
         }
         reachable.push(id);
         let Some(node) = graph.node(id) else { continue };
-        if let GraphNode::Noise { noise, .. } | GraphNode::OffsetNoise { noise, .. } = node {
-            if !noise_ids.contains(&noise) {
-                noise_ids.push(*noise);
-            }
+        if let GraphNode::Noise { noise, .. } | GraphNode::OffsetNoise { noise, .. } = node
+            && !noise_ids.contains(noise)
+        {
+            noise_ids.push(*noise);
         }
         for child in node.children() {
             queue.push_back(child);
@@ -571,12 +629,12 @@ pub fn cpu_freq_table() -> String {
             if !entry.file_name().to_string_lossy().starts_with("policy") {
                 continue;
             }
-            if let Ok(text) = std::fs::read_to_string(entry.path().join("scaling_cur_freq")) {
-                if let Ok(khz) = text.trim().parse::<u64>() {
-                    total = total.saturating_add(khz);
-                    count = count.saturating_add(1);
-                    min_khz = min_khz.min(khz);
-                }
+            if let Ok(text) = std::fs::read_to_string(entry.path().join("scaling_cur_freq"))
+                && let Ok(khz) = text.trim().parse::<u64>()
+            {
+                total = total.saturating_add(khz);
+                count = count.saturating_add(1);
+                min_khz = min_khz.min(khz);
             }
         }
     }
@@ -1172,23 +1230,23 @@ impl GpuProvider {
                 let mut state = lock_prefetch(&self.prefetch);
                 loop {
                     // Consume-on-ready: take the entry out (Phase 15 H2).
-                    if matches!(state.map.get(&key), Some(CacheEntry::Ready(_))) {
-                        if let Some(CacheEntry::Ready(values)) = state.map.remove(&key) {
-                            state.bytes = state.bytes.saturating_sub(entry_bytes_of(&key));
-                            state.order.retain(|existing| existing != &key);
-                            drop(state);
-                            self.collect_ns.fetch_add(
-                                u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX),
-                                Ordering::Relaxed,
-                            );
-                            self.collect_calls.fetch_add(1, Ordering::Relaxed);
-                            if values.len() == out.len() {
-                                out.copy_from_slice(&values);
-                                self.cache_hits.fetch_add(1, Ordering::Relaxed);
-                                return FillOutcome::Filled;
-                            }
-                            return FillOutcome::Declined(DeclineReason::Other);
+                    if matches!(state.map.get(&key), Some(CacheEntry::Ready(_)))
+                        && let Some(CacheEntry::Ready(values)) = state.map.remove(&key)
+                    {
+                        state.bytes = state.bytes.saturating_sub(entry_bytes_of(&key));
+                        state.order.retain(|existing| existing != &key);
+                        drop(state);
+                        self.collect_ns.fetch_add(
+                            u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX),
+                            Ordering::Relaxed,
+                        );
+                        self.collect_calls.fetch_add(1, Ordering::Relaxed);
+                        if values.len() == out.len() {
+                            out.copy_from_slice(&values);
+                            self.cache_hits.fetch_add(1, Ordering::Relaxed);
+                            return FillOutcome::Filled;
                         }
+                        return FillOutcome::Declined(DeclineReason::Other);
                     }
                     match state.map.get(&key) {
                         Some(CacheEntry::Ready(_)) => continue,
@@ -1319,9 +1377,11 @@ impl GpuProvider {
             .collect();
         let world_field: worldgen_ocl::graph::WorldFieldFn =
             Arc::new(|kind, vol| vec![if kind == "BlendAlpha" { 1.0 } else { 0.0 }; vol.size()]);
-        // First-contact child validation (Phase 17 B2): driver-touching
-        // probe/build/cache-load runs in wgocl-probe; an unsafe verdict
-        // disables the lane for this device+driver without retrying.
+        // Keep the first-contact driver probe in its child process, but
+        // never authorize binary loads in the game process: a later
+        // clCreateProgramWithBinary call crashed even after child success.
+        // Runtime loading, enumeration, and session creation still happen
+        // in-process before this probe.
         if let Some(cache_dir) = runtime.program_cache_dir() {
             match runtime.probe_child_first_contact(&cache_dir) {
                 Ok(worldgen_ocl::ChildProbeOutcome::Validated { mode: validated }) => {
@@ -1335,12 +1395,12 @@ impl GpuProvider {
                 }
                 Ok(worldgen_ocl::ChildProbeOutcome::Unavailable) => {
                     eprintln!(
-                        "[wgoCL] wgocl-probe child not found beside executable; in-process probe only (cache load stays off)"
+                        "[wgoCL] wgocl-probe child not found beside executable; continuing with binary cache loads disabled"
                     );
                 }
                 Err(e) => {
                     eprintln!(
-                        "[wgoCL] first-contact probe (child) errored: {e}; continuing in-process"
+                        "[wgoCL] first-contact probe (child) errored: {e}; continuing with binary cache loads disabled"
                     );
                 }
             }
@@ -1365,6 +1425,7 @@ impl GpuProvider {
             cpu_cost_ms: cpu_cost_ms(),
             render_duty,
             profiling: std::env::var_os("WGOCL_TIMING").is_some(),
+            program_cache_load_authorized: false,
             ..worldgen_ocl::ProviderConfig::default()
         })?;
         // Background-compile warmups for every router root (Phase 12b):
@@ -1660,12 +1721,10 @@ impl DensityBatchProvider for GpuProvider {
         if self
             .cpu_push_calls
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-            % 256
-            == 0
+            .is_multiple_of(256)
+            && let Some(ms) = horizon_core::density::cpu_cost_ms_snapshot()
         {
-            if let Some(ms) = horizon_core::density::cpu_cost_ms_snapshot() {
-                self.inner.set_cpu_cost_ms(ms);
-            }
+            self.inner.set_cpu_cost_ms(ms);
         }
         if LANE_DISABLED.load(std::sync::atomic::Ordering::SeqCst) {
             return FillOutcome::Declined(DeclineReason::Fault);
@@ -1750,6 +1809,7 @@ pub fn thread_cpu_table() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use horizon_core::density::graph::{UpscaleAxis, UpscaleMode};
 
     #[test]
     fn grace_remaining_expired_is_none() {
@@ -1795,5 +1855,33 @@ mod tests {
             || -> FillOutcome { panic!("must not run while latched") },
         );
         assert_eq!(outcome2, FillOutcome::Declined(DeclineReason::Fault));
+    }
+
+    #[test]
+    fn unsupported_graph_diagnostic_names_warp_and_upscale_nodes() {
+        let mut graph = horizon_core::density::graph::DensityGraph::new();
+        let value = graph
+            .insert(GraphNode::Constant(0.0))
+            .expect("constant graph node");
+        let warp = graph
+            .insert(GraphNode::DomainWarp {
+                input: value,
+                offsets: [value; 3],
+            })
+            .expect("domain warp graph node");
+        let root = graph
+            .insert(GraphNode::Upscale {
+                input: warp,
+                axes: [UpscaleAxis {
+                    mode: UpscaleMode::NearestNeighbor,
+                    cell_size: 4,
+                }; 3],
+            })
+            .expect("upscale graph node");
+
+        assert_eq!(
+            unsupported_gpu_nodes(&graph, root),
+            vec![(warp.index(), "DomainWarp"), (root.index(), "Upscale")]
+        );
     }
 }
