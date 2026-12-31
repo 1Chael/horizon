@@ -19,6 +19,7 @@ horizon-simd = { path = "../horizon-simd" }
 horizon-mod-api-macros = { path = "../horizon-mod-api-macros" }
 horizon-assets = { path = "../horizon-assets" }
 horizon-threads = { path = "../horizon-threads" }
+worldgen-ocl = { path = "../../worldgen-ocl/crates/worldgen-ocl", optional = true }
 flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
 lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"] }
 xxhash-rust = { version = "0.8.19", features = ["xxh32"] }
@@ -52,3 +53,8 @@ path = "examples/probe/main.rs"
 
 [lints]
 workspace = true
+
+[features]
+# Experimental exact-or-off OpenCL world generation. Compiled out in the
+# default build; users must opt in explicitly.
+opencl-worldgen = ["dep:worldgen-ocl"]

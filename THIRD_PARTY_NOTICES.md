@@ -1,5 +1,13 @@
 # Third-party notices
 
+## worldgen-ocl
+
+The optional `worldgen-ocl` workspace member under `worldgen-ocl/` is
+distributed under MIT; its license text is retained in
+`worldgen-ocl/LICENSE`. The code and OpenCL kernels are maintained as a
+standalone project and are linked only when `horizon-world/opencl-worldgen`
+is enabled. It is off in the default build.
+
 ## cap-std / cap-fs-ext
 
 `horizon-client` directly uses `cap-std` and `cap-fs-ext` 3.4.6 from

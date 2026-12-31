@@ -13,7 +13,13 @@ pub use beardifier::{
     Beardifier, JigsawJunction, KernelJunction, KernelPiece, RigidPiece, StructureBounds,
     TerrainAdjustment, TerrainKernel,
 };
+mod batch_provider;
 mod cache;
+pub use batch_provider::{
+    BatchCounters, DeclineReason, DensityBatchProvider, FillOutcome, ProviderSampler, RootCounters,
+    batch_counters, cpu_cost_ms_snapshot, density_batch_provider, register_density_batch_provider,
+    reset_root_counters, root_counters,
+};
 mod cells;
 pub mod coordinate_map;
 pub use coordinate_map::CoordinateMap;
@@ -547,6 +553,12 @@ pub trait DensitySampler: std::fmt::Debug + Send + Sync {
         _needed: &[u64],
     ) -> Result<(), SampleError> {
         self.sample_volume(context, buffer, volume)
+    }
+    /// Hint that `volume` will be sampled soon. Implementations may overlap
+    /// work, but must not change the result of a later sample.
+    fn prefetch_volume(&self, volume: DensityVolume) -> bool {
+        let _ = volume;
+        false
     }
     /// `Some(inputs)` when each value `sample_volume` writes depends only on
     /// its own block position and on the same values of `inputs`: never on

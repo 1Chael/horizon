@@ -15,6 +15,9 @@ pub struct DensityCompiler {
     coordinate_map: Option<Arc<dyn CoordinateMap>>,
     /// Distinguishes this compiler's function ids from other compilers'.
     instance: u64,
+    /// Per-pipeline provider used by router and aquifer sampler wrappers.
+    /// `None` leaves provider selection to the process-wide registry.
+    batch_provider: Option<Arc<dyn crate::density::DensityBatchProvider>>,
 }
 
 /// Why a density definition cannot export to the rung 1-2 program tier.
@@ -147,6 +150,7 @@ impl DensityCompiler {
             next_cache: 0,
             context: None,
             coordinate_map: None,
+            batch_provider: None,
         }
     }
     /// Read every X/Z noise leaf this compiler compiles at `map`'s column (`coordinate_map`).
@@ -165,6 +169,18 @@ impl DensityCompiler {
     }
     pub fn graph_mut(&mut self) -> &mut DensityGraph {
         &mut self.graph
+    }
+    /// Set the provider for wrappers built from this compiler.
+    pub fn set_batch_provider(
+        &mut self,
+        provider: Option<Arc<dyn crate::density::DensityBatchProvider>>,
+    ) {
+        self.batch_provider = provider;
+    }
+    /// The per-pipeline provider, if one was injected.
+    #[must_use]
+    pub fn batch_provider(&self) -> &Option<Arc<dyn crate::density::DensityBatchProvider>> {
+        &self.batch_provider
     }
     /// Has preparing any requested root reached a bound or seeded input?
     /// A named function can be in the graph without ever being requested.

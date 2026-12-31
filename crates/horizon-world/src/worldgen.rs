@@ -48,6 +48,57 @@ pub mod generator;
 mod generator_blocks;
 pub(crate) mod generator_decoration;
 mod generator_structures;
+#[cfg(feature = "opencl-worldgen")]
+pub mod gpu_adapter;
+#[cfg(not(feature = "opencl-worldgen"))]
+pub mod gpu_adapter {
+    //! Default-off no-op surface for the optional OpenCL worldgen lane.
+
+    pub fn gpu_pipeline_enabled() -> bool {
+        false
+    }
+    pub fn init_from_env() -> bool {
+        false
+    }
+    pub fn apply_startup_settings(_enabled: bool, _mode: &str) {}
+    pub fn shutdown_all_providers() {}
+    pub fn set_all_enabled(_enabled: bool) -> usize {
+        0
+    }
+    pub fn device_label() -> Option<&'static str> {
+        None
+    }
+    pub fn playtest_stats() -> (u64, u64, u64, u64, u64, u64) {
+        (0, 0, 0, 0, 0, 0)
+    }
+    pub fn playtest_kernel_stats() -> Vec<(String, u64, u64, u128, u128)> {
+        Vec::new()
+    }
+    pub fn playtest_pending() -> (u64, u64, u64) {
+        (0, 0, 0)
+    }
+    pub fn playtest_runtime_stats() -> (u64, u64, u64, u64, u64, u64) {
+        (0, 0, 0, 0, 0, 0)
+    }
+    pub fn playtest_cache_stats() -> (u64, u64) {
+        (0, 0)
+    }
+    pub fn cache_cap_bytes_for_table() -> usize {
+        0
+    }
+    pub fn playtest_cache_counters() -> (u64, u64, u64) {
+        (0, 0, 0)
+    }
+    pub fn playtest_wasted() -> u64 {
+        0
+    }
+    pub fn cpu_freq_table() -> String {
+        "n/a (feature off)".to_owned()
+    }
+    pub fn thread_cpu_table() -> String {
+        "n/a (feature off)".to_owned()
+    }
+}
 mod mapped_noise;
 #[cfg(test)]
 pub(crate) use generator_structures::tag_json;

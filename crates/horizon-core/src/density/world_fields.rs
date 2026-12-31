@@ -59,6 +59,14 @@ impl WorldFields {
         self.samplers[field as usize] = Some(sampler);
         self
     }
+    /// Whether blending or bound fields add chunk-local inputs that a batch
+    /// provider cannot reproduce from the graph alone.
+    pub fn has_dynamic_fields(&self) -> bool {
+        self.blender
+            .as_ref()
+            .is_some_and(|blender| !blender.is_empty())
+            || self.samplers.iter().any(Option::is_some)
+    }
     pub fn with_blender(mut self, blender: Arc<dyn DensityBlender>) -> Self {
         self.blender = Some(blender);
         self

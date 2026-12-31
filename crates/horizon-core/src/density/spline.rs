@@ -38,6 +38,18 @@ pub struct MultipointSpline<C = usize> {
     pub(super) points: Vec<SplinePoint<C>>,
     pub(super) depth: usize,
 }
+impl<C> MultipointSpline<C> {
+    /// The coordinate function referenced by this multipoint spline.
+    #[must_use]
+    pub fn coordinate(&self) -> &C {
+        &self.coordinate
+    }
+    /// The ordered control points of this spline.
+    #[must_use]
+    pub fn points(&self) -> &[SplinePoint<C>] {
+        &self.points
+    }
+}
 /// An immutable spline definition. Coordinate indices are resolved against a
 /// sampler table at compilation. Point order is retained, including NaNs and
 /// equal locations; codec ordering constraints belong to serialized definitions.
@@ -47,6 +59,28 @@ pub enum CubicSpline<C = usize> {
     Multipoint(Arc<MultipointSpline<C>>),
 }
 impl<C: Copy> CubicSpline<C> {
+    /// The coordinate and ordered points for a multipoint spline.
+    #[must_use]
+    pub fn multipoint_parts(&self) -> Option<(C, &[SplinePoint<C>])> {
+        match self {
+            Self::Constant(_) => None,
+            Self::Multipoint(node) => Some((node.coordinate, &node.points)),
+        }
+    }
+
+    /// All coordinate references read by this spline, in evaluation order.
+    #[must_use]
+    pub fn coordinates(&self) -> Vec<C> {
+        let Some((coordinate, points)) = self.multipoint_parts() else {
+            return Vec::new();
+        };
+        let mut coordinates = vec![coordinate];
+        for point in points {
+            coordinates.extend(point.value.coordinates());
+        }
+        coordinates
+    }
+
     pub fn multipoint(coordinate: C, points: Vec<SplinePoint<C>>) -> Result<Self, SplineError> {
         let depth = points
             .iter()

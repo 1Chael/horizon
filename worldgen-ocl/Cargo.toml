@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = ["crates/worldgen-ocl", "crates/ocl-cert", "crates/wgocl-probe"]
+
+# Lint gates: see crates/worldgen-ocl/Cargo.toml (teh canonical block lives
+# there; workspace table below is the shared base).
+[workspace.lints.rust]
+warnings = "deny"
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+unwrap_in_result = "deny"
+arithmetic_side_effects = "deny"
+let_underscore_must_use = "deny"
+as_conversions = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+cast_lossless = "warn"
+float_cmp = "deny"
+lossy_float_literal = "deny"
+allow_attributes = "warn"
+allow_attributes_without_reason = "deny"
+pedantic = { level = "warn", priority = -1 }
+
+[profile.release]
+overflow-checks = true
+
+[profile.dev]
+overflow-checks = true

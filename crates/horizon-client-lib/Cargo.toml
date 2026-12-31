@@ -134,6 +134,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 wgpu = { version = "31.0.1", default-features = false, features = ["gles"] }
 
 [features]
+opencl-worldgen = ["horizon-world/opencl-worldgen"]
 # Developer-only ordered packet transcripts for isolated offline loopback fixtures.
 wire-fixture = []
 # Scoped observations for compiled-guest executor tests only.

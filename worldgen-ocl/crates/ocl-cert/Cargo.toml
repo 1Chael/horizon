@@ -1,0 +1,14 @@
+[package]
+name = "ocl-cert"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "Print OpenCL device certificates for worldgen-ocl (paste-safe, no identifiers)"
+
+[dependencies]
+worldgen-ocl = { path = "../worldgen-ocl" }
+serde_json = "1"
+
+[lints]
+workspace = true

@@ -1,7 +1,7 @@
 //! The six density roots in the 26.3 aquifer configuration.
 use super::super::{DecodeError, Object, density::DensityRegistry, required};
 use horizon_core::density::{
-    DensitySampler,
+    DensitySampler, ProviderSampler,
     graph::{CompileError, DensityCompiler, FunctionId},
 };
 use std::sync::Arc;
@@ -59,10 +59,27 @@ impl AquiferConfig {
     }
     /// Preserve vanilla's binding order and the shared compiler cache namespace.
     pub fn compile(self, compiler: &mut DensityCompiler) -> Result<AquiferSamplers, CompileError> {
+        // Per-pipeline provider (Phase 11.5) wins over the process-global
+        // registry.
+        let provider = compiler
+            .batch_provider()
+            .clone()
+            .or_else(horizon_core::density::density_batch_provider);
         let samplers = self
             .functions
             .iter()
-            .map(|id| compiler.get_sampler(*id))
+            .zip(AquiferField::ALL.iter())
+            .map(|(id, field)| {
+                compiler
+                    .get_sampler(*id)
+                    .map(|sampler| -> Arc<dyn DensitySampler> {
+                        Arc::new(ProviderSampler::new_with_provider(
+                            sampler,
+                            field.name(),
+                            provider.clone(),
+                        ))
+                    })
+            })
             .collect::<Result<Vec<_>, _>>()?
             .try_into()
             .expect("six aquifer roots");

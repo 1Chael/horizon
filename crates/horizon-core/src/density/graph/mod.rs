@@ -66,6 +66,22 @@ pub struct NoiseId(usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct HolderId(usize);
 
+impl FunctionId {
+    /// Stable insertion index within its [`DensityGraph`].
+    #[must_use]
+    pub const fn index(self) -> usize {
+        self.0
+    }
+}
+
+impl NoiseId {
+    /// Stable registration index within its [`DensityGraph`].
+    #[must_use]
+    pub const fn index(self) -> usize {
+        self.0
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub enum GraphUnary {
     Abs,
@@ -228,6 +244,61 @@ pub enum GraphNode {
     },
 }
 impl GraphNode {
+    /// Function references read directly by this node.
+    #[must_use]
+    pub fn children(&self) -> Vec<FunctionId> {
+        match self {
+            Self::Spline(spline) => spline.coordinates(),
+            Self::Constant(_)
+            | Self::Gradient { .. }
+            | Self::DistanceToPoint { .. }
+            | Self::OffsetNoise { .. }
+            | Self::BlendedNoise(_)
+            | Self::EndIslands
+            | Self::WorldField(_) => Vec::new(),
+            Self::Noise {
+                shift_x,
+                shift_y,
+                shift_z,
+                ..
+            } => vec![*shift_x, *shift_y, *shift_z],
+            Self::Reference { input, .. }
+            | Self::Unary { input, .. }
+            | Self::Clamp { input, .. }
+            | Self::Slice { input, .. }
+            | Self::Cache(input)
+            | Self::BlendDensity(input)
+            | Self::Interpolated { input, .. }
+            | Self::Upscale { input, .. } => vec![*input],
+            Self::DomainWarp {
+                input,
+                offsets: [x, y, z],
+            } => vec![*input, *x, *y, *z],
+            Self::Binary { left, right, .. } => vec![*left, *right],
+            Self::Round {
+                input, multiple, ..
+            } => vec![*input, *multiple],
+            Self::Power { base, exponent } => vec![*base, *exponent],
+            Self::Choice {
+                input,
+                inside,
+                outside,
+                ..
+            } => vec![*input, *inside, *outside],
+            Self::Lerp {
+                alpha,
+                first,
+                second,
+            } => vec![*alpha, *first, *second],
+            Self::Surface { density, upper, .. } => vec![*density, *upper],
+            Self::IntervalSelect {
+                input, branches, ..
+            } => std::iter::once(*input)
+                .chain(branches.iter().copied())
+                .collect(),
+        }
+    }
+
     fn children_mut(&mut self) -> Vec<&mut FunctionId> {
         match self {
             Self::Spline(spline) => spline.coordinates_mut(),
@@ -525,6 +596,20 @@ pub struct DensityGraph {
 impl DensityGraph {
     pub fn new() -> Self {
         Self::default()
+    }
+    /// The unbound definition at `id`, if the function is an ordinary graph node.
+    #[must_use]
+    pub fn node(&self, id: FunctionId) -> Option<&GraphNode> {
+        match &self.entries.get(id.0)?.definition {
+            Definition::Node(node) => Some(node),
+            Definition::Bound { .. } | Definition::Seeded { .. } => None,
+        }
+    }
+    /// The name and serialized parameters for a registered noise.
+    #[must_use]
+    pub fn noise_definition(&self, id: NoiseId) -> Option<(&str, &crate::noise::NormalNoise)> {
+        let entry = self.noises.get(id.0)?;
+        Some((&entry.name, &entry.definition))
     }
     /// Scalar multiplication short-circuits zero. A bulk cache fill can
     /// instead produce -0 or NaN. Only skip fills if every node is bounded

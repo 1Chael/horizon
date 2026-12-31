@@ -1,0 +1,13 @@
+[package]
+name = "wgocl-probe"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "First-contact OpenCL probe child (Phase 17 B2): runs driver-touching validation out-of-process so a driver crash cannot kill the game"
+
+[dependencies]
+worldgen-ocl = { path = "../worldgen-ocl" }
+
+[lints]
+workspace = true
