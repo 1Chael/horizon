@@ -154,8 +154,7 @@ impl GeneratorData {
             settings.legacy,
             coordinate_map,
         )?;
-        #[cfg(feature = "opencl-worldgen")]
-        library.set_batch_provider(crate::worldgen::gpu_adapter::provider_for_data(
+        library.set_batch_provider(crate::worldgen::batch_provider::create(
             &data.noises,
             &data.densities,
             &settings_json.to_string(),

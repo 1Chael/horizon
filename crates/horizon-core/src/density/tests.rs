@@ -1,6 +1,44 @@
 use super::*;
 use crate::{noise::PerlinNoise, random::LegacyRandom};
 
+#[derive(Debug)]
+struct InjectedBatchProvider(FillOutcome);
+
+impl DensityBatchProvider for InjectedBatchProvider {
+    fn fill_volume(&self, _root: &str, _volume: DensityVolume, out: &mut [f32]) -> FillOutcome {
+        out.fill(7.0);
+        self.0
+    }
+}
+
+#[test]
+fn provider_sampler_uses_injected_provider_and_falls_back_on_decline() {
+    let volume = DensityVolume::new([2, 2, 1], [0; 3], [1; 3]).unwrap();
+    let inner: Arc<dyn DensitySampler> = Arc::new(ConstantSampler(3.0));
+    let provider: Arc<dyn DensityBatchProvider> =
+        Arc::new(InjectedBatchProvider(FillOutcome::Filled));
+    let sampler =
+        ProviderSampler::new_with_provider(inner.clone(), "final_density", Some(provider));
+    let mut context = SamplerContext::default();
+    let mut out = [0.0; 4];
+    sampler
+        .sample_volume(&mut context, &mut out, volume)
+        .unwrap();
+    assert_eq!(out, [7.0; 4]);
+
+    // A provider may write before declining. The CPU fallback must replace
+    // every volume element with the authoritative sampler's values.
+    let provider: Arc<dyn DensityBatchProvider> = Arc::new(InjectedBatchProvider(
+        FillOutcome::Declined(DeclineReason::UnsupportedRoot),
+    ));
+    let sampler = ProviderSampler::new_with_provider(inner, "unsupported", Some(provider));
+    out.fill(0.0);
+    sampler
+        .sample_volume(&mut context, &mut out, volume)
+        .unwrap();
+    assert_eq!(out, [3.0; 4]);
+}
+
 #[test]
 fn clamp_rejects_invalid_bounds_after_sampling_its_input() {
     let mut context = SamplerContext::default();

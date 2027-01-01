@@ -22,6 +22,7 @@ pub mod stack_memo;
 mod test_log;
 #[cfg(test)]
 mod test_resources;
+pub mod worldgen;
 #[cfg(test)]
 mod test_cwd_isolation {
     #[test]

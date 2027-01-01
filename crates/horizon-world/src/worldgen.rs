@@ -48,57 +48,6 @@ pub mod generator;
 mod generator_blocks;
 pub(crate) mod generator_decoration;
 mod generator_structures;
-#[cfg(feature = "opencl-worldgen")]
-pub mod gpu_adapter;
-#[cfg(not(feature = "opencl-worldgen"))]
-pub mod gpu_adapter {
-    //! Default-off no-op surface for the optional OpenCL worldgen lane.
-
-    pub fn gpu_pipeline_enabled() -> bool {
-        false
-    }
-    pub fn init_from_env() -> bool {
-        false
-    }
-    pub fn apply_startup_settings(_enabled: bool, _mode: &str) {}
-    pub fn shutdown_all_providers() {}
-    pub fn set_all_enabled(_enabled: bool) -> usize {
-        0
-    }
-    pub fn device_label() -> Option<&'static str> {
-        None
-    }
-    pub fn playtest_stats() -> (u64, u64, u64, u64, u64, u64) {
-        (0, 0, 0, 0, 0, 0)
-    }
-    pub fn playtest_kernel_stats() -> Vec<(String, u64, u64, u128, u128)> {
-        Vec::new()
-    }
-    pub fn playtest_pending() -> (u64, u64, u64) {
-        (0, 0, 0)
-    }
-    pub fn playtest_runtime_stats() -> (u64, u64, u64, u64, u64, u64) {
-        (0, 0, 0, 0, 0, 0)
-    }
-    pub fn playtest_cache_stats() -> (u64, u64) {
-        (0, 0)
-    }
-    pub fn cache_cap_bytes_for_table() -> usize {
-        0
-    }
-    pub fn playtest_cache_counters() -> (u64, u64, u64) {
-        (0, 0, 0)
-    }
-    pub fn playtest_wasted() -> u64 {
-        0
-    }
-    pub fn cpu_freq_table() -> String {
-        "n/a (feature off)".to_owned()
-    }
-    pub fn thread_cpu_table() -> String {
-        "n/a (feature off)".to_owned()
-    }
-}
 mod mapped_noise;
 #[cfg(test)]
 pub(crate) use generator_structures::tag_json;
@@ -370,5 +319,42 @@ mod tests {
             decode_noise(r#"{"base_octave":-7,"octave_count":2,"amplitude_modifiers":[1]}"#)
                 .is_err()
         );
+    }
+}
+
+/// Optional world-generation acceleration supplied by a higher-level host.
+/// The world crate stays independent of any accelerator backend.
+pub mod batch_provider {
+    use horizon_core::density::DensityBatchProvider;
+    use std::{
+        collections::BTreeMap,
+        sync::{Arc, OnceLock},
+    };
+
+    /// Factory installed by the host at startup. Returning `None` preserves CPU sampling.
+    pub type Factory = fn(
+        &BTreeMap<String, String>,
+        &BTreeMap<String, String>,
+        &str,
+        i64,
+    ) -> Option<Arc<dyn DensityBatchProvider>>;
+
+    static FACTORY: OnceLock<Factory> = OnceLock::new();
+
+    /// Install the host's optional batch-provider factory. The first host wins.
+    pub fn install(factory: Factory) -> bool {
+        FACTORY.set(factory).is_ok()
+    }
+
+    /// Build an optional provider for this settings pipeline.
+    pub fn create(
+        noises: &BTreeMap<String, String>,
+        densities: &BTreeMap<String, String>,
+        settings_json: &str,
+        seed: i64,
+    ) -> Option<Arc<dyn DensityBatchProvider>> {
+        FACTORY
+            .get()
+            .and_then(|factory| factory(noises, densities, settings_json, seed))
     }
 }

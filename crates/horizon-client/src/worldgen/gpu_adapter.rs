@@ -6,9 +6,6 @@
 //! the registered provider serves the settings it was initialized with
 //! (per-pipeline injection is Phase 6 RFC material; see patches README).
 
-use crate::worldgen::aquifer::{AquiferConfig, AquiferField};
-use crate::worldgen::density::DensityRegistry;
-use crate::worldgen::router::{NoiseRouter, RouterField};
 use horizon_core::density::CubicSpline;
 use horizon_core::density::graph::{FunctionId, GraphNode, NoiseId};
 use horizon_core::density::{
@@ -18,6 +15,9 @@ use horizon_core::noise::{
     DensityVolume, NoiseStack, NormalNoise, PerlinNoise, SmearedPerlinNoise,
 };
 use horizon_core::random::{LegacyRandom, PositionalRandom, RandomSource, XoroshiroRandom};
+use horizon_world::worldgen::aquifer::{AquiferConfig, AquiferField};
+use horizon_world::worldgen::density::DensityRegistry;
+use horizon_world::worldgen::router::{NoiseRouter, RouterField};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 use std::sync::Arc;
@@ -487,6 +487,7 @@ static ENABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::n
 /// the env var) everything stays on the CPU path. Returns whether
 /// GPU providers are enabled afterwards.
 pub fn init_from_env() -> bool {
+    let _ = horizon_world::worldgen::batch_provider::install(provider_for_data);
     match std::env::var("WGOCL_ENABLED").as_deref() {
         Ok("1") | Ok("true") => {
             ENABLED.store(true, std::sync::atomic::Ordering::SeqCst);

@@ -2712,6 +2712,7 @@ dependencies = [
  "wgpu",
  "windows-sys 0.61.2",
  "winit",
+ "worldgen-ocl",
  "xxhash-rust",
  "zip",
 ]
@@ -3863,7 +3864,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "worldgen-ocl",
  "xxhash-rust",
 ]
 

@@ -171,7 +171,7 @@ pub fn start<G>(
     } = startup;
     runtime_environment::capture(&launch);
     #[cfg(feature = "opencl-worldgen")]
-    let _opencl_worldgen_enabled = horizon_world::worldgen::gpu_adapter::init_from_env();
+    let _opencl_worldgen_enabled = horizon_client::worldgen::gpu_adapter::init_from_env();
     horizon_threads::configure_allocator();
     // The controller glyphs' provider: Horizon's own, until a platform crate registers its own.
     horizon_client::pad_glyph::install();

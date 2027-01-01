@@ -21,5 +21,5 @@ for the probe options. The provider logs device rejection and soft
 declines to stderr; a declined fill is evaluated by the CPU sampler.
 
 For source locations, the Horizon adapter is in
-`crates/horizon-world/src/worldgen/gpu_adapter.rs`, while the standalone
+`crates/horizon-client/src/worldgen/gpu_adapter.rs`, while the standalone
 provider and kernels are in `worldgen-ocl/`.
